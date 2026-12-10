@@ -1,0 +1,20 @@
+// Safe wrappers around localStorage. Private browsing, a full quota or blocked
+// storage make reads and writes throw; the app should carry on without saving.
+
+export function readText(key, fallback = '') {
+  try { return localStorage.getItem(key) ?? fallback } catch { return fallback }
+}
+
+export function readJSON(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key)
+    if (raw == null) return fallback
+    return JSON.parse(raw) ?? fallback
+  } catch { return fallback }
+}
+
+export function writeText(key, value) {
+  try { localStorage.setItem(key, value); return true } catch { return false }
+}
+
+export const writeJSON = (key, value) => writeText(key, JSON.stringify(value))

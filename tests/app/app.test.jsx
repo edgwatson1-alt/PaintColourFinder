@@ -1055,3 +1055,47 @@ describe('Instagram real rooms', () => {
     expect(await screen.findByRole('button', { name: 'Hashtags copied' })).toBeInTheDocument()
   })
 })
+
+describe('review fixes', () => {
+  test('Undo on the toast really undoes saving a paint', async () => {
+    const { user } = renderApp()
+    await user.type(screen.getByLabelText('Search by name or number'), 'Hague')
+    await user.click(screen.getByRole('button', { name: 'Save' }))
+    expect(JSON.parse(localStorage.getItem('pc-favourites'))).toContain('farrow-ball-hague-blue')
+    await user.click(within(screen.getByRole('status')).getByRole('button', { name: 'Undo' }))
+    expect(JSON.parse(localStorage.getItem('pc-favourites'))).not.toContain('farrow-ball-hague-blue')
+    expect(screen.getByRole('status')).toBeEmptyDOMElement()
+  })
+
+  test('Undo after Save scheme removes the new saved scheme', async () => {
+    const { user } = renderApp({ hash: '#scheme', mainId: 'farrow-ball-hague-blue' })
+    await user.click(screen.getByRole('button', { name: 'Save scheme' }))
+    expect(JSON.parse(localStorage.getItem('pc-saved'))).toHaveLength(1)
+    await user.click(screen.getByRole('button', { name: 'Undo' }))
+    expect(JSON.parse(localStorage.getItem('pc-saved'))).toHaveLength(0)
+  })
+
+  test('the app still works when the browser refuses to save', async () => {
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new DOMException('Quota exceeded', 'QuotaExceededError') })
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => { throw new DOMException('Denied', 'SecurityError') })
+    const user = userEvent.setup()
+    render(<App />)
+    await user.click(screen.getByRole('button', { name: 'Start' }))
+    await user.type(screen.getByLabelText('Search by name or number'), 'Hague')
+    await user.click(screen.getByRole('button', { name: 'Save' }))
+    expect(screen.getByRole('status')).toHaveTextContent('Hague Blue saved')
+  })
+
+  test('the colour details panel takes focus, keeps Tab inside and gives focus back', async () => {
+    const { user } = renderApp()
+    await user.type(screen.getByLabelText('Search by name or number'), 'Hague')
+    const opener = screen.getByRole('button', { name: HAGUE })
+    await user.click(opener)
+    const dialog = screen.getByRole('dialog', { name: 'Colour inspector' })
+    expect(dialog).toContainElement(document.activeElement)
+    for (let i = 0; i < 40; i++) await user.tab()
+    expect(dialog).toContainElement(document.activeElement)
+    await user.keyboard('{Escape}')
+    expect(opener).toHaveFocus()
+  })
+})
