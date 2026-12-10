@@ -2287,3 +2287,236 @@ footer button {
 
 .toast { gap: 12px; align-items: center; }
 .toast .toast-close { text-decoration: none; font-size: 20px; line-height: 1; padding: 0 4px; }
+
+/* =====================================================================
+   One look everywhere (+ phone polish)
+   The warm paper/ink palette from the scheme page now applies app-wide,
+   every button shares one style, and colour cards reserve fixed space for
+   names so cards line up whatever the paint is called.
+   ===================================================================== */
+:root {
+  --paper: #fbf6ec;
+  --card: #fffdf8;
+  --ink: #2b2622;
+  --ink-soft: #5d554e;
+  --line: #d9cdb8;
+  --butter: #f9e3a3;
+  --peach: #f6c9b3;
+  --sage: #cfe0c3;
+  --tomato: #e0583e;
+  /* Longest paint name is 23 characters ("Pure Brilliant White 00"), which
+     wraps to at most two lines at the narrowest card width. */
+  --name-lines: 2;
+  --name-lh: 1.25;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  color: var(--ink);
+  background: var(--paper);
+}
+body { background: var(--paper); color: var(--ink); }
+#root { border-inline: 0; text-align: left; width: 100%; }
+
+/* Type */
+.content h1,
+.primer h1 {
+  font-family: "Cooper Black", "Cooper Std", "Iowan Old Style", Georgia, serif;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  margin: 4px 0 16px;
+}
+.content h2, .content h3 { color: var(--ink); }
+.eyebrow {
+  display: inline-block;
+  background: var(--butter);
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  padding: 2px 10px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--ink);
+}
+.tip { border-left-color: var(--line); color: var(--ink-soft); }
+a { color: var(--ink); }
+
+/* Top bar */
+.topbar { background: var(--card); border-bottom: 2px solid var(--ink); }
+.topbar .brand { color: var(--ink); font-weight: 800; min-height: 44px; }
+.topbar nav button { color: var(--ink); font-weight: 600; min-height: 44px; }
+
+/* One button style */
+.step-heading button,
+.grid-tools button,
+.filter-row > button,
+.primer-actions button,
+.back-button,
+.removed-roles button,
+.inspector .close,
+.inspector-actions button,
+.inspector-swatch button,
+.keeping-actions button,
+.liked-row button,
+.yes-no button,
+.not-sure,
+.room-types button,
+.family-row button,
+.empty-state button,
+.picker-head button,
+.example-controls button,
+.brand-mode button,
+.similar-group button,
+.insta-add button,
+.insta-remove,
+.insta-share button,
+.scheme-page .scheme-actions button,
+.scheme-page .rework-bar button {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--ink);
+  font-weight: 600;
+  box-shadow: none;
+  cursor: pointer;
+}
+.room-types button.active,
+.yes-no button.active,
+.not-sure.active,
+.family-row button.active,
+.brand-mode button.active,
+.example-controls button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.primer-actions .primary,
+.scheme-page .scheme-actions .primary {
+  background: var(--ink);
+  color: #fff;
+  box-shadow: 3px 3px 0 var(--tomato);
+}
+.brand-chips label {
+  border: 2px solid var(--line);
+  border-radius: 999px;
+  padding: 8px 12px;
+  background: var(--card);
+  min-height: 44px;
+}
+.brand-chips label.checked { border-color: var(--ink); background: var(--sage); }
+.keeping-list button,
+.question-list button,
+footer button { color: var(--ink); text-decoration: underline; font-weight: 600; }
+.search { border: 2px solid var(--ink); border-radius: 14px; background: #fff; min-height: 48px; }
+
+/* Intro */
+.primer { text-align: left; max-width: 640px; }
+.primer-actions { align-items: center; }
+
+/* Colour cards: fixed space for names */
+.swatch-caption { min-height: 0; }
+.swatch-caption strong,
+.picker-grid button span,
+.scheme-page .scheme-bar .tile-main strong {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--name-lines);
+  line-clamp: var(--name-lines);
+  overflow: hidden;
+  line-height: var(--name-lh);
+  min-height: calc(var(--name-lines) * var(--name-lh) * 1em);
+  overflow-wrap: anywhere;
+}
+/* The scheme tile name has vertical padding, so reserve the lines plus the padding. */
+.scheme-page .scheme-bar .tile-main strong {
+  min-height: calc(var(--name-lines) * var(--name-lh) * 1em + 6px);
+  box-sizing: border-box;
+}
+.swatch-caption span,
+.swatch-caption small,
+.picker-grid button small,
+.tray-paints button,
+.tray-paints button small,
+.scheme-page .scheme-bar .tile-main span,
+.scheme-page .scheme-bar .tile-main .tile-brand {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.swatch-actions { border-top-color: var(--line); }
+.swatch-actions button { background: var(--card); border-right-color: var(--line); color: var(--ink); font-weight: 600; }
+
+/* Colour details: cream panel; a bottom sheet on phones */
+.inspector { background: var(--card); border-left: 2px solid var(--ink); color: var(--ink); }
+.inspector h2 { font-family: "Iowan Old Style", Georgia, serif; margin-right: 96px; }
+.inspector .close { float: right; min-height: 40px; padding: 0 14px; }
+.inspector-swatch { border: 2px solid var(--ink); border-radius: 14px; }
+.inspector dl div { border-bottom-color: var(--line); padding: 6px 0; }
+.inspector-actions button:first-child { background: var(--ink); color: #fff; }
+
+/* Bottom bars clear the iPhone home indicator */
+.app-shell { padding-bottom: calc(72px + var(--safe-bottom)); }
+.toast { bottom: calc(12px + var(--safe-bottom)); border-radius: 14px; background: var(--ink); }
+.next-bar { bottom: calc(12px + var(--safe-bottom)); }
+.compare-tray { padding-bottom: calc(8px + var(--safe-bottom)); background: var(--card); border-top: 2px solid var(--ink); }
+.thumb-bar button {
+  min-height: 52px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--ink);
+  color: #fff;
+  font-weight: 700;
+}
+
+/* Sideways-scrolling rows: no scrollbar, soft fade at the edge */
+.family-row,
+.steps {
+  scrollbar-width: none;
+}
+.family-row::-webkit-scrollbar,
+.steps::-webkit-scrollbar { display: none; }
+
+@media (max-width: 600px) {
+  .content { padding: 8px 14px calc(24px + var(--safe-bottom)); }
+  .content h1 { font-size: 30px; }
+  .topbar { flex-direction: row; align-items: center; padding: 6px 12px; }
+  .topbar .brand { font-size: 16px; padding: 0; }
+  .topbar nav button { padding: 8px 6px; font-size: 14px; }
+
+  /* Step tracker fits on a 360px screen */
+  .progress { padding: 0 10px; margin-top: 8px; }
+  .steps { justify-content: space-between; }
+  .steps li { flex: 0 1 auto; min-width: 0; }
+  .steps .step-line { width: 14px; margin: 0 2px; }
+  .steps button { padding: 6px 4px; gap: 6px; font-size: 15px; }
+  .steps button b { width: 26px; height: 26px; }
+
+  .family-row {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent);
+    mask-image: linear-gradient(90deg, #000 85%, transparent);
+    padding-right: 32px;
+  }
+  .family-row button { flex: none; scroll-snap-align: start; }
+  .step-heading { align-items: center; gap: 12px; }
+
+  .inspector {
+    top: auto;
+    left: 0;
+    right: 0;
+    width: 100%;
+    max-height: 88vh;
+    border-left: 0;
+    border-top: 2px solid var(--ink);
+    border-radius: 22px 22px 0 0;
+    padding: 18px 16px calc(18px + var(--safe-bottom));
+    box-shadow: 0 -6px 0 rgba(43, 38, 34, 0.12);
+  }
+  .inspector-swatch { height: 120px; }
+
+  .thumb-bar {
+    padding: 10px 14px calc(10px + var(--safe-bottom));
+    background: var(--card);
+    border-top: 2px solid var(--ink);
+  }
+  .question-card { box-shadow: 4px 4px 0 var(--ink); }
+  .room-wizard .liked-row { flex-wrap: wrap; }
+}

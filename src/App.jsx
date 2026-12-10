@@ -235,7 +235,7 @@ function Swatch({ paint, selected = false, onOpen, size = 'medium', onCompare, o
     <article className={`swatch swatch-${size} ${selected ? 'selected' : ''}`}>
       <button className="swatch-colour" style={{ background: paint.hex }} onClick={() => onOpen?.(paint)} aria-label={`Details for ${paint.name}, ${paint.brandName || paint.brand}`} />
       <div className="swatch-caption">
-        <strong>{paint.name}</strong>
+        <strong title={paint.name}>{paint.name}</strong>
         <span>{paint.brandName || paint.brand} {paint.code}</span>
         {paint.undertone && <small>{paint.undertone.relative}, {paint.undertone.strength}</small>}
       </div>
@@ -738,7 +738,7 @@ function App() {
                   const paint = scheme[r.key], why = scheme.why[r.key] || {}
                   return <div key={r.key} data-role={r.key} data-brand={paint.brand || ''} className={`scheme-tile swappable${dragging===r.key?' dragging':''}`} style={{background:paint.hex}}>
                     <button className="tile-main" onClick={()=>swapRole(r.key,r.bar)} aria-label={`${r.bar}: ${paint.name}${paint.brandName ? ` by ${paint.brandName}` : ''}. Swap colour`}>
-                      <em className="swap-label">Swap colour</em><span>{r.bar}</span><strong>{paint.name}</strong>{paint.brandName && <small className="tile-brand">{paint.brandName}</small>}
+                      <em className="swap-label">Swap colour</em><span>{r.bar}</span><strong title={paint.name}>{paint.name}</strong>{paint.brandName && <small className="tile-brand">{paint.brandName}</small>}
                     </button>
                     <div className="tile-tools">
                       <button className="drag-handle" aria-label={`Move ${r.bar.toLowerCase()}`} title="Drag to move, or use the arrow keys"
