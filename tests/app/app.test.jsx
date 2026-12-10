@@ -84,6 +84,23 @@ describe('finding a colour', () => {
     expect(screen.queryByRole('button', { name: HAGUE })).not.toBeInTheDocument()
   })
 
+  test('a first-visit tip points at Filters until dismissed', async () => {
+    const { user, unmount } = renderApp()
+    expect(screen.getByRole('note', { name: 'Tip' })).toHaveTextContent('filter by brand')
+    await user.click(screen.getByRole('button', { name: 'Got it' }))
+    expect(screen.queryByRole('note', { name: 'Tip' })).toBeNull()
+    unmount()
+    renderApp()
+    expect(screen.queryByRole('note', { name: 'Tip' })).toBeNull()
+  })
+
+  test('opening Filters also dismisses the tip', async () => {
+    const { user } = renderApp()
+    await user.click(screen.getByRole('button', { name: /^Filters/ }))
+    await user.click(screen.getByRole('button', { name: /^Filters/ }))
+    expect(screen.queryByRole('note', { name: 'Tip' })).toBeNull()
+  })
+
   test('family filter shows only that family', async () => {
     const { user } = renderApp()
     await user.click(within(screen.getByLabelText('Colour families')).getByRole('button', { name: 'Blue' }))
@@ -113,7 +130,7 @@ describe('full journey', () => {
     expect(screen.getByText('Question 1 of 3')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Next: window faces' }))
     expect(screen.getByRole('heading', { name: 'Which way does the main window face?' })).toHaveFocus()
-    await user.click(screen.getByRole('button', { name: /^North\s*N$/ }))
+    await user.click(screen.getByRole('radio', { name: 'North-facing' }))
     // Answering moves straight on; the daylight advice stays on the answer's summary line.
     expect(screen.getByRole('heading', { name: /Are you keeping anything/ })).toHaveFocus()
     expect(screen.getByText(/Window faces:/).closest('li')).toHaveTextContent(/North.*Cool, diffuse light/)
@@ -143,7 +160,7 @@ describe('full journey', () => {
     await user.click(screen.getByRole('button', { name: HAGUE }))
     await user.click(screen.getByRole('button', { name: 'Use this colour' }))
     await toQuestion(user, /main window face/)
-    await user.click(screen.getByRole('button', { name: /^South\s*S$/ }))
+    await user.click(screen.getByRole('radio', { name: 'South-facing' }))
     unmount()
 
     history.replaceState(null, '', '/#scheme')
@@ -692,11 +709,34 @@ describe('rework around what you are keeping', () => {
     expect(screen.getByRole('button', { name: /Accent 10%: Pine Forest/ })).toBeInTheDocument()
   })
 
-  test('the main colour and kept items are fixed', () => {
+  test('the main colour and kept items start locked, and can be unlocked', async () => {
     localStorage.setItem('pc-kept', JSON.stringify([{ name: 'Floor', kind: 'floor', hex: '#C9A27A', lab: [69.3, 7.3, 24.5], matchName: 'Beech' }]))
-    renderApp({ hash: '#scheme', mainId: 'farrow-ball-hague-blue' })
-    expect(screen.getByRole('button', { name: 'Walls 60% is fixed' })).toBeDisabled()
-    expect(screen.getByRole('button', { name: 'Floor is fixed' })).toBeDisabled()
+    const { user } = renderApp({ hash: '#scheme', mainId: 'farrow-ball-hague-blue' })
+    const main = screen.getByRole('button', { name: 'Unlock walls 60%' })
+    expect(main).toHaveAttribute('aria-pressed', 'true')
+    expect(main).toBeEnabled()
+    expect(screen.getByRole('button', { name: 'Unlock floor' })).toHaveAttribute('aria-pressed', 'true')
+    await user.click(main)
+    expect(screen.getByRole('button', { name: 'Lock walls 60%' })).toHaveAttribute('aria-pressed', 'false')
+    await user.click(screen.getByRole('button', { name: 'Lock walls 60%' }))
+    expect(screen.getByRole('button', { name: 'Unlock walls 60%' })).toBeInTheDocument()
+  })
+
+  test('unlocked main walls change on a rework, and the rest is built around them', async () => {
+    const { user, container } = renderApp({ hash: '#scheme', mainId: 'farrow-ball-hague-blue' })
+    await user.click(screen.getByRole('button', { name: 'Unlock walls 60%' }))
+    await user.click(screen.getByRole('button', { name: 'Rework unlocked colours' }))
+    const after = paintNames(container)
+    expect(after[0]).not.toBe('Hague Blue')
+    expect(new Set(after).size).toBe(after.length)
+    await user.click(screen.getByRole('button', { name: 'Undo rework' }))
+    expect(paintNames(container)[0]).toBe('Hague Blue')
+  })
+
+  test('each scheme colour has a Preview button that opens its details', async () => {
+    const { user } = renderApp({ hash: '#scheme', mainId: 'farrow-ball-hague-blue' })
+    await user.click(screen.getByRole('button', { name: 'Preview Hague Blue' }))
+    expect(screen.getByRole('dialog')).toHaveTextContent('Hague Blue')
   })
 
   test('swapping the main colour keeps locked colours', async () => {

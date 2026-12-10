@@ -1,4 +1,4 @@
-﻿import { nearest, labToLch, RELATIONSHIPS, lchToLab } from './engine.js'
+import { nearest, labToLch, RELATIONSHIPS, lchToLab } from './engine.js'
 
 // How daylight from each direction changes paint, and how picks compensate.
 // warm: shift on b* (positive = yellower/warmer); light: shift on L*; chroma: multiplier.
@@ -33,10 +33,31 @@ const DEFAULT_ITEMS = {
  * pool: paints to choose from.
  * kept: things you're keeping [{ kind, lab, hex, name, ... }] (already filtered by the caller).
  * pins: { role: paint } chosen or locked by the user. Pinned roles never change.
- * reworkStep: 0 = standard scheme; n > 0 uses colour-wheel method (n - 1) % 6 for unlocked paint roles.
- * Returns { roles: { key: paint }, why: { key: { method, reason, locked, fixed } }, method, anchors }.
+ * unlocked: { role: true } for colours that start locked (the main colour and kept items)
+ *   but which the user has unlocked. Every colour is simply locked or unlocked.
+ * reworkStep: 0 = standard scheme; n > 0 uses colour-wheel method (n - 1) % 6 for unlocked roles.
+ * The main walls are always the basis. If they are unlocked, a rework picks new main walls
+ * (by the same colour-wheel method) and builds everything else around them.
+ * Returns { roles: { key: paint }, why: { key: { method, reason, locked, startsLocked } }, method, anchors }.
  */
-export function buildScheme({ main, pool, kept = [], pins = {}, roomType = '', orientation = '', reworkStep = 0 }) {
+export function buildScheme(args) {
+  const { main, pool, unlocked = {}, reworkStep = 0 } = args
+  if (reworkStep > 0 && unlocked.main) {
+    const m = RELATIONSHIPS[(reworkStep - 1) % RELATIONSHIPS.length]
+    const [L, C, h] = labToLch(main.lab)
+    const t = m.targets[0]
+    const target = lchToLab([Math.min(95, Math.max(8, L + (t.dL || 0))), t.dh === 0 ? C : Math.max(C, 20), (h + t.dh + 360) % 360])
+    const next = nearest(pool.filter(p => p.id !== main.id && p.hex.toUpperCase() !== main.hex.toUpperCase()), adjustForLight(target, args.orientation), 1)[0]
+    if (next) {
+      const built = buildOne({ ...args, main: next, unlocked: { ...unlocked, main: false } })
+      built.why.main = { method: m.name, reason: `Unlocked, so the rework picked new main walls from your colour: ${m.note} Everything else is built around them.`, locked: false, startsLocked: true }
+      return built
+    }
+  }
+  return buildOne(args)
+}
+
+function buildOne({ main, pool, kept = [], pins = {}, unlocked = {}, roomType = '', orientation = '', reworkStep = 0 }) {
   const usedIds = new Set([main.id]), usedHex = new Set([main.hex.toUpperCase()])
   const reserve = (p) => { if (p) { if (p.id) usedIds.add(p.id); usedHex.add(p.hex.toUpperCase()) } return p }
   const take = (ranked) => {
@@ -47,7 +68,7 @@ export function buildScheme({ main, pool, kept = [], pins = {}, roomType = '', o
   const light = LIGHT[orientation]
   const lightNote = light ? ` ${dirName(orientation)}-facing: ${light.note.split('. ').slice(-1)[0].replace(/\.$/, '')}.` : ''
 
-  const roles = { main }, why = { main: { method: 'Your colour', reason: 'The colour you chose. Everything else is built around it.', locked: true, fixed: true } }
+  const roles = { main }, why = { main: { method: 'Your colour', reason: 'The colour you chose. The main walls are the basis: everything else is built around them.', locked: !unlocked.main, startsLocked: true } }
   const isKitchen = roomType === 'Kitchen'
 
   // 1. Fixed things first: pins, then kept items, then defaults for non-paint items.
@@ -58,7 +79,11 @@ export function buildScheme({ main, pool, kept = [], pins = {}, roomType = '', o
   for (const key of ['floor', 'window', 'cabinets']) {
     if (roles[key] || (key === 'cabinets' && !isKitchen)) continue
     const k = kept.find(item => item.kind === key)
-    if (k) { roles[key] = k; usedHex.add(k.hex.toUpperCase()); why[key] = { method: 'Keeping list', reason: `Matches the ${k.name.toLowerCase()} you are keeping${k.matchName ? ` (${k.matchName})` : ''}.`, locked: true, fixed: true } }
+    if (!k) continue
+    // Unlocked kept cabinets are free for the scheme to choose; floors and windows aren't paint, so they stay.
+    if (unlocked[key] && key === 'cabinets') continue
+    roles[key] = k; usedHex.add(k.hex.toUpperCase())
+    why[key] = { method: 'Keeping list', reason: `Matches the ${k.name.toLowerCase()} you are keeping${k.matchName ? ` (${k.matchName})` : ''}.`, locked: !unlocked[key], startsLocked: true }
   }
   for (const key of ['floor', 'window']) {
     if (roles[key]) continue

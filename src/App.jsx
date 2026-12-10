@@ -64,7 +64,7 @@ const ROOM_QUESTIONS = [
 ]
 
 const ROOM_TYPES = ['Living room', 'Kitchen', 'Bedroom', 'Bathroom', 'Dining room', 'Hall / landing', 'Home office', "Children's room"]
-const EMPTY_SWAPS = { mainId: '', secondary: null, accent: null, trim: null, floor: null, textile: null, window: null, cabinets: null }
+const EMPTY_SWAPS = { mainId: '', unlocked: {}, secondary: null, accent: null, trim: null, floor: null, textile: null, window: null, cabinets: null }
 
 // Info button with a tooltip: shows on hover and keyboard focus, toggles on tap.
 function InfoTip({ id, label, children, symbol = 'i' }) {
@@ -339,6 +339,9 @@ function App() {
   const [fullScreen, setFullScreen] = useState(null)
   const [roomQuestion, setRoomQuestion] = useState(0)
   const [filtersOpen, setFiltersOpen] = useState(false)
+  // First visit: point new users at the Filters button, once.
+  const [filtersTip, setFiltersTip] = useState(() => readText('pc-tip-filters') !== 'seen')
+  const dismissFiltersTip = () => { setFiltersTip(false); writeText('pc-tip-filters', 'seen') }
   const isMobile = useIsMobile()
   const [lightUnsure, setLightUnsure] = useState(false)
   const questionHeading = useRef(null)
@@ -460,9 +463,11 @@ function App() {
     if (!main) return null
     const scope = brandsWithNames.filter(p => example && exampleSameBrand ? p.brand === main.brand : effectiveBrands.includes(p.brand))
     const pool = scope.some(p => p.id !== main.id) ? scope : brandsWithNames
-    const pins = swaps.mainId === main.id ? Object.fromEntries(Object.entries(swaps).filter(([k, v]) => k !== 'mainId' && v)) : {}
+    const mine = swaps.mainId === main.id
+    const pins = mine ? Object.fromEntries(Object.entries(swaps).filter(([k, v]) => k !== 'mainId' && k !== 'unlocked' && v)) : {}
+    const unlocked = mine ? swaps.unlocked || {} : {}
     const step = reworkFor === main.id ? reworkStep : 0
-    const built = buildScheme({ main, pool, kept: activeKept, pins, roomType, orientation, reworkStep: step })
+    const built = buildScheme({ main, pool, kept: activeKept, pins, unlocked, roomType, orientation, reworkStep: step })
     return { ...built.roles, why: built.why, method: built.method, anchors: built.anchors, reworked: step > 0 }
   }, [main, effectiveBrands, activeKept, brandsWithNames, example, exampleSameBrand, swaps, roomType, reworkFor, reworkStep, orientation])
 
@@ -514,9 +519,14 @@ function App() {
       setSwaps(old => ({ ...currentPins(old), [role]: paint }))
     },
   })
-  // Lock pins the colour currently showing; unlock frees it for reworks.
+  // Every colour is either locked or unlocked. Your main colour and kept items start locked;
+  // unlocking them lets reworks change them. Anything else is locked by pinning the colour showing.
   const toggleLock = (role) => setSwaps(old => {
     const pins = currentPins(old)
+    if (scheme.why[role]?.startsLocked && !pins[role]) {
+      const unlocked = pins.unlocked || {}
+      return { ...pins, unlocked: { ...unlocked, [role]: !unlocked[role] } }
+    }
     return { ...pins, [role]: pins[role] ? null : scheme[role] }
   })
   const rework = () => {
@@ -665,9 +675,13 @@ function App() {
               const active = (brands.length && brands.length < BRANDS.length ? 1 : 0) + (sort !== 'family' ? 1 : 0)
               return <div className="grid-tools">
                 <span>{searchResults.length} colours</span>
-                <button className="filters-toggle" aria-expanded={filtersOpen} aria-controls="more-filters" onClick={() => setFiltersOpen(o => !o)}>
+                <button className="filters-toggle" aria-expanded={filtersOpen} aria-controls="more-filters" onClick={() => { setFiltersOpen(o => !o); if (filtersTip) dismissFiltersTip() }}>
                   Filters{active ? ` (${active})` : ''} <span aria-hidden="true">{filtersOpen ? '▴' : '▾'}</span>
                 </button>
+                {filtersTip && !filtersOpen && <div className="coachmark" role="note" aria-label="Tip">
+                  <p><strong>Tip:</strong> filter by brand, sort the colours or open the colour wall here.</p>
+                  <button type="button" onClick={dismissFiltersTip}>Got it</button>
+                </div>}
               </div>
             })()}
             {filtersOpen && <div className="more-filters" id="more-filters">
@@ -729,7 +743,7 @@ function App() {
                   {q.key === 'light' && <>
                     <h2 id="room-question" {...headingProps}>Which way does the main window face?</h2>
                     <p className="tip">Daylight changes how paint looks, so the scheme adjusts to suit it.</p>
-                    <div className="compass">{Object.entries(ORIENTATIONS).map(([key, [label]]) => <button key={key} aria-pressed={orientation === key} className={orientation === key ? 'active' : ''} onClick={() => { setOrientation(key); setLightUnsure(false); goToQuestion(roomQuestion + 1) }}>{label}<small>{key}</small></button>)}</div>
+                    <Compass value={orientation} onChange={v => { setOrientation(v || orientation); setLightUnsure(false); goToQuestion(roomQuestion + 1) }} />
                     <button className={`not-sure${lightUnsure && !orientation ? ' active' : ''}`} aria-pressed={lightUnsure && !orientation} onClick={() => { setOrientation(''); setLightUnsure(true); goToQuestion(roomQuestion + 1) }}>Not sure</button>
                   </>}
                   {q.key === 'keeping' && <>
@@ -797,14 +811,15 @@ function App() {
                     <button className="tile-main" onClick={() => swapRole(r.key, r.bar)} aria-label={`${r.bar}: ${paint.name}${paint.brandName ? ` by ${paint.brandName}` : ''}. Swap colour`}>
                       <em className="swap-label">Swap colour</em><span>{r.bar}</span><strong title={paint.name}>{paint.name}</strong>{paint.brandName && <small className="tile-brand">{paint.brandName}</small>}
                     </button>
+                    {paint.id && <button className="tile-preview" onClick={() => openInspector(paint)} aria-label={`Preview ${paint.name}`} title="See this colour's details">Preview</button>}
                     <div className="tile-tools">
                       <button className="drag-handle" aria-label={`Move ${r.bar.toLowerCase()}`} title="Drag to move, or use the arrow keys"
                         onPointerDown={e => { e.preventDefault(); setDragging(r.key) }}
                         onKeyDown={e => { const d = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[e.key]; if (d) { e.preventDefault(); moveRole(r.key, d) } }}><DragIcon /></button>
                       <InfoTip id={`why-${r.key}`} label={`how ${r.bar.toLowerCase()} was chosen`} symbol="?">{why.method ? <><strong>{why.method}.</strong> {why.reason}</> : 'Chosen to suit your main colour.'}{expert && paint.delta > 0 ? ` (${paint.delta.toFixed(1)} ΔE00 from its target)` : ''}</InfoTip>
-                      <button className={`lock${why.locked ? ' locked' : ''}`} onClick={() => toggleLock(r.key)} disabled={why.fixed} aria-pressed={!!why.locked}
-                        aria-label={why.fixed ? `${r.bar} is fixed` : `${why.locked ? 'Unlock' : 'Lock'} ${r.bar.toLowerCase()}`}
-                        title={r.key === 'main' ? 'Your chosen colour is the basis of the scheme. Swap it to change the basis.' : why.fixed ? 'From your keeping list. Remove it there to unlock.' : why.locked ? 'Locked: reworks leave this colour alone' : 'Unlocked: reworks may change this colour'}><LockIcon locked={!!why.locked} /></button>
+                      <button className={`lock${why.locked ? ' locked' : ''}`} onClick={() => toggleLock(r.key)} aria-pressed={!!why.locked}
+                        aria-label={`${why.locked ? 'Unlock' : 'Lock'} ${r.bar.toLowerCase()}`}
+                        title={why.locked ? 'Locked: reworks leave this colour alone. Tap to unlock.' : 'Unlocked: reworks may change this colour. Tap to lock.'}><LockIcon locked={!!why.locked} /></button>
                     </div>
                     {r.optional && <button className="bin" onClick={() => removeRole(r.key)} aria-label={`Remove ${r.bar.toLowerCase()}`} title={`Remove ${r.bar.toLowerCase()}`}><BinIcon /></button>}
                   </div>
