@@ -9,6 +9,7 @@ import { colourHashtags, hashtagUrl, instagramPostUrl } from './share/instagram'
 import { FEATURED_POSTS } from './share/instagramPosts'
 import { readJSON, readText, writeJSON, writeText } from './storage'
 import { useDialogFocus } from './useDialogFocus'
+import { roomPreviewPrompt, claudeUrl, chatGptUrl, sharePhotoWithPrompt } from './share/roomPreview'
 
 // Loaded only when a colour has posts to show, so Instagram's script stays out of the main bundle.
 const InstagramEmbed = lazy(() => import('react-social-media-embed').then(m => ({ default: m.InstagramEmbed })))
@@ -20,14 +21,14 @@ const STEPS = [
 ]
 
 const ORIENTATIONS = {
-  N:['North', 'Cool, diffuse light can make colours look greyer and darker.'],
-  NE:['North-east', 'Cool light, with brief soft sun early on summer mornings.'],
-  E:['East', 'Bright morning sun, then quieter light later in the day.'],
-  SE:['South-east', 'Generous morning sun and softer light by early afternoon.'],
-  S:['South', 'Strong, warm light for much of the day.'],
-  SW:['South-west', 'Warm, stronger afternoon and evening light.'],
-  W:['West', 'Golden late-afternoon and evening light.'],
-  NW:['North-west', 'Cool light for much of the day, with some late summer warmth.'],
+  N: ['North', 'Cool, diffuse light can make colours look greyer and darker.'],
+  NE: ['North-east', 'Cool light, with brief soft sun early on summer mornings.'],
+  E: ['East', 'Bright morning sun, then quieter light later in the day.'],
+  SE: ['South-east', 'Generous morning sun and softer light by early afternoon.'],
+  S: ['South', 'Strong, warm light for much of the day.'],
+  SW: ['South-west', 'Warm, stronger afternoon and evening light.'],
+  W: ['West', 'Golden late-afternoon and evening light.'],
+  NW: ['North-west', 'Cool light for much of the day, with some late summer warmth.'],
 }
 
 const KEEPING_KINDS = [
@@ -135,7 +136,7 @@ function InstagramRooms({ paint }) {
   const tags = colourHashtags(paint)
   const [copiedFor, setCopiedFor] = useState(null)
   const copied = copiedFor === paint.id
-  const copy = () => navigator.clipboard?.writeText(tags.map(t => '#' + t).join(' ')).then(() => setCopiedFor(paint.id), () => {})
+  const copy = () => navigator.clipboard?.writeText(tags.map(t => '#' + t).join(' ')).then(() => setCopiedFor(paint.id), () => { })
   const [userPosts, setUserPosts] = useState(readInstaPosts)
   const [link, setLink] = useState('')
   const [error, setError] = useState('')
@@ -179,6 +180,61 @@ function InstagramRooms({ paint }) {
   )
 }
 
+// Phones and small tablets with a touch screen (the camera flow only makes sense there).
+const MOBILE_QUERY = '(pointer: coarse) and (max-width: 900px)'
+function useIsMobile() {
+  const query = () => typeof window.matchMedia === 'function' && window.matchMedia(MOBILE_QUERY).matches
+  const [mobile, setMobile] = useState(query)
+  useEffect(() => {
+    if (typeof window.matchMedia !== 'function') return
+    const mq = window.matchMedia(MOBILE_QUERY)
+    const onChange = () => setMobile(mq.matches)
+    mq.addEventListener?.('change', onChange)
+    return () => mq.removeEventListener?.('change', onChange)
+  }, [])
+  return mobile
+}
+
+// Take a photo of the room and send it, with a prompt listing the scheme's paints,
+// to Claude or ChatGPT to get an idea of how the room would look.
+function RoomPreview({ prompt }) {
+  const [photo, setPhoto] = useState(null) // { file, url }
+  const [status, setStatus] = useState('')
+  useEffect(() => () => { if (photo) URL.revokeObjectURL(photo.url) }, [photo])
+  const choose = (e) => {
+    const file = e.target.files?.[0]
+    e.target.value = ''
+    if (!file) return
+    setPhoto({ file, url: URL.createObjectURL(file) })
+    setStatus('')
+  }
+  const copyPrompt = () => navigator.clipboard?.writeText(prompt).then(() => true, () => false) ?? Promise.resolve(false)
+  const send = async () => {
+    const copied = await copyPrompt()
+    const result = await sharePhotoWithPrompt(photo.file, prompt)
+    if (result === 'shared') setStatus(copied ? 'Sent. The prompt is also copied, so paste it if the app only received the photo.' : 'Sent.')
+    else if (result === 'unsupported') setStatus(copied ? 'This phone cannot share photos to apps from here. The prompt is copied: open Claude or ChatGPT below, paste it and attach your photo.' : 'This phone cannot share photos to apps from here. Open Claude or ChatGPT below and attach your photo.')
+  }
+  return (
+    <section className="room-preview" aria-labelledby="room-preview-heading">
+      <h2 id="room-preview-heading">See it in your room</h2>
+      <p>Take a photo of your room and send it to Claude or ChatGPT with a ready-made prompt listing these paints. It will show roughly how the walls could look.</p>
+      <label className="next-button room-preview-photo">
+        <input type="file" accept="image/*" capture="environment" onChange={choose} />
+        {photo ? 'Retake photo' : 'Take or choose a photo'}
+      </label>
+      {photo && <>
+        <img className="room-preview-thumb" src={photo.url} alt="Your room photo" />
+        <button className="next-button" onClick={send}>Send to Claude or ChatGPT</button>
+        {status && <p className="room-preview-status" role="status">{status}</p>}
+        <p className="room-preview-links">Or open: <a href={claudeUrl(prompt)} target="_blank" rel="noopener noreferrer">Claude</a> · <a href={chatGptUrl(prompt)} target="_blank" rel="noopener noreferrer">ChatGPT</a> <span>(prompt filled in; attach your photo there)</span></p>
+      </>}
+      <details className="room-preview-prompt"><summary>See the prompt</summary><pre>{prompt}</pre></details>
+      <p className="screen-note">Your photo only leaves your phone when you send it, and goes to the app you choose. AI images are a rough idea, not an exact colour match.</p>
+    </section>
+  )
+}
+
 function BinIcon() {
   return (
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
@@ -187,7 +243,7 @@ function BinIcon() {
   )
 }
 
-const PICKER_FAMILIES =['all','white','neutral','grey','blue','green','yellow','red','pink','dark']
+const PICKER_FAMILIES = ['all', 'white', 'neutral', 'grey', 'blue', 'green', 'yellow', 'red', 'pink', 'dark']
 
 function ColourPicker({ title, paints, extra, excludeIds = [], onPick, onClose }) {
   const [q, setQ] = useState('')
@@ -202,7 +258,7 @@ function ColourPicker({ title, paints, extra, excludeIds = [], onPick, onClose }
         <div className="picker-head"><h2>{title}</h2><button onClick={onClose}>Cancel</button></div>
         <p className="tip">Pick the closest colour from every paint on the site.</p>
         <input className="search" aria-label="Filter colours" placeholder="Filter by name, brand or number" value={q} onChange={e => setQ(e.target.value)} autoFocus />
-        <div className="family-row" aria-label="Picker families">{PICKER_FAMILIES.map(f => <button key={f} className={fam===f?'active':''} onClick={() => setFam(f)}>{f==='all'?'All':f[0].toUpperCase()+f.slice(1)}</button>)}</div>
+        <div className="family-row" aria-label="Picker families">{PICKER_FAMILIES.map(f => <button key={f} className={fam === f ? 'active' : ''} onClick={() => setFam(f)}>{f === 'all' ? 'All' : f[0].toUpperCase() + f.slice(1)}</button>)}</div>
         {extra && <section className="picker-extra" aria-label={extra.title}>
           <h3>{extra.title}</h3>
           <div className="picker-grid">
@@ -283,6 +339,7 @@ function App() {
   const [fullScreen, setFullScreen] = useState(null)
   const [roomQuestion, setRoomQuestion] = useState(0)
   const [filtersOpen, setFiltersOpen] = useState(false)
+  const isMobile = useIsMobile()
   const [lightUnsure, setLightUnsure] = useState(false)
   const questionHeading = useRef(null)
   const questionMoved = useRef(false)
@@ -322,14 +379,14 @@ function App() {
   }, [picker, fullScreen, inspector])
 
   useEffect(() => {
-    if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {})
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => { })
   }, [])
 
   const navigate = (next) => {
     if (location.hash !== `#${next}`) location.hash = next
     if (next === 'room' && route !== 'room') setRoomQuestion(0)
     setRoute(next)
-    window.scrollTo(0,0)
+    window.scrollTo(0, 0)
   }
   // Move between room questions, taking keyboard and screen-reader focus to the new question.
   const goToQuestion = (i) => { questionMoved.current = true; setRoomQuestion(i) }
@@ -339,7 +396,7 @@ function App() {
 
   const openInspector = (paint) => {
     setInspector(paint)
-    setRecent(old => [paint.id, ...old.filter(id => id !== paint.id)].slice(0,20))
+    setRecent(old => [paint.id, ...old.filter(id => id !== paint.id)].slice(0, 20))
   }
 
   const choosePaint = (paint) => {
@@ -391,9 +448,9 @@ function App() {
       })
     }
     if (family !== 'all') list = list.filter(p => p.family === family)
-    if (sort === 'light') list = [...list].sort((a,b) => b.lab[0]-a.lab[0])
-    if (sort === 'dark') list = [...list].sort((a,b) => a.lab[0]-b.lab[0])
-    if (sort === 'brand') list = [...list].sort((a,b) => a.brandName.localeCompare(b.brandName))
+    if (sort === 'light') list = [...list].sort((a, b) => b.lab[0] - a.lab[0])
+    if (sort === 'dark') list = [...list].sort((a, b) => a.lab[0] - b.lab[0])
+    if (sort === 'brand') list = [...list].sort((a, b) => a.brandName.localeCompare(b.brandName))
     return list
   }, [query, family, sort, effectiveBrands, brandsWithNames])
 
@@ -529,7 +586,7 @@ function App() {
     onPick: (paint) => setKept(old => [...old, { name: kind.label, kind: kind.kind, hex: paint.hex, lab: paint.lab, matchName: `${paint.name} (${paint.brandName})` }]),
   })
 
-  const families = ['all','white','neutral','grey','blue','green','yellow','red','pink','dark']
+  const families = ['all', 'white', 'neutral', 'grey', 'blue', 'green', 'yellow', 'red', 'pink', 'dark']
 
   const finishExample = () => {
     setExample(true)
@@ -582,7 +639,7 @@ function App() {
 
       <nav className="progress" aria-label="Progress">
         <ol className="steps">
-          {STEPS.map(([key,n,label], i) => {
+          {STEPS.map(([key, n, label], i) => {
             const done = key === 'colour' ? !!main : key === 'room' ? !!main && (route === 'scheme' || route === 'explore') : false
             const current = route === key
             return <li key={key} className={`${current ? 'current' : ''}${done ? ' done' : ''}`}>
@@ -601,34 +658,34 @@ function App() {
           <section>
             <div className="step-heading"><div><p className="eyebrow">Step 1</p><h1>A colour you like</h1></div><button onClick={finishExample}>See an example</button></div>
             <label className="search-label" htmlFor="paint-search">Search by name or number</label>
-            <input id="paint-search" className="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Try Hague, Red 03 or No. 30" />
-            <div className="family-row" aria-label="Colour families">{families.map(f=><button key={f} className={family===f?'active':''} onClick={()=>setFamily(f)}>{f==='all'?'All':f[0].toUpperCase()+f.slice(1)}</button>)}</div>
+            <input id="paint-search" className="search" value={query} onChange={e => setQuery(e.target.value)} placeholder="Try Hague, Red 03 or No. 30" />
+            <div className="family-row" aria-label="Colour families">{families.map(f => <button key={f} className={family === f ? 'active' : ''} onClick={() => setFamily(f)}>{f === 'all' ? 'All' : f[0].toUpperCase() + f.slice(1)}</button>)}</div>
             {(() => {
               // Brands, sort and the colour wall are used less often, so they sit behind one Filters button.
               const active = (brands.length && brands.length < BRANDS.length ? 1 : 0) + (sort !== 'family' ? 1 : 0)
               return <div className="grid-tools">
                 <span>{searchResults.length} colours</span>
-                <button className="filters-toggle" aria-expanded={filtersOpen} aria-controls="more-filters" onClick={()=>setFiltersOpen(o=>!o)}>
+                <button className="filters-toggle" aria-expanded={filtersOpen} aria-controls="more-filters" onClick={() => setFiltersOpen(o => !o)}>
                   Filters{active ? ` (${active})` : ''} <span aria-hidden="true">{filtersOpen ? '▴' : '▾'}</span>
                 </button>
               </div>
             })()}
             {filtersOpen && <div className="more-filters" id="more-filters">
               <div className="filter-row">
-                <fieldset className="brand-chips"><legend>Brands</legend>{BRANDS.map(b=><label key={b.id} className={effectiveBrands.includes(b.id)?'checked':''}><input type="checkbox" checked={brands.includes(b.id)} onChange={()=>setBrands(old=>old.includes(b.id)?old.filter(x=>x!==b.id):[...old,b.id])}/>{b.name}</label>)}</fieldset>
-                <button onClick={()=>setBrands(BRANDS.map(b=>b.id))}>All brands</button>
-                {main && <button onClick={()=>setBrands([main.brand])}>Same brand only</button>}
+                <fieldset className="brand-chips"><legend>Brands</legend>{BRANDS.map(b => <label key={b.id} className={effectiveBrands.includes(b.id) ? 'checked' : ''}><input type="checkbox" checked={brands.includes(b.id)} onChange={() => setBrands(old => old.includes(b.id) ? old.filter(x => x !== b.id) : [...old, b.id])} />{b.name}</label>)}</fieldset>
+                <button onClick={() => setBrands(BRANDS.map(b => b.id))}>All brands</button>
+                {main && <button onClick={() => setBrands([main.brand])}>Same brand only</button>}
               </div>
               <div className="filter-row">
-                <label>Sort <select value={sort} onChange={e=>setSort(e.target.value)}><option value="family">By family</option><option value="light">Light to dark</option><option value="dark">Dark to light</option><option value="brand">By brand</option></select></label>
-                <button onClick={()=>navigate('wall')}>Paint-shop colour wall</button>
+                <label>Sort <select value={sort} onChange={e => setSort(e.target.value)}><option value="family">By family</option><option value="light">Light to dark</option><option value="dark">Dark to light</option><option value="brand">By brand</option></select></label>
+                <button onClick={() => navigate('wall')}>Paint-shop colour wall</button>
               </div>
             </div>}
-            {main && <div className="next-bar" role="region" aria-label="Next step">
-              <span><i className="bezel" style={{'--swatch': main.hex}} aria-hidden="true" /><span><small>Your colour</small><strong>{main.name}</strong><small>{main.brandName}</small></span></span>
+            {main && <div className={`next-bar${filtersOpen ? ' static' : ''}`} role="region" aria-label="Next step">
+              <span><i className="bezel" style={{ '--swatch': main.hex }} aria-hidden="true" /><span><small>Your colour</small><strong>{main.name}</strong><small>{main.brandName}</small></span></span>
               <button className="next-button" onClick={() => navigate('room')}>Next: your room <span aria-hidden="true">→</span></button>
             </div>}
-            {searchResults.length ? <div className="paint-grid">{searchResults.map(p=><Swatch key={p.id} paint={p} selected={p.id===mainId} onOpen={openInspector} onCompare={toggleCompare} onSave={savePaint} favourite={favourites.includes(p.id)} />)}</div> : <div className="empty-state"><p>No colours match these filters.</p><button onClick={()=>{setQuery('');setFamily('all');setBrands(BRANDS.map(b=>b.id))}}>Clear filters</button></div>}
+            {searchResults.length ? <div className="paint-grid">{searchResults.map(p => <Swatch key={p.id} paint={p} selected={p.id === mainId} onOpen={openInspector} onCompare={toggleCompare} onSave={savePaint} favourite={favourites.includes(p.id)} />)}</div> : <div className="empty-state"><p>No colours match these filters.</p><button onClick={() => { setQuery(''); setFamily('all'); setBrands(BRANDS.map(b => b.id)) }}>Clear filters</button></div>}
           </section>
         )}
 
@@ -648,73 +705,73 @@ function App() {
           }
           const headingProps = { ref: questionHeading, tabIndex: -1 }
           return (
-          <section className="room-wizard">
-            <p className="eyebrow">Step 2</p><h1>Your room</h1>
-            <div className="liked-colour">
-              {main
-                ? <div className="liked-row"><span className="bezel" style={{'--swatch': main.hex}} aria-hidden="true" /><div><small>Your colour</small><strong>{main.name}</strong><small>{main.brandName} {main.code}</small></div><button onClick={chooseLikedColour}>Change colour</button></div>
-                : <div className="question-card"><h2>First, choose a colour you like</h2><p className="tip">Everything else in your scheme is chosen to go with it.</p><button className="next-button" onClick={chooseLikedColour}>Choose a colour you like</button></div>}
-            </div>
-            {main && <>
-              <ol className="question-list">
-                {ROOM_QUESTIONS.map((item, i) => i < roomQuestion && <li key={item.key} className="answered">
-                  <span><span className="tick" aria-hidden="true">✓</span> {item.short}: <strong>{answers[item.key]}</strong>{notes[item.key] && <small className="answer-note">{notes[item.key]}</small>}</span>
-                  <button onClick={() => goToQuestion(i)} aria-label={`Change ${item.short.toLowerCase()}`}>Change</button>
-                </li>)}
-              </ol>
-              <section className="question-card" aria-labelledby="room-question">
-                <p className="question-count">Question {roomQuestion + 1} of {ROOM_QUESTIONS.length}</p>
-                <div className="question-progress" aria-hidden="true">{ROOM_QUESTIONS.map((item, i) => <i key={item.key} className={i <= roomQuestion ? 'on' : ''} />)}</div>
-                {q.key === 'type' && <>
-                  <h2 id="room-question" {...headingProps}>Which room is it?</h2>
-                  <div className="room-types" role="group" aria-label="Room type">{ROOM_TYPES.map(t=><button key={t} aria-pressed={roomType===t} className={roomType===t?'active':''} onClick={()=>{setRoomType(t);goToQuestion(roomQuestion+1)}}>{t}</button>)}</div>
-                </>}
-                {q.key === 'light' && <>
-                  <h2 id="room-question" {...headingProps}>Which way does the main window face?</h2>
-                  <p className="tip">Daylight changes how paint looks, so the scheme adjusts to suit it.</p>
-                  <div className="compass">{Object.entries(ORIENTATIONS).map(([key,[label]])=><button key={key} aria-pressed={orientation===key} className={orientation===key?'active':''} onClick={()=>{setOrientation(key);setLightUnsure(false);goToQuestion(roomQuestion+1)}}>{label}<small>{key}</small></button>)}</div>
-                  <button className={`not-sure${lightUnsure && !orientation ? ' active' : ''}`} aria-pressed={lightUnsure && !orientation} onClick={()=>{setOrientation('');setLightUnsure(true);goToQuestion(roomQuestion+1)}}>Not sure</button>
-                </>}
-                {q.key === 'keeping' && <>
-                  <h2 id="room-question" {...headingProps}>Are you keeping anything in the room that the colours should suit?</h2>
-                  <p className="tip">For example a floor, sofa or window frames.</p>
-                  <div className="yes-no" role="group" aria-labelledby="room-question">
-                    <button aria-pressed={hasKeeping==='yes'} className={hasKeeping==='yes'?'active':''} onClick={()=>setHasKeeping('yes')}>Yes</button>
-                    <button aria-pressed={hasKeeping==='no'} className={hasKeeping==='no'?'active':''} onClick={()=>setHasKeeping('no')}>No</button>
+            <section className="room-wizard">
+              <p className="eyebrow">Step 2</p><h1>Your room</h1>
+              <div className="liked-colour">
+                {main
+                  ? <div className="liked-row"><span className="bezel" style={{ '--swatch': main.hex }} aria-hidden="true" /><div><small>Your colour</small><strong>{main.name}</strong><small>{main.brandName} {main.code}</small></div><button onClick={chooseLikedColour}>Change colour</button></div>
+                  : <div className="question-card"><h2>First, choose a colour you like</h2><p className="tip">Everything else in your scheme is chosen to go with it.</p><button className="next-button" onClick={chooseLikedColour}>Choose a colour you like</button></div>}
+              </div>
+              {main && <>
+                <ol className="question-list">
+                  {ROOM_QUESTIONS.map((item, i) => i < roomQuestion && <li key={item.key} className="answered">
+                    <span><span className="tick" aria-hidden="true">✓</span> {item.short}: <strong>{answers[item.key]}</strong>{notes[item.key] && <small className="answer-note">{notes[item.key]}</small>}</span>
+                    <button onClick={() => goToQuestion(i)} aria-label={`Change ${item.short.toLowerCase()}`}>Change</button>
+                  </li>)}
+                </ol>
+                <section className="question-card" aria-labelledby="room-question">
+                  <p className="question-count">Question {roomQuestion + 1} of {ROOM_QUESTIONS.length}</p>
+                  <div className="question-progress" aria-hidden="true">{ROOM_QUESTIONS.map((item, i) => <i key={item.key} className={i <= roomQuestion ? 'on' : ''} />)}</div>
+                  {q.key === 'type' && <>
+                    <h2 id="room-question" {...headingProps}>Which room is it?</h2>
+                    <div className="room-types" role="group" aria-label="Room type">{ROOM_TYPES.map(t => <button key={t} aria-pressed={roomType === t} className={roomType === t ? 'active' : ''} onClick={() => { setRoomType(t); goToQuestion(roomQuestion + 1) }}>{t}</button>)}</div>
+                  </>}
+                  {q.key === 'light' && <>
+                    <h2 id="room-question" {...headingProps}>Which way does the main window face?</h2>
+                    <p className="tip">Daylight changes how paint looks, so the scheme adjusts to suit it.</p>
+                    <div className="compass">{Object.entries(ORIENTATIONS).map(([key, [label]]) => <button key={key} aria-pressed={orientation === key} className={orientation === key ? 'active' : ''} onClick={() => { setOrientation(key); setLightUnsure(false); goToQuestion(roomQuestion + 1) }}>{label}<small>{key}</small></button>)}</div>
+                    <button className={`not-sure${lightUnsure && !orientation ? ' active' : ''}`} aria-pressed={lightUnsure && !orientation} onClick={() => { setOrientation(''); setLightUnsure(true); goToQuestion(roomQuestion + 1) }}>Not sure</button>
+                  </>}
+                  {q.key === 'keeping' && <>
+                    <h2 id="room-question" {...headingProps}>Are you keeping anything in the room that the colours should suit?</h2>
+                    <p className="tip">For example a floor, sofa or window frames.</p>
+                    <div className="yes-no" role="group" aria-labelledby="room-question">
+                      <button aria-pressed={hasKeeping === 'yes'} className={hasKeeping === 'yes' ? 'active' : ''} onClick={() => setHasKeeping('yes')}>Yes</button>
+                      <button aria-pressed={hasKeeping === 'no'} className={hasKeeping === 'no' ? 'active' : ''} onClick={() => setHasKeeping('no')}>No</button>
+                    </div>
+                    {hasKeeping === 'yes' && <section className="keeping-panel" aria-labelledby="keeping-heading">
+                      <h3 id="keeping-heading">Things you're keeping</h3>
+                      <p>Add each item, then pick its closest colour.</p>
+                      <div className="keeping-list">{kept.map((item, i) => <div key={i}><span><i className="kept-chip bezel" style={{ '--swatch': item.hex }} />{item.name}{item.matchName && <small> · {item.matchName}</small>}</span><button onClick={() => setKept(old => old.filter((_, j) => j !== i))} aria-label={`Remove ${item.name}`}>Remove</button></div>)}{!kept.length && <p className="empty-small">Nothing kept yet.</p>}</div>
+                      <div className="keeping-actions" aria-label="Add something you're keeping">{KEEPING_KINDS.map(k => <button key={k.kind} onClick={() => startKeeping(k)}>Add {k.label.toLowerCase()}</button>)}</div>
+                    </section>}
+                  </>}
+                  <div className="question-nav">
+                    {roomQuestion > 0
+                      ? <button className="back-step" onClick={() => goToQuestion(roomQuestion - 1)}><span aria-hidden="true">← </span>Back</button>
+                      : <button className="back-step" onClick={() => navigate('colour')}><span aria-hidden="true">← </span>Back to colours</button>}
+                    {last
+                      ? <button className="next-button" onClick={() => navigate('scheme')}>See my scheme <span aria-hidden="true">→</span></button>
+                      : <button className="next-button" onClick={() => goToQuestion(roomQuestion + 1)}>Next: {ROOM_QUESTIONS[roomQuestion + 1].short.toLowerCase()} <span aria-hidden="true">→</span></button>}
                   </div>
-                  {hasKeeping==='yes' && <section className="keeping-panel" aria-labelledby="keeping-heading">
-                    <h3 id="keeping-heading">Things you're keeping</h3>
-                    <p>Add each item, then pick its closest colour.</p>
-                    <div className="keeping-list">{kept.map((item,i)=><div key={i}><span><i className="kept-chip bezel" style={{'--swatch':item.hex}} />{item.name}{item.matchName && <small> · {item.matchName}</small>}</span><button onClick={()=>setKept(old=>old.filter((_,j)=>j!==i))} aria-label={`Remove ${item.name}`}>Remove</button></div>)}{!kept.length && <p className="empty-small">Nothing kept yet.</p>}</div>
-                    <div className="keeping-actions" aria-label="Add something you're keeping">{KEEPING_KINDS.map(k=><button key={k.kind} onClick={()=>startKeeping(k)}>Add {k.label.toLowerCase()}</button>)}</div>
-                  </section>}
-                </>}
-                <div className="question-nav">
-                  {roomQuestion > 0
-                    ? <button className="back-step" onClick={() => goToQuestion(roomQuestion - 1)}><span aria-hidden="true">← </span>Back</button>
-                    : <button className="back-step" onClick={() => navigate('colour')}><span aria-hidden="true">← </span>Back to colours</button>}
-                  {last
-                    ? <button className="next-button" onClick={() => navigate('scheme')}>See my scheme <span aria-hidden="true">→</span></button>
-                    : <button className="next-button" onClick={() => goToQuestion(roomQuestion + 1)}>Next: {ROOM_QUESTIONS[roomQuestion + 1].short.toLowerCase()} <span aria-hidden="true">→</span></button>}
-                </div>
-              </section>
-            </>}
-          </section>
+                </section>
+              </>}
+            </section>
           )
         })()}
 
         {route === 'scheme' && (
           <section className="scheme-page">
-            {!example && <button className="back-button" onClick={()=>navigate('room')}><span aria-hidden="true">← </span>Back to your room</button>}
+            {!example && <button className="back-button" onClick={() => navigate('room')}><span aria-hidden="true">← </span>Back to your room</button>}
             <p className="eyebrow">Step 3</p><h1>{example ? 'Example room scheme' : 'Your scheme'}</h1>
             {example && <div className="example-controls">
               <button className="another-example" onClick={anotherExample}>Get another example</button>
               <div className="brand-mode" role="group" aria-label="Example brands">
-                <button aria-pressed={exampleSameBrand} className={exampleSameBrand?'active':''} onClick={()=>setExampleSameBrand(true)}>Same brand</button>
-                <button aria-pressed={!exampleSameBrand} className={!exampleSameBrand?'active':''} onClick={()=>setExampleSameBrand(false)}>Mix brands</button>
+                <button aria-pressed={exampleSameBrand} className={exampleSameBrand ? 'active' : ''} onClick={() => setExampleSameBrand(true)}>Same brand</button>
+                <button aria-pressed={!exampleSameBrand} className={!exampleSameBrand ? 'active' : ''} onClick={() => setExampleSameBrand(false)}>Mix brands</button>
               </div>
             </div>}
-            {!scheme && <p>Choose a paint first. <button onClick={()=>navigate('colour')}>Choose a colour</button></p>}
+            {!scheme && <p>Choose a paint first. <button onClick={() => navigate('colour')}>Choose a colour</button></p>}
             {scheme && <>
               <div className="scheme-top">
                 <Compass value={orientation} onChange={setOrientation} />
@@ -728,7 +785,7 @@ function App() {
                     <button className="rework" onClick={rework}>{scheme.reworked ? 'Try another method' : 'Rework unlocked colours'}</button>
                     {scheme.reworked && <button onClick={undoRework}>Undo rework</button>}
                     {scheme.reworked
-                      ? <p className="rework-note" role="note">Reworked with <strong>{scheme.method}</strong>{scheme.anchors.length ? `, blended towards ${scheme.anchors.map(a=>a.matchName?`${a.name} (${a.matchName})`:a.name).join(', ')}` : ''}. Locked colours stay as they are.</p>
+                      ? <p className="rework-note" role="note">Reworked with <strong>{scheme.method}</strong>{scheme.anchors.length ? `, blended towards ${scheme.anchors.map(a => a.matchName ? `${a.name} (${a.matchName})` : a.name).join(', ')}` : ''}. Locked colours stay as they are.</p>
                       : <span className="rework-hint">Lock the colours you want to keep, then rework the rest using the colour-wheel methods from Explore.</span>}
                   </div>
                 </div>
@@ -736,77 +793,81 @@ function App() {
               <div className="scheme-bar" aria-label="60-30-10 scheme">
                 {visibleRoles.map(r => {
                   const paint = scheme[r.key], why = scheme.why[r.key] || {}
-                  return <div key={r.key} data-role={r.key} data-brand={paint.brand || ''} className={`scheme-tile swappable${dragging===r.key?' dragging':''}`} style={{background:paint.hex}}>
-                    <button className="tile-main" onClick={()=>swapRole(r.key,r.bar)} aria-label={`${r.bar}: ${paint.name}${paint.brandName ? ` by ${paint.brandName}` : ''}. Swap colour`}>
+                  return <div key={r.key} data-role={r.key} data-brand={paint.brand || ''} className={`scheme-tile swappable${dragging === r.key ? ' dragging' : ''}`} style={{ background: paint.hex }}>
+                    <button className="tile-main" onClick={() => swapRole(r.key, r.bar)} aria-label={`${r.bar}: ${paint.name}${paint.brandName ? ` by ${paint.brandName}` : ''}. Swap colour`}>
                       <em className="swap-label">Swap colour</em><span>{r.bar}</span><strong title={paint.name}>{paint.name}</strong>{paint.brandName && <small className="tile-brand">{paint.brandName}</small>}
                     </button>
                     <div className="tile-tools">
                       <button className="drag-handle" aria-label={`Move ${r.bar.toLowerCase()}`} title="Drag to move, or use the arrow keys"
-                        onPointerDown={e=>{e.preventDefault();setDragging(r.key)}}
-                        onKeyDown={e=>{const d={ArrowLeft:-1,ArrowUp:-1,ArrowRight:1,ArrowDown:1}[e.key];if(d){e.preventDefault();moveRole(r.key,d)}}}><DragIcon /></button>
-                      <InfoTip id={`why-${r.key}`} label={`how ${r.bar.toLowerCase()} was chosen`} symbol="?">{why.method ? <><strong>{why.method}.</strong> {why.reason}</> : 'Chosen to suit your main colour.'}{expert && paint.delta>0 ? ` (${paint.delta.toFixed(1)} ΔE00 from its target)` : ''}</InfoTip>
-                      <button className={`lock${why.locked?' locked':''}`} onClick={()=>toggleLock(r.key)} disabled={why.fixed} aria-pressed={!!why.locked}
+                        onPointerDown={e => { e.preventDefault(); setDragging(r.key) }}
+                        onKeyDown={e => { const d = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[e.key]; if (d) { e.preventDefault(); moveRole(r.key, d) } }}><DragIcon /></button>
+                      <InfoTip id={`why-${r.key}`} label={`how ${r.bar.toLowerCase()} was chosen`} symbol="?">{why.method ? <><strong>{why.method}.</strong> {why.reason}</> : 'Chosen to suit your main colour.'}{expert && paint.delta > 0 ? ` (${paint.delta.toFixed(1)} ΔE00 from its target)` : ''}</InfoTip>
+                      <button className={`lock${why.locked ? ' locked' : ''}`} onClick={() => toggleLock(r.key)} disabled={why.fixed} aria-pressed={!!why.locked}
                         aria-label={why.fixed ? `${r.bar} is fixed` : `${why.locked ? 'Unlock' : 'Lock'} ${r.bar.toLowerCase()}`}
-                        title={r.key==='main' ? 'Your chosen colour is the basis of the scheme. Swap it to change the basis.' : why.fixed ? 'From your keeping list. Remove it there to unlock.' : why.locked ? 'Locked: reworks leave this colour alone' : 'Unlocked: reworks may change this colour'}><LockIcon locked={!!why.locked} /></button>
+                        title={r.key === 'main' ? 'Your chosen colour is the basis of the scheme. Swap it to change the basis.' : why.fixed ? 'From your keeping list. Remove it there to unlock.' : why.locked ? 'Locked: reworks leave this colour alone' : 'Unlocked: reworks may change this colour'}><LockIcon locked={!!why.locked} /></button>
                     </div>
-                    {r.optional && <button className="bin" onClick={()=>removeRole(r.key)} aria-label={`Remove ${r.bar.toLowerCase()}`} title={`Remove ${r.bar.toLowerCase()}`}><BinIcon /></button>}
+                    {r.optional && <button className="bin" onClick={() => removeRole(r.key)} aria-label={`Remove ${r.bar.toLowerCase()}`} title={`Remove ${r.bar.toLowerCase()}`}><BinIcon /></button>}
                   </div>
                 })}
               </div>
-              {removedRoles.length > 0 && <p className="removed-roles">Removed: {SCHEME_ROLES.filter(r=>removedRoles.includes(r.key)).map(r=><button key={r.key} onClick={()=>restoreRole(r.key)}>Add {r.bar.toLowerCase()} back</button>)}</p>}
+              {removedRoles.length > 0 && <p className="removed-roles">Removed: {SCHEME_ROLES.filter(r => removedRoles.includes(r.key)).map(r => <button key={r.key} onClick={() => restoreRole(r.key)}>Add {r.bar.toLowerCase()} back</button>)}</p>}
               <p className="tip">This is a 60-30-10 proportion guide. It is a convention, not an empirical rule.</p>
-              <div className="scheme-actions"><button className="whatsapp-share" onClick={()=>shareSchemeToWhatsApp({
+              {isMobile && <RoomPreview prompt={roomPreviewPrompt({
+                roles: visibleRoles.map(r => ({ key: r.key, paint: scheme[r.key], kept: scheme.why[r.key]?.method === 'Keeping list' })),
+                roomType, orientation,
+              })} />}
+              <div className="scheme-actions"><button className="whatsapp-share" onClick={() => shareSchemeToWhatsApp({
                 title: example ? 'Example paint scheme' : 'My paint scheme',
                 subtitle: `Built around ${scheme.main.name} (${scheme.main.brandName})`,
                 rows: visibleRoles.map(r => ({ role: r.bar, name: scheme[r.key].name, detail: [scheme[r.key].brandName, scheme[r.key].code].filter(Boolean).join(' '), hex: scheme[r.key].hex })),
-              })}>Share on WhatsApp</button><button className="primary" onClick={()=>{setShowExplore(true);navigate('explore')}}>Explore More Colours</button><button onClick={saveNewScheme}>Save scheme</button><button onClick={()=>window.print()}>Print / Save as PDF</button></div>
+              })}>Share on WhatsApp</button><button className="primary" onClick={() => { setShowExplore(true); navigate('explore') }}>Explore More Colours</button><button onClick={saveNewScheme}>Save scheme</button><button onClick={() => window.print()}>Print / Save as PDF</button></div>
             </>}
           </section>
         )}
 
         {route === 'explore' && main && (
           <section>
-            <button className="back-button" onClick={()=>navigate('scheme')}><span aria-hidden="true">← </span>Back to {example ? 'example scheme' : 'your scheme'}</button>
+            <button className="back-button" onClick={() => navigate('scheme')}><span aria-hidden="true">← </span>Back to {example ? 'example scheme' : 'your scheme'}</button>
             <p className="eyebrow">Step 4</p><h1>Explore more colours</h1>
             <h2>Colour wheel</h2>
-            <div className="relationship-grid">{relatedColours(brandsWithNames.filter(p=>effectiveBrands.includes(p.brand)), main).map(rel=>
-              <section className="theory-section" key={rel.name}><div className="theory-head"><h3>{rel.name}</h3><InfoTip id={`tip-${rel.name.toLowerCase()}`} label={rel.name}>{rel.detail}</InfoTip></div><p>{rel.note}</p><div className="strip">{rel.paints.map(p=><Swatch key={p.id} paint={p} size="small" onOpen={openInspector} onCompare={toggleCompare} onSave={savePaint}/>)}</div></section>
+            <div className="relationship-grid">{relatedColours(brandsWithNames.filter(p => effectiveBrands.includes(p.brand)), main).map(rel =>
+              <section className="theory-section" key={rel.name}><div className="theory-head"><h3>{rel.name}</h3><InfoTip id={`tip-${rel.name.toLowerCase()}`} label={rel.name}>{rel.detail}</InfoTip></div><p>{rel.note}</p><div className="strip">{rel.paints.map(p => <Swatch key={p.id} paint={p} size="small" onOpen={openInspector} onCompare={toggleCompare} onSave={savePaint} />)}</div></section>
             )}</div>
           </section>
         )}
 
         {route === 'wall' && (
-          <section><p className="eyebrow">Browse</p><h1>Paint-shop colour wall</h1><p>Each paint appears once. The wall respects the selected brands.</p><div className="wall-controls"><button onClick={()=>setSort('light')}>Light to dark</button><button onClick={()=>navigate('colour')}>Back to search</button></div><div className="paint-wall">{searchResults.map(p=><button key={p.id} className="wall-swatch" title={`${p.name} — ${p.brandName}`} style={{background:p.hex}} onClick={()=>openInspector(p)}><span>{p.name}</span></button>)}</div></section>
+          <section><p className="eyebrow">Browse</p><h1>Paint-shop colour wall</h1><p>Each paint appears once. The wall respects the selected brands.</p><div className="wall-controls"><button onClick={() => setSort('light')}>Light to dark</button><button onClick={() => navigate('colour')}>Back to search</button></div><div className="paint-wall">{searchResults.map(p => <button key={p.id} className="wall-swatch" title={`${p.name} — ${p.brandName}`} style={{ background: p.hex }} onClick={() => openInspector(p)}><span>{p.name}</span></button>)}</div></section>
         )}
 
-        
+
         {route === 'about' && (
           <section className="longform"><p className="eyebrow">Learn</p><h1>About colour</h1><h2>What a colour is</h2><p>Hue describes position around a colour wheel. Lightness describes how pale or dark a colour appears. Chroma describes how strong or muted it is. CIELAB expresses these ideas numerically for comparison.</p><h2>Light in a room</h2><p>North-facing windows receive more diffuse cool light. South-facing windows receive longer direct sun. East and west rooms change noticeably through the day.</p><h2>Limits of this tool</h2><p>Painted colours vary with pigment, sheen, substrate and the light in the room. Hex values, camera pixels and on-screen matches are indicators only. Compare physical samples side by side.</p><p><a href="https://en.wikipedia.org/wiki/CIELAB_color_space" target="_blank" rel="noreferrer">Read about CIELAB</a></p></section>
         )}
 
         {route === 'settings' && (
-          <section><p className="eyebrow">Settings</p><h1>Settings</h1><label className="setting"><input type="checkbox" checked={expert} onChange={()=>setExpert(v=>!v)}/> Expert mode</label><fieldset className="surround"><legend>Swatch surround</legend>{['White','Mid-grey','Dark'].map(s=><label key={s}><input type="radio" name="surround"/> {s}</label>)}</fieldset><h2>Saved schemes</h2>
+          <section><p className="eyebrow">Settings</p><h1>Settings</h1><label className="setting"><input type="checkbox" checked={expert} onChange={() => setExpert(v => !v)} /> Expert mode</label><fieldset className="surround"><legend>Swatch surround</legend>{['White', 'Mid-grey', 'Dark'].map(s => <label key={s}><input type="radio" name="surround" /> {s}</label>)}</fieldset><h2>Saved schemes</h2>
             <p className="tip">Schemes are saved in this browser on this device.</p>
             <button className="new-scheme" onClick={saveNewScheme} disabled={!scheme}>New scheme from current</button>
             {!scheme && <p className="empty-small">Choose a paint to create a scheme you can save.</p>}
             {savedSchemes.length === 0 ? <p className="empty-small">No saved schemes yet.</p> :
               <ul className="saved-list">{savedSchemes.map(s => (
                 <li key={s.id} className="saved-card" aria-label={s.name}>
-                  <div className="saved-preview" role="img" aria-label={`Preview: ${s.sections.map(x=>`${x.role} ${x.name}`).join(', ')}`}>
-                    {s.sections.map((x,i) => <i key={i} style={{background:x.hex, flexGrow: i===0?3:i===1?2:1}} title={`${x.role}: ${x.name}`} />)}
+                  <div className="saved-preview" role="img" aria-label={`Preview: ${s.sections.map(x => `${x.role} ${x.name}`).join(', ')}`}>
+                    {s.sections.map((x, i) => <i key={i} style={{ background: x.hex, flexGrow: i === 0 ? 3 : i === 1 ? 2 : 1 }} title={`${x.role}: ${x.name}`} />)}
                   </div>
                   {renaming?.id === s.id
-                    ? <form className="rename-form" onSubmit={e=>{e.preventDefault();renameSavedScheme(s.id,renaming.value)}}>
-                        <input aria-label="Scheme name" value={renaming.value} autoFocus onChange={e=>setRenaming({id:s.id,value:e.target.value})} onKeyDown={e=>{if(e.key==='Escape'){e.stopPropagation();setRenaming(null)}}} />
-                        <button type="submit">Save name</button><button type="button" onClick={()=>setRenaming(null)}>Cancel</button>
-                      </form>
+                    ? <form className="rename-form" onSubmit={e => { e.preventDefault(); renameSavedScheme(s.id, renaming.value) }}>
+                      <input aria-label="Scheme name" value={renaming.value} autoFocus onChange={e => setRenaming({ id: s.id, value: e.target.value })} onKeyDown={e => { if (e.key === 'Escape') { e.stopPropagation(); setRenaming(null) } }} />
+                      <button type="submit">Save name</button><button type="button" onClick={() => setRenaming(null)}>Cancel</button>
+                    </form>
                     : <h3>{s.name}</h3>}
-                  <p className="saved-meta">{s.sections[0]?.name}{s.sections.length > 1 ? ` + ${s.sections.length-1} more` : ''}</p>
+                  <p className="saved-meta">{s.sections[0]?.name}{s.sections.length > 1 ? ` + ${s.sections.length - 1} more` : ''}</p>
                   <div className="saved-actions">
-                    <button onClick={()=>openSavedScheme(s)}>Open</button>
-                    <button onClick={()=>setRenaming({id:s.id,value:s.name})}>Rename</button>
-                    <button onClick={()=>updateSavedScheme(s.id)} disabled={!scheme}>Update with current</button>
-                    <button className="bin" onClick={()=>deleteSavedScheme(s.id)} aria-label={`Delete ${s.name}`} title={`Delete ${s.name}`}><BinIcon /></button>
+                    <button onClick={() => openSavedScheme(s)}>Open</button>
+                    <button onClick={() => setRenaming({ id: s.id, value: s.name })}>Rename</button>
+                    <button onClick={() => updateSavedScheme(s.id)} disabled={!scheme}>Update with current</button>
+                    <button className="bin" onClick={() => deleteSavedScheme(s.id)} aria-label={`Delete ${s.name}`} title={`Delete ${s.name}`}><BinIcon /></button>
                   </div>
                 </li>
               ))}</ul>}
@@ -814,27 +875,27 @@ function App() {
         )}
 
         {route === 'explore' && !main && (
-          <section><h1>Choose a colour first</h1><p>Explore More Colours opens from a complete scheme.</p><button onClick={()=>navigate('colour')}>Choose a colour</button></section>
+          <section><h1>Choose a colour first</h1><p>Explore More Colours opens from a complete scheme.</p><button onClick={() => navigate('colour')}>Choose a colour</button></section>
         )}
 
-        {!['colour','room','scheme','explore','wall','about','settings'].includes(route) && (
-          <section><h1>Page not found</h1><p>The address does not match a page in this app.</p><button onClick={()=>navigate('colour')}>Find a colour</button></section>
+        {!['colour', 'room', 'scheme', 'explore', 'wall', 'about', 'settings'].includes(route) && (
+          <section><h1>Page not found</h1><p>The address does not match a page in this app.</p><button onClick={() => navigate('colour')}>Find a colour</button></section>
         )}
       </main>
 
-      {compare.length>0 && <aside className="compare-tray"><div><strong>Compare tray</strong><span>{compare.length} of 4</span></div><div className="tray-paints">{compare.map(id=>{const p=brandsWithNames.find(x=>x.id===id);return p?<button key={id} style={{background:p.hex}} onClick={()=>openInspector(p)}>{p.name}<small>{p.brandName}</small></button>:null})}</div>{compare.length>0&&<button onClick={()=>setCompare([])}>Clear</button>}</aside>}
+      {compare.length > 0 && <aside className="compare-tray"><div><strong>Compare tray</strong><span>{compare.length} of 4</span></div><div className="tray-paints">{compare.map(id => { const p = brandsWithNames.find(x => x.id === id); return p ? <button key={id} style={{ background: p.hex }} onClick={() => openInspector(p)}>{p.name}<small>{p.brandName}</small></button> : null })}</div>{compare.length > 0 && <button onClick={() => setCompare([])}>Clear</button>}</aside>}
 
-      {inspector && <aside className="inspector" ref={inspectorRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Colour inspector"><button className="close" onClick={()=>setInspector(null)}>Close</button><h2>{inspector.name}</h2><p>{inspector.brandName||inspector.brand} {inspector.code}</p><div className="inspector-swatch" style={{background:inspector.hex}}><button onClick={()=>setFullScreen(inspector)}>Full screen</button></div><dl><div><dt>Family</dt><dd>{inspector.family}</dd></div><div><dt>Undertone</dt><dd>{inspector.undertone?.family.replaceAll('-',' ')}</dd></div><div><dt>Light level</dt><dd>{inspector.lab[0]>=70?'Light':inspector.lab[0]>=40?'Mid':'Dark'}, L* {inspector.lab[0].toFixed(0)}</dd></div></dl><div className="inspector-actions"><button onClick={()=>choosePaint(inspector)}>Use this colour</button><button onClick={()=>addToKeeping(inspector)}>Add to keeping list</button><button onClick={()=>setInspector({...inspector,similar:{same:nearest(brandsWithNames.filter(p=>p.brand===inspector.brand&&p.id!==inspector.id),inspector.lab,4),other:nearest(brandsWithNames.filter(p=>p.brand!==inspector.brand),inspector.lab,4)}})}>Find similar</button><button onClick={()=>navigator.clipboard?.writeText(`${inspector.name} (${inspector.brandName||inspector.brand}, ${inspector.code})`)}>Copy name</button></div>{inspector.similar&&<div className="similar"><h3>Find similar</h3>{[['same',`From ${inspector.brandName||inspector.brand}`],['other','From other brands']].map(([k,title])=><section key={k} className="similar-group" aria-label={title}><h4>{title}</h4>{inspector.similar[k].length?inspector.similar[k].map(p=><button key={p.id} onClick={()=>openInspector(p)}><i className="bezel" style={{'--swatch':p.hex}} />{p.name}<small>{p.brandName} · {labelDelta(p.delta)}</small></button>):<p className="empty-small">No other colours.</p>}</section>)}</div>}<InstagramRooms key={inspector.id} paint={inspector} /><p className="screen-note">Similar on screen. Paints differ in pigment, depth and finish. Compare physical samples side by side.</p></aside>}
+      {inspector && <aside className="inspector" ref={inspectorRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Colour inspector"><button className="close" onClick={() => setInspector(null)}>Close</button><h2>{inspector.name}</h2><p>{inspector.brandName || inspector.brand} {inspector.code}</p><div className="inspector-swatch" style={{ background: inspector.hex }}><button onClick={() => setFullScreen(inspector)}>Full screen</button></div><dl><div><dt>Family</dt><dd>{inspector.family}</dd></div><div><dt>Undertone</dt><dd>{inspector.undertone?.family.replaceAll('-', ' ')}</dd></div><div><dt>Light level</dt><dd>{inspector.lab[0] >= 70 ? 'Light' : inspector.lab[0] >= 40 ? 'Mid' : 'Dark'}, L* {inspector.lab[0].toFixed(0)}</dd></div></dl><div className="inspector-actions"><button onClick={() => choosePaint(inspector)}>Use this colour</button><button onClick={() => addToKeeping(inspector)}>Add to keeping list</button><button onClick={() => setInspector({ ...inspector, similar: { same: nearest(brandsWithNames.filter(p => p.brand === inspector.brand && p.id !== inspector.id), inspector.lab, 4), other: nearest(brandsWithNames.filter(p => p.brand !== inspector.brand), inspector.lab, 4) } })}>Find similar</button><button onClick={() => navigator.clipboard?.writeText(`${inspector.name} (${inspector.brandName || inspector.brand}, ${inspector.code})`)}>Copy name</button></div>{inspector.similar && <div className="similar"><h3>Find similar</h3>{[['same', `From ${inspector.brandName || inspector.brand}`], ['other', 'From other brands']].map(([k, title]) => <section key={k} className="similar-group" aria-label={title}><h4>{title}</h4>{inspector.similar[k].length ? inspector.similar[k].map(p => <button key={p.id} onClick={() => openInspector(p)}><i className="bezel" style={{ '--swatch': p.hex }} />{p.name}<small>{p.brandName} · {labelDelta(p.delta)}</small></button>) : <p className="empty-small">No other colours.</p>}</section>)}</div>}<InstagramRooms key={inspector.id} paint={inspector} /><p className="screen-note">Similar on screen. Paints differ in pigment, depth and finish. Compare physical samples side by side.</p></aside>}
 
-      {picker && <ColourPicker title={picker.title} paints={brandsWithNames} extra={picker.extra} excludeIds={picker.excludeIds} onPick={picker.onPick} onClose={()=>setPicker(null)} />}
-      {fullScreen && <div className="fullscreen" style={{background:fullScreen.hex}} onClick={()=>setFullScreen(null)}><button>{fullScreen.name} — {fullScreen.brandName||fullScreen.brand}</button></div>}
+      {picker && <ColourPicker title={picker.title} paints={brandsWithNames} extra={picker.extra} excludeIds={picker.excludeIds} onPick={picker.onPick} onClose={() => setPicker(null)} />}
+      {fullScreen && <div className="fullscreen" style={{ background: fullScreen.hex }} onClick={() => setFullScreen(null)}><button>{fullScreen.name} — {fullScreen.brandName || fullScreen.brand}</button></div>}
       <div className="toast-region" role="status">{toast && <div className="toast" key={toast.at}><span>{toast.message}</span>
-        {toast.undo && <button onClick={()=>{toast.undo();setToast(null)}}>Undo</button>}
-        <button className="toast-close" onClick={()=>setToast(null)} aria-label="Dismiss">×</button></div>}</div>
+        {toast.undo && <button onClick={() => { toast.undo(); setToast(null) }}>Undo</button>}
+        <button className="toast-close" onClick={() => setToast(null)} aria-label="Dismiss">×</button></div>}</div>
 
-      {main && route !== 'colour' && route !== 'room' && <div className="thumb-bar"><button onClick={()=>{ if(route==='scheme'){setShowExplore(true);navigate('explore')} else navigate('colour') }}>{route==='scheme'?'Explore More Colours':'Choose this colour'}</button></div>}
+      {main && route !== 'colour' && route !== 'room' && <div className="thumb-bar"><button onClick={() => { if (route === 'scheme') { setShowExplore(true); navigate('explore') } else navigate('colour') }}>{route === 'scheme' ? 'Explore More Colours' : 'Choose this colour'}</button></div>}
 
-      <footer><button onClick={()=>navigate('about')}>About colour</button><span>Data notice: screen colours are indicative</span><span>Version 1.8</span></footer>
+      <footer><button onClick={() => navigate('about')}>About colour</button><span>Data notice: screen colours are indicative</span><span>Version 1.8</span></footer>
     </div>
   )
 }

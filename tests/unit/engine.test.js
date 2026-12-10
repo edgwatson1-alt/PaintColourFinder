@@ -308,3 +308,23 @@ test('Instagram post links are recognised and made canonical', async () => {
   assert.equal(instagramPostUrl('javascript:alert(1)'), null)
   assert.equal(instagramPostUrl('not a url'), null)
 })
+
+test('room preview prompt lists each paint with brand and hex, and the light', async () => {
+  const { roomPreviewPrompt, claudeUrl, chatGptUrl } = await import('../../src/share/roomPreview.js')
+  const prompt = roomPreviewPrompt({
+    roomType: 'Bedroom', orientation: 'N',
+    roles: [
+      { key: 'main', paint: { name: 'Hague Blue', brandName: 'Farrow & Ball', code: 'No. 30', hex: '#3f4a52' } },
+      { key: 'secondary', paint: { name: 'Pointing', brandName: 'Farrow & Ball', code: 'No. 2003', hex: '#efe9dc' } },
+      { key: 'floor', paint: { name: 'Oak floor', hex: '#b89a73' }, kept: true },
+    ],
+  })
+  assert.match(prompt, /photo of my bedroom/)
+  assert.match(prompt, /Main walls \(about 60% of the room\): Hague Blue by Farrow & Ball No\. 30 \(#3F4A52\)/)
+  assert.match(prompt, /Other walls or a feature wall \(about 30%\): Pointing/)
+  assert.match(prompt, /Floor: keep as it is \(close to Oak floor \(#B89A73\)\)/)
+  assert.match(prompt, /faces north/)
+  assert.match(prompt, /Only change the paint colours/)
+  assert.ok(claudeUrl(prompt).startsWith('https://claude.ai/new?q=This%20is'))
+  assert.ok(chatGptUrl(prompt).startsWith('https://chatgpt.com/?q='))
+})

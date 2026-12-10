@@ -11,4 +11,6 @@ afterEach(() => {
   localStorage.clear()
   history.replaceState(null, '', '/')
   vi.restoreAllMocks()
+  // jsdom has no matchMedia; tests that pretend to be a phone add one.
+  delete window.matchMedia
 })

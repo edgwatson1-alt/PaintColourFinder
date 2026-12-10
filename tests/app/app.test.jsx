@@ -1099,3 +1099,47 @@ describe('review fixes', () => {
     expect(opener).toHaveFocus()
   })
 })
+
+describe('see it in your room (phones only)', () => {
+  const asPhone = () => { window.matchMedia = vi.fn(() => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() })) }
+  const photo = () => new File(['x'], 'room.jpg', { type: 'image/jpeg' })
+
+  test('does not show on desktop', () => {
+    window.matchMedia = vi.fn(() => ({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() }))
+    renderApp({ hash: '#scheme', mainId: 'farrow-ball-hague-blue' })
+    expect(screen.queryByRole('region', { name: 'See it in your room' })).toBeNull()
+  })
+
+  test('on a phone, sends the photo and a prompt with the scheme colours', async () => {
+    asPhone()
+    URL.createObjectURL = vi.fn(() => 'blob:room'); URL.revokeObjectURL = vi.fn()
+    const share = vi.fn(() => Promise.resolve())
+    Object.assign(navigator, { share, canShare: () => true })
+    const { user } = renderApp({ hash: '#scheme', mainId: 'farrow-ball-hague-blue', orientation: 'N' })
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText: vi.fn(() => Promise.resolve()) }, configurable: true })
+    const panel = screen.getByRole('region', { name: 'See it in your room' })
+    await user.upload(within(panel).getByLabelText('Take or choose a photo'), photo())
+    expect(within(panel).getByRole('img', { name: 'Your room photo' })).toHaveAttribute('src', 'blob:room')
+    await user.click(within(panel).getByRole('button', { name: 'Send to Claude or ChatGPT' }))
+    const data = share.mock.calls[0][0]
+    expect(data.files[0].name).toBe('room.jpg')
+    expect(data.text).toMatch(/Main walls \(about 60% of the room\): Hague Blue by Farrow & Ball/)
+    expect(data.text).toMatch(/faces north/)
+    expect(await within(panel).findByRole('status')).toHaveTextContent(/Sent/)
+    expect(within(panel).getByRole('link', { name: 'Claude' }).getAttribute('href')).toMatch(/^https:\/\/claude\.ai\/new\?q=/)
+    delete navigator.share; delete navigator.canShare
+  })
+
+  test('falls back to copying the prompt when the phone cannot share photos', async () => {
+    asPhone()
+    URL.createObjectURL = vi.fn(() => 'blob:room'); URL.revokeObjectURL = vi.fn()
+    const { user } = renderApp({ hash: '#scheme', mainId: 'farrow-ball-hague-blue' })
+    const writeText = vi.fn(() => Promise.resolve())
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
+    const panel = screen.getByRole('region', { name: 'See it in your room' })
+    await user.upload(within(panel).getByLabelText('Take or choose a photo'), photo())
+    await user.click(within(panel).getByRole('button', { name: 'Send to Claude or ChatGPT' }))
+    expect(writeText).toHaveBeenCalledWith(expect.stringMatching(/Hague Blue/))
+    expect(await within(panel).findByRole('status')).toHaveTextContent(/prompt is copied/)
+  })
+})
