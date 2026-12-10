@@ -3,6 +3,7 @@ import { defineConfig } from 'vite'
 
 export default defineConfig({
   plugins: [react()],
+  base: '/PaintColours/',
   test: {
     environment: 'jsdom',
     setupFiles: ['./tests/setup.js'],
