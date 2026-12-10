@@ -1,0 +1,1057 @@
+import { describe, test, expect, vi } from 'vitest'
+import { render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import App from '../../src/App.jsx'
+import { PAINTS } from '../../src/data/paints.js'
+
+// Instagram's embed script cannot run in jsdom; stand in a marker per post.
+vi.mock('react-social-media-embed', () => ({ InstagramEmbed: ({ url }) => <div data-testid="insta-embed" data-url={url} /> }))
+
+const HAGUE = 'Details for Hague Blue, Farrow & Ball'
+
+function renderApp({ hash = '', primerDone = true, mainId, orientation, keeping = 'yes' } = {}) {
+  if (keeping) localStorage.setItem('pc-keeping', keeping)
+  if (primerDone) localStorage.setItem('pc-primer', 'done')
+  if (mainId) localStorage.setItem('pc-main', mainId)
+  if (orientation) localStorage.setItem('pc-orientation', orientation)
+  history.replaceState(null, '', `/${hash}`)
+  const user = userEvent.setup()
+  return { user, ...render(<App />) }
+}
+
+const progress = () => screen.getByRole('navigation', { name: 'Progress' })
+const goStep = (user, name) => user.click(within(progress()).getByRole('button', { name }))
+// Room questions are asked one at a time; click Next until the wanted one shows.
+async function toQuestion(user, heading) {
+  for (let i = 0; i < 3 && !screen.queryByRole('heading', { name: heading }); i++) {
+    await user.click(screen.getByRole('button', { name: /^Next/ }))
+  }
+}
+const toKeeping = (user) => toQuestion(user, /Are you keeping anything/)
+
+const heading = (name) => screen.getByRole('heading', { name, level: 1 })
+const schemeBar = () => screen.getByLabelText('60-30-10 scheme')
+const mainWall = () => schemeBar().querySelector('.tile-main')
+
+describe('primer', () => {
+  test('first visit shows the primer and Start opens colour search', async () => {
+    const { user } = renderApp({ primerDone: false })
+    expect(heading('Choose a colour, then build a room scheme')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Start' }))
+    expect(heading('A colour you like')).toBeInTheDocument()
+    expect(localStorage.getItem('pc-primer')).toBe('done')
+  })
+
+  test('See an example from the primer goes straight to the example scheme', async () => {
+    const { user } = renderApp({ primerDone: false })
+    await user.click(screen.getByRole('button', { name: 'See an example' }))
+    expect(heading('Example room scheme')).toBeInTheDocument()
+    expect(mainWall()).toHaveTextContent('Hague Blue')
+  })
+})
+
+describe('finding a colour', () => {
+  test('search by name narrows the grid', async () => {
+    const { user } = renderApp()
+    await user.type(screen.getByLabelText('Search by name or number'), 'Hague')
+    expect(screen.getByText('1 colours')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: HAGUE })).toBeInTheDocument()
+  })
+
+  test('search ignores spacing and punctuation in codes', async () => {
+    const { user } = renderApp()
+    await user.type(screen.getByLabelText('Search by name or number'), 'no30')
+    expect(screen.getByRole('button', { name: HAGUE })).toBeInTheDocument()
+  })
+
+  test('no matches shows an empty state that Clear filters resets', async () => {
+    const { user } = renderApp()
+    await user.type(screen.getByLabelText('Search by name or number'), 'zzzz-no-such-paint')
+    expect(screen.getByText('No colours match these filters.')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Clear filters' }))
+    expect(screen.getByText(`${PAINTS.length} colours`)).toBeInTheDocument()
+  })
+
+  test('unticking a brand removes its paints', async () => {
+    const { user } = renderApp()
+    expect(screen.queryByRole('checkbox', { name: 'Farrow & Ball' })).toBeNull()
+    await user.click(screen.getByRole('button', { name: /^Filters/ }))
+    await user.click(screen.getByRole('checkbox', { name: 'Farrow & Ball' }))
+    expect(screen.getByRole('button', { name: /^Filters \(1\)/ })).toHaveAttribute('aria-expanded', 'true')
+    await user.type(screen.getByLabelText('Search by name or number'), 'Hague')
+    expect(screen.queryByRole('button', { name: HAGUE })).not.toBeInTheDocument()
+  })
+
+  test('family filter shows only that family', async () => {
+    const { user } = renderApp()
+    await user.click(within(screen.getByLabelText('Colour families')).getByRole('button', { name: 'Blue' }))
+    const blues = PAINTS.filter(p => p.family === 'blue').length
+    expect(screen.getByText(`${blues} colours`)).toBeInTheDocument()
+  })
+
+  test('Save marks the paint as saved and shows a toast', async () => {
+    const { user } = renderApp()
+    await user.type(screen.getByLabelText('Search by name or number'), 'Hague')
+    await user.click(screen.getByRole('button', { name: 'Save' }))
+    expect(screen.getByRole('status')).toHaveTextContent('Hague Blue saved')
+    expect(screen.getByRole('button', { name: 'Saved' })).toBeInTheDocument()
+    expect(JSON.parse(localStorage.getItem('pc-favourites'))).toContain('farrow-ball-hague-blue')
+  })
+})
+
+describe('full journey', () => {
+  test('colour → room → scheme → explore', async () => {
+    const { user } = renderApp()
+
+    await user.type(screen.getByLabelText('Search by name or number'), 'Hague')
+    await user.click(screen.getByRole('button', { name: HAGUE }))
+    await user.click(screen.getByRole('button', { name: 'Use this colour' }))
+
+    expect(heading('Your room')).toBeInTheDocument()
+    expect(screen.getByText('Question 1 of 3')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Next: window faces' }))
+    expect(screen.getByRole('heading', { name: 'Which way does the main window face?' })).toHaveFocus()
+    await user.click(screen.getByRole('button', { name: /^North\s*N$/ }))
+    // Answering moves straight on; the daylight advice stays on the answer's summary line.
+    expect(screen.getByRole('heading', { name: /Are you keeping anything/ })).toHaveFocus()
+    expect(screen.getByText(/Window faces:/).closest('li')).toHaveTextContent(/North.*Cool, diffuse light/)
+
+    await user.click(screen.getByRole('button', { name: 'Add floor' }))
+    const picker = screen.getByRole('dialog', { name: 'Closest colour for your floor' })
+    await user.type(within(picker).getByLabelText('Filter colours'), 'Natural Hessian')
+    await user.click(within(picker).getByRole('button', { name: /Natural Hessian/ }))
+    expect(screen.queryByRole('dialog', { name: /Closest colour/ })).not.toBeInTheDocument()
+    expect(screen.getByText(/Natural Hessian \(Dulux\)/)).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'See my scheme' }))
+    expect(heading('Your scheme')).toBeInTheDocument()
+    expect(schemeBar().querySelectorAll('.scheme-tile')).toHaveLength(7)
+    expect(mainWall()).toHaveTextContent('Hague Blue')
+    expect(screen.queryByRole('button', { name: 'Get another example' })).not.toBeInTheDocument()
+
+    await user.click(screen.getAllByRole('button', { name: 'Explore More Colours' })[0])
+    expect(heading('Explore more colours')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Monochromatic' })).toBeInTheDocument()
+    expect(location.hash).toBe('#explore')
+  })
+
+  test('choices persist across a reload', async () => {
+    const { user, unmount } = renderApp()
+    await user.type(screen.getByLabelText('Search by name or number'), 'Hague')
+    await user.click(screen.getByRole('button', { name: HAGUE }))
+    await user.click(screen.getByRole('button', { name: 'Use this colour' }))
+    await toQuestion(user, /main window face/)
+    await user.click(screen.getByRole('button', { name: /^South\s*S$/ }))
+    unmount()
+
+    history.replaceState(null, '', '/#scheme')
+    render(<App />)
+    expect(mainWall()).toHaveTextContent('Hague Blue')
+    expect(screen.getByText('South-facing.')).toBeInTheDocument()
+  })
+})
+
+describe('example scheme', () => {
+  test('Get another example picks a different paint and stays in example mode', async () => {
+    const { user } = renderApp()
+    await user.click(screen.getByRole('button', { name: 'See an example' }))
+    expect(mainWall()).toHaveTextContent('Hague Blue')
+
+    vi.spyOn(Math, 'random').mockReturnValue(0)
+    await user.click(screen.getByRole('button', { name: 'Get another example' }))
+
+    expect(heading('Example room scheme')).toBeInTheDocument()
+    expect(mainWall()).not.toHaveTextContent('Hague Blue')
+
+    // Same random value again: must still move off the paint now showing.
+    const previous = mainWall().textContent
+    await user.click(screen.getByRole('button', { name: 'Get another example' }))
+    expect(mainWall().textContent).not.toBe(previous)
+  })
+
+  test('each click gives a new paint', async () => {
+    const { user } = renderApp()
+    await user.click(screen.getByRole('button', { name: 'See an example' }))
+    const seen = new Set([mainWall().textContent])
+    for (let i = 0; i < 3; i++) {
+      const before = mainWall().textContent
+      await user.click(screen.getByRole('button', { name: 'Get another example' }))
+      expect(mainWall().textContent).not.toBe(before)
+      seen.add(mainWall().textContent)
+    }
+    expect(seen.size).toBeGreaterThan(1)
+  })
+
+  test('no paint appears in two sections across many examples', async () => {
+    const { user, container } = renderApp()
+    await user.click(screen.getByRole('button', { name: 'See an example' }))
+    for (let i = 0; i < 15; i++) {
+      const swatches = [...container.querySelectorAll('.scheme-bar .scheme-tile')]
+      expect(swatches).toHaveLength(7)
+      const colours = swatches.map(b => b.style.background)
+      const names = swatches.map(b => b.querySelector('strong').textContent)
+      expect(new Set(colours).size, `colours: ${names.join(', ')}`).toBe(7)
+      expect(new Set(names).size, `names: ${names.join(', ')}`).toBe(7)
+      await user.click(screen.getByRole('button', { name: 'Get another example' }))
+    }
+  })
+
+  test('choosing your own paint leaves example mode', async () => {
+    const { user } = renderApp()
+    await user.click(screen.getByRole('button', { name: 'See an example' }))
+    await user.click(mainWall())
+    await user.type(screen.getByLabelText('Filter colours'), 'Red 03')
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: /Red 03/ }))
+    expect(mainWall()).toHaveTextContent('Red 03')
+    expect(heading('Your scheme')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Get another example' })).not.toBeInTheDocument()
+  })
+})
+
+describe('scheme sections are all different', () => {
+  const sectionsFor = (container) => [...container.querySelectorAll('.scheme-bar .scheme-tile')]
+
+  test.each(PAINTS.map(p => [p.id]))('main paint %s', (id) => {
+    const { container } = renderApp({ hash: '#scheme', mainId: id })
+    const swatches = sectionsFor(container)
+    expect(swatches).toHaveLength(7)
+    expect(new Set(swatches.map(b => b.style.background)).size).toBe(7)
+  })
+
+  test('still distinct when only one brand is selected', () => {
+    localStorage.setItem('pc-brands', JSON.stringify(['lick']))
+    const { container } = renderApp({ hash: '#scheme', mainId: 'lick-red-03' })
+    const swatches = sectionsFor(container)
+    expect(new Set(swatches.map(b => b.style.background)).size).toBe(swatches.length)
+  })
+})
+
+describe('things you are keeping', () => {
+  test('offers windows, sofas and other furniture', async () => {
+    const { user } = renderApp({ hash: '#room', mainId: 'farrow-ball-hague-blue' })
+    await toKeeping(user)
+    for (const label of ['Add floor', 'Add window frames', 'Add sofa', 'Add armchair', 'Add curtains', 'Add other furniture']) {
+      expect(screen.getByRole('button', { name: label })).toBeInTheDocument()
+    }
+  })
+
+  test('the picker lists every paint on the site, whatever brands are selected', async () => {
+    localStorage.setItem('pc-brands', JSON.stringify(['lick']))
+    const { user } = renderApp({ hash: '#room', mainId: 'lick-red-03' })
+    await toKeeping(user)
+    await user.click(screen.getByRole('button', { name: 'Add sofa' }))
+    const picker = screen.getByRole('dialog', { name: 'Closest colour for your sofa' })
+    expect(picker.querySelectorAll('.picker-grid button')).toHaveLength(PAINTS.length)
+  })
+
+  test('Cancel and Escape close the picker without adding anything', async () => {
+    const { user } = renderApp({ hash: '#room', mainId: 'farrow-ball-hague-blue' })
+    await toKeeping(user)
+    await user.click(screen.getByRole('button', { name: 'Add window frames' }))
+    await user.click(screen.getByRole('button', { name: 'Cancel' }))
+    await user.click(screen.getByRole('button', { name: 'Add rug' }))
+    await user.keyboard('{Escape}')
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(screen.getByText(/Nothing kept yet/)).toBeInTheDocument()
+  })
+
+  test('a kept floor colour becomes the scheme floor', async () => {
+    const { user, container } = renderApp({ hash: '#room', mainId: 'farrow-ball-hague-blue' })
+    await toKeeping(user)
+    await user.click(screen.getByRole('button', { name: 'Add floor' }))
+    await user.click(within(screen.getByRole('dialog')).getAllByRole('button', { name: /Chalk/ })[0])
+    await user.click(within(progress()).getByRole('button', { name: /Scheme/ }))
+    const floor = [...container.querySelectorAll('.scheme-bar .scheme-tile')][4]
+    expect(floor).toHaveTextContent('Floor')
+    expect(floor.style.background).not.toBe('rgb(184, 154, 115)') // not the default oak
+  })
+})
+
+describe('swapping scheme colours', () => {
+  test('every colour tile carries a Swap colour label', () => {
+    const { container } = renderApp({ hash: '#scheme', mainId: 'farrow-ball-hague-blue' })
+    const labels = [...container.querySelectorAll('.scheme-bar .scheme-tile')].map(b => !!b.querySelector('.swap-label'))
+    expect(labels).toEqual(Array(7).fill(true))
+    expect(screen.getAllByText('Swap colour')).toHaveLength(7)
+  })
+
+  test.each([['Floor', 4], ['Fabrics', 5]])('swapping %s replaces that section only', async (role, index) => {
+    const { user, container } = renderApp({ hash: '#scheme', mainId: 'farrow-ball-hague-blue' })
+    const bar = () => [...container.querySelectorAll('.scheme-bar .scheme-tile')]
+    const before = bar().map(b => b.querySelector('strong').textContent)
+
+    await user.click(bar()[index].querySelector('.tile-main'))
+    const picker = screen.getByRole('dialog', { name: `Swap ${role.toLowerCase()} colour` })
+    const choice = [...picker.querySelectorAll('.picker-grid button:not(:disabled)')]
+      .find(b => !before.includes(b.querySelector('span').textContent))
+    const chosen = choice.querySelector('span').textContent
+    await user.click(choice)
+
+    const after = bar().map(b => b.querySelector('strong').textContent)
+    expect(after[index]).toBe(chosen)
+    expect(after[0]).toBe(before[0])
+    expect(new Set(bar().map(b => b.style.background)).size).toBe(7)
+  })
+
+  test('paints already used in the scheme cannot be picked', async () => {
+    const { user, container } = renderApp({ hash: '#scheme', mainId: 'farrow-ball-hague-blue' })
+    await user.click([...container.querySelectorAll('.scheme-bar .scheme-tile')][5].querySelector('.tile-main'))
+    const disabled = [...screen.getByRole('dialog').querySelectorAll('.picker-grid button:disabled')]
+      .map(b => b.querySelector('span').textContent)
+    expect(disabled).toContain('Hague Blue')
+  })
+
+  test('swaps are dropped when the main paint changes', async () => {
+    const { user, container } = renderApp({ hash: '#scheme', mainId: 'farrow-ball-hague-blue' })
+    await user.click(screen.getByRole('button', { name: /Floor: .*Swap colour/ }))
+    const first = screen.getByRole('dialog').querySelector('.picker-grid button:not(:disabled)')
+    await user.click(first)
+    const swapped = [...container.querySelectorAll('.scheme-bar .scheme-tile')][4].querySelector('strong').textContent
+
+    await goStep(user, /Colour/)
+    await user.type(screen.getByLabelText('Search by name or number'), 'Red 03')
+    await user.click(screen.getByRole('button', { name: /Details for Red 03/ }))
+    await user.click(screen.getByRole('button', { name: 'Use this colour' }))
+    await user.click(within(progress()).getByRole('button', { name: /Scheme/ }))
+    expect([...container.querySelectorAll('.scheme-bar .scheme-tile')][4].querySelector('strong').textContent).not.toBe(swapped)
+  })
+})
+
+describe('windows and removing sections', () => {
+  const tiles = (container) => [...container.querySelectorAll('.scheme-bar .scheme-tile')]
+  const roleNames = (container) => tiles(container).map(t => t.querySelector('.tile-main span').textContent)
+
+  test('Windows sits next to Floor and Fabrics', () => {
+    const { container } = renderApp({ hash: '#scheme', mainId: 'farrow-ball-hague-blue' })
+    expect(roleNames(container)).toEqual(['Walls 60%', 'Other walls 30%', 'Accent 10%', 'Woodwork', 'Floor', 'Fabrics', 'Windows'])
+  })
+
+  test('only Floor, Fabrics and Windows have a bin', () => {
+    renderApp({ hash: '#scheme', mainId: 'farrow-ball-hague-blue' })
+    for (const role of ['floor', 'fabrics', 'windows']) {
+      expect(screen.getAllByRole('button', { name: `Remove ${role}` })).toHaveLength(1)
+    }
+    expect(screen.queryByRole('button', { name: /Remove (walls|woodwork|accent)/i })).not.toBeInTheDocument()
+  })
+
+  test.each(['floor', 'fabrics', 'windows'])('bin removes %s from the scheme, and it can be added back', async (role) => {
+    const { user, container } = renderApp({ hash: '#scheme', mainId: 'farrow-ball-hague-blue' })
+    const label = role[0].toUpperCase() + role.slice(1)
+    await user.click(screen.getAllByRole('button', { name: `Remove ${role}` })[0])
+
+    expect(roleNames(container)).not.toContain(label)
+    expect(tiles(container)).toHaveLength(6)
+    expect(container.querySelector('.scheme-table')).toBeNull()
+    expect(JSON.parse(localStorage.getItem('pc-removed'))).toContain(role === 'fabrics' ? 'textile' : role === 'windows' ? 'window' : 'floor')
+
+    await user.click(screen.getByRole('button', { name: `Add ${role} back` }))
+    expect(roleNames(container)).toContain(label)
+  })
+
+  test('removing all three leaves the four paint sections', async () => {
+    const { user, container } = renderApp({ hash: '#scheme', mainId: 'farrow-ball-hague-blue' })
+    for (const role of ['floor', 'fabrics', 'windows']) await user.click(screen.getAllByRole('button', { name: `Remove ${role}` })[0])
+    expect(roleNames(container)).toEqual(['Walls 60%', 'Other walls 30%', 'Accent 10%', 'Woodwork'])
+  })
+
+  test('a kept window frame colour becomes the Windows section', async () => {
+    const { user, container } = renderApp({ hash: '#room', mainId: 'farrow-ball-hague-blue' })
+    await toKeeping(user)
+    await user.click(screen.getByRole('button', { name: 'Add window frames' }))
+    const picker = screen.getByRole('dialog')
+    await user.type(within(picker).getByLabelText('Filter colours'), 'Slate Grey')
+    await user.click(within(picker).getByRole('button', { name: /Slate Grey/ }))
+    await user.click(within(progress()).getByRole('button', { name: /Scheme/ }))
+    expect(tiles(container)[6]).toHaveStyle({ background: '#777A78' })
+  })
+})
+
+describe('wood floor palette', () => {
+  test('floor swap shows common wood colours first', async () => {
+    const { user } = renderApp({ hash: '#scheme', mainId: 'farrow-ball-hague-blue' })
+    await user.click(screen.getByRole('button', { name: /Floor: .*Swap colour/ }))
+    const woods = screen.getByRole('region', { name: 'Common wood floors' })
+    expect(within(woods).getByRole('button', { name: /Walnut/ })).toBeInTheDocument()
+    expect(within(woods).getAllByRole('button').length).toBeGreaterThanOrEqual(15)
+  })
+
+  test.each([['Fabrics', /Fabrics: .*Swap colour/], ['Windows', /Windows: .*Swap colour/]])('%s swap has no wood palette', async (_, name) => {
+    const { user } = renderApp({ hash: '#scheme', mainId: 'farrow-ball-hague-blue' })
+    await user.click(screen.getByRole('button', { name }))
+    expect(screen.queryByRole('region', { name: 'Common wood floors' })).not.toBeInTheDocument()
+  })
+
+  test('keeping-list pickers have no wood palette', async () => {
+    const { user } = renderApp({ hash: '#room', mainId: 'farrow-ball-hague-blue' })
+    await toKeeping(user)
+    await user.click(screen.getByRole('button', { name: 'Add floor' }))
+    expect(screen.queryByRole('region', { name: 'Common wood floors' })).not.toBeInTheDocument()
+  })
+
+  test('choosing a wood sets the floor', async () => {
+    const { user, container } = renderApp({ hash: '#scheme', mainId: 'farrow-ball-hague-blue' })
+    await user.click(screen.getByRole('button', { name: /Floor: .*Swap colour/ }))
+    await user.click(within(screen.getByRole('region', { name: 'Common wood floors' })).getByRole('button', { name: /^Dark walnut/ }))
+    expect(container.querySelectorAll('.scheme-bar .scheme-tile')[4]).toHaveTextContent('Dark walnut')
+  })
+})
+
+describe('explore more colours', () => {
+  const sections = (container) => [...container.querySelectorAll('.theory-section')].map(s => ({
+    name: s.querySelector('h3').textContent,
+    paints: [...s.querySelectorAll('.swatch-caption strong')].map(n => n.textContent),
+  }))
+
+  test('sections are not all the same colours', () => {
+    const { container } = renderApp({ hash: '#explore', mainId: 'farrow-ball-hague-blue' })
+    const s = sections(container)
+    expect(s).toHaveLength(6)
+    const distinct = new Set(s.map(x => x.paints.join('|')))
+    expect(distinct.size).toBeGreaterThanOrEqual(4)
+    s.forEach(x => {
+      expect(x.paints.length).toBe(3)
+      expect(new Set(x.paints).size).toBe(3)
+      expect(x.paints).not.toContain('Hague Blue')
+    })
+  })
+
+  test('Back button returns to the scheme', async () => {
+    const { user } = renderApp({ hash: '#explore', mainId: 'farrow-ball-hague-blue' })
+    await user.click(screen.getByRole('button', { name: 'Back to your scheme' }))
+    expect(heading('Your scheme')).toBeInTheDocument()
+    expect(location.hash).toBe('#scheme')
+  })
+
+  test('Back button says example scheme in example mode', async () => {
+    const { user } = renderApp()
+    await user.click(screen.getByRole('button', { name: 'See an example' }))
+    await user.click(screen.getAllByRole('button', { name: 'Explore More Colours' })[0])
+    await user.click(screen.getByRole('button', { name: 'Back to example scheme' }))
+    expect(heading('Example room scheme')).toBeInTheDocument()
+  })
+})
+
+describe('share on WhatsApp', () => {
+  test('button is on the scheme page and shares a PNG of the visible sections', async () => {
+    const ctx = new Proxy({}, { get: (t, k) => (k in t ? t[k] : k === 'measureText' ? () => ({ width: 10 }) : () => {}), set: (t, k, v) => { t[k] = v; return true } })
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(ctx)
+    vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation(cb => cb(new Blob(['png'], { type: 'image/png' })))
+    const share = vi.fn().mockResolvedValue()
+    Object.assign(navigator, { canShare: () => true, share })
+
+    const { user } = renderApp({ hash: '#scheme', mainId: 'farrow-ball-hague-blue' })
+    await user.click(screen.getAllByRole('button', { name: 'Remove windows' })[0])
+    await user.click(screen.getByRole('button', { name: 'Share on WhatsApp' }))
+
+    expect(share).toHaveBeenCalledTimes(1)
+    const [{ files, title }] = share.mock.calls[0]
+    expect(files[0].type).toBe('image/png')
+    expect(files[0].name).toBe('paint-scheme.png')
+    expect(title).toBe('My paint scheme')
+    delete navigator.canShare
+    delete navigator.share
+  })
+
+  test('button is styled to show on phones only', () => {
+    renderApp({ hash: '#scheme', mainId: 'farrow-ball-hague-blue' })
+    expect(screen.getByRole('button', { name: 'Share on WhatsApp' })).toHaveClass('whatsapp-share')
+  })
+})
+
+describe('example brand mode', () => {
+  const brandsInScheme = (container) =>
+    new Set([...container.querySelectorAll('.scheme-tile')].slice(0, 4).map(t => t.dataset.brand))
+
+  test('defaults to one brand for every paint section', async () => {
+    const { user, container } = renderApp()
+    await user.click(screen.getByRole('button', { name: 'See an example' }))
+    expect(screen.getByRole('button', { name: 'Same brand' })).toHaveAttribute('aria-pressed', 'true')
+    expect(brandsInScheme(container)).toEqual(new Set(['farrow-ball']))
+  })
+
+  test('stays one brand across Get another example', async () => {
+    const { user, container } = renderApp()
+    await user.click(screen.getByRole('button', { name: 'See an example' }))
+    for (let i = 0; i < 5; i++) {
+      await user.click(screen.getByRole('button', { name: 'Get another example' }))
+      expect(brandsInScheme(container).size).toBe(1)
+    }
+  })
+
+  test('Mix brands allows other brands', async () => {
+    const { user, container } = renderApp()
+    await user.click(screen.getByRole('button', { name: 'See an example' }))
+    await user.click(screen.getByRole('button', { name: 'Mix brands' }))
+    expect(screen.getByRole('button', { name: 'Mix brands' })).toHaveAttribute('aria-pressed', 'true')
+    expect(brandsInScheme(container).size).toBeGreaterThan(1)
+  })
+})
+
+
+describe('saved schemes', () => {
+  const cards = () => screen.queryAllByRole('listitem').filter(li => li.classList.contains('saved-card'))
+  const goSettings = (user) => user.click(within(screen.getByRole('navigation', { name: 'Main navigation' })).getByRole('button', { name: 'Settings' }))
+
+  test('create from the settings page, with a preview of every section', async () => {
+    const { user } = renderApp({ hash: '#settings', mainId: 'farrow-ball-hague-blue' })
+    expect(screen.getByText('No saved schemes yet.')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'New scheme from current' }))
+    expect(cards()).toHaveLength(1)
+    const preview = within(cards()[0]).getByRole('img', { name: /^Preview: Walls 60% Hague Blue/ })
+    expect(preview.querySelectorAll('i')).toHaveLength(7)
+    expect(within(cards()[0]).getByRole('heading', { name: 'Scheme 1' })).toBeInTheDocument()
+  })
+
+  test('Save scheme on the scheme page adds a new saved scheme each time', async () => {
+    const { user } = renderApp({ hash: '#scheme', mainId: 'farrow-ball-hague-blue' })
+    await user.click(screen.getByRole('button', { name: 'Save scheme' }))
+    expect(screen.getByRole('status')).toHaveTextContent('Saved as Scheme 1')
+    await user.click(screen.getByRole('button', { name: 'Save scheme' }))
+    await goSettings(user)
+    expect(cards().map(c => c.getAttribute('aria-label'))).toEqual(['Scheme 1', 'Scheme 2'])
+  })
+
+  test('rename with Enter, and Cancel keeps the old name', async () => {
+    const { user } = renderApp({ hash: '#settings', mainId: 'farrow-ball-hague-blue' })
+    await user.click(screen.getByRole('button', { name: 'New scheme from current' }))
+    await user.click(screen.getByRole('button', { name: 'Rename' }))
+    const input = screen.getByLabelText('Scheme name')
+    await user.clear(input)
+    await user.type(input, 'Living room blues{Enter}')
+    expect(screen.getByRole('heading', { name: 'Living room blues' })).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Rename' }))
+    await user.clear(screen.getByLabelText('Scheme name'))
+    await user.type(screen.getByLabelText('Scheme name'), 'Nope')
+    await user.click(screen.getByRole('button', { name: 'Cancel' }))
+    expect(screen.getByRole('heading', { name: 'Living room blues' })).toBeInTheDocument()
+  })
+
+  test('blank names are ignored', async () => {
+    const { user } = renderApp({ hash: '#settings', mainId: 'farrow-ball-hague-blue' })
+    await user.click(screen.getByRole('button', { name: 'New scheme from current' }))
+    await user.click(screen.getByRole('button', { name: 'Rename' }))
+    await user.clear(screen.getByLabelText('Scheme name'))
+    await user.click(screen.getByRole('button', { name: 'Save name' }))
+    expect(screen.getByRole('heading', { name: 'Scheme 1' })).toBeInTheDocument()
+  })
+
+  test('saved in the browser and still there after reload', async () => {
+    const { user, unmount } = renderApp({ hash: '#settings', mainId: 'farrow-ball-hague-blue' })
+    await user.click(screen.getByRole('button', { name: 'New scheme from current' }))
+    await user.click(screen.getByRole('button', { name: 'Rename' }))
+    await user.clear(screen.getByLabelText('Scheme name'))
+    await user.type(screen.getByLabelText('Scheme name'), 'Hallway{Enter}')
+    const stored = JSON.parse(localStorage.getItem('pc-saved'))
+    expect(stored).toHaveLength(1)
+    expect(stored[0]).toMatchObject({ name: 'Hallway', mainId: 'farrow-ball-hague-blue' })
+    unmount()
+
+    history.replaceState(null, '', '/#settings')
+    render(<App />)
+    expect(screen.getByRole('heading', { name: 'Hallway' })).toBeInTheDocument()
+  })
+
+  test('Open restores the saved scheme, including removed sections and swaps', async () => {
+    const { user, container } = renderApp({ hash: '#scheme', mainId: 'farrow-ball-hague-blue' })
+    await user.click(screen.getAllByRole('button', { name: 'Remove windows' })[0])
+    await user.click(screen.getByRole('button', { name: /Floor: .*Swap colour/ }))
+    await user.click(within(screen.getByRole('region', { name: 'Common wood floors' })).getByRole('button', { name: /^Walnut/ }))
+    await user.click(screen.getByRole('button', { name: 'Save scheme' }))
+    const savedNames = [...container.querySelectorAll('.scheme-bar .tile-main strong')].map(s => s.textContent)
+
+    // Change the live scheme, then reopen the saved one.
+    await user.click(screen.getByRole('button', { name: 'Add windows back' }))
+    await goSettings(user)
+    await user.click(screen.getByRole('button', { name: 'Open' }))
+
+    expect(heading('Your scheme')).toBeInTheDocument()
+    expect([...container.querySelectorAll('.scheme-bar .tile-main strong')].map(s => s.textContent)).toEqual(savedNames)
+    expect(savedNames).toContain('Walnut')
+  })
+
+  test('Update with current overwrites the saved colours', async () => {
+    const { user } = renderApp({ hash: '#settings', mainId: 'farrow-ball-hague-blue' })
+    await user.click(screen.getByRole('button', { name: 'New scheme from current' }))
+    await user.click(within(progress()).getByRole('button', { name: /Scheme/ }))
+    await user.click(screen.getAllByRole('button', { name: 'Remove fabrics' })[0])
+    await goSettings(user)
+    await user.click(screen.getByRole('button', { name: 'Update with current' }))
+    expect(within(cards()[0]).getByRole('img').querySelectorAll('i')).toHaveLength(6)
+  })
+
+  test('delete removes a scheme', async () => {
+    const { user } = renderApp({ hash: '#settings', mainId: 'farrow-ball-hague-blue' })
+    await user.click(screen.getByRole('button', { name: 'New scheme from current' }))
+    await user.click(screen.getByRole('button', { name: 'New scheme from current' }))
+    await user.click(screen.getByRole('button', { name: 'Delete Scheme 1' }))
+    expect(cards().map(c => c.getAttribute('aria-label'))).toEqual(['Scheme 2'])
+    expect(JSON.parse(localStorage.getItem('pc-saved'))).toHaveLength(1)
+  })
+
+  test('new names never clash after a delete', async () => {
+    const { user } = renderApp({ hash: '#settings', mainId: 'farrow-ball-hague-blue' })
+    for (let i = 0; i < 2; i++) await user.click(screen.getByRole('button', { name: 'New scheme from current' }))
+    await user.click(screen.getByRole('button', { name: 'Delete Scheme 1' }))
+    await user.click(screen.getByRole('button', { name: 'New scheme from current' }))
+    const names = cards().map(c => c.getAttribute('aria-label'))
+    expect(new Set(names).size).toBe(names.length)
+  })
+
+  test('cannot create a scheme without a paint', () => {
+    renderApp({ hash: '#settings' })
+    expect(screen.getByRole('button', { name: 'New scheme from current' })).toBeDisabled()
+  })
+})
+
+describe('room type and kitchen cabinets', () => {
+  const roleNames = (container) => [...container.querySelectorAll('.scheme-bar .tile-main span')].map(s => s.textContent)
+
+  test('room page offers room types, one at a time', async () => {
+    const { user } = renderApp({ hash: '#room', mainId: 'farrow-ball-hague-blue' })
+    const group = screen.getByRole('group', { name: 'Room type' })
+    for (const t of ['Kitchen', 'Bedroom', 'Living room', 'Bathroom']) expect(within(group).getByRole('button', { name: t })).toBeInTheDocument()
+    await user.click(within(group).getByRole('button', { name: 'Bedroom' }))
+    await user.click(screen.getByRole('button', { name: 'Change room' }))
+    const again = screen.getByRole('group', { name: 'Room type' })
+    expect(within(again).getByRole('button', { name: 'Bedroom' })).toHaveAttribute('aria-pressed', 'true')
+    await user.click(within(again).getByRole('button', { name: 'Kitchen' }))
+    expect(screen.getByText(/Room:/).closest('li')).toHaveTextContent(/Kitchen.*cabinets/)
+    expect(localStorage.getItem('pc-roomtype')).toBe('Kitchen')
+  })
+
+  test('Kitchen adds a Cabinets section; other rooms do not', async () => {
+    const { user, container } = renderApp({ hash: '#room', mainId: 'farrow-ball-hague-blue' })
+    await user.click(screen.getByRole('button', { name: 'Bedroom' }))
+    await user.click(within(progress()).getByRole('button', { name: /Scheme/ }))
+    expect(roleNames(container)).not.toContain('Cabinets')
+
+    await user.click(within(progress()).getByRole('button', { name: /Room/ }))
+    await user.click(screen.getByRole('button', { name: 'Kitchen' }))
+    await user.click(within(progress()).getByRole('button', { name: /Scheme/ }))
+    expect(roleNames(container)).toContain('Cabinets')
+    expect(new Set([...container.querySelectorAll('.scheme-tile')].map(t => t.style.background)).size).toBe(8)
+  })
+
+  test('cabinets can be swapped and removed', async () => {
+    localStorage.setItem('pc-roomtype', 'Kitchen')
+    const { user, container } = renderApp({ hash: '#scheme', mainId: 'farrow-ball-hague-blue' })
+    await user.click(screen.getByRole('button', { name: /Cabinets: .*Swap colour/ }))
+    await user.type(screen.getByLabelText('Filter colours'), 'Pine Forest')
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: /Pine Forest/ }))
+    expect(container.querySelector('.scheme-tile:last-child')).toHaveTextContent('Pine Forest')
+    await user.click(screen.getAllByRole('button', { name: 'Remove cabinets' })[0])
+    expect(roleNames(container)).not.toContain('Cabinets')
+  })
+
+  test('kept cabinets fix the Cabinets colour', async () => {
+    localStorage.setItem('pc-roomtype', 'Kitchen')
+    localStorage.setItem('pc-kept', JSON.stringify([{ name: 'Cabinets', kind: 'cabinets', hex: '#53665A', lab: [41.3, -9.3, 4.4], matchName: 'Pine Forest (Crown)' }]))
+    const { container } = renderApp({ hash: '#scheme', mainId: 'farrow-ball-hague-blue' })
+    expect(container.querySelector('.scheme-tile:last-child')).toHaveStyle({ background: '#53665A' })
+  })
+})
+
+describe('rework around what you are keeping', () => {
+  const paintNames = (container) => [...container.querySelectorAll('.scheme-bar .tile-main strong')].map(s => s.textContent)
+
+  test('each rework uses the next colour-wheel method, and undo restores the scheme', async () => {
+    const { user, container } = renderApp({ hash: '#scheme', mainId: 'farrow-ball-hague-blue' })
+    const before = paintNames(container)
+    const seen = []
+    for (let i = 0; i < 3; i++) {
+      await user.click(screen.getByRole('button', { name: i ? 'Try another method' : 'Rework unlocked colours' }))
+      seen.push(screen.getAllByRole('note').find(n => /Reworked with/.test(n.textContent)).querySelector('strong').textContent)
+      expect(paintNames(container)[0]).toBe('Hague Blue')
+    }
+    expect(seen).toEqual(['Monochromatic', 'Analogous', 'Complementary'])
+    await user.click(screen.getByRole('button', { name: 'Undo rework' }))
+    expect(paintNames(container)).toEqual(before)
+  })
+
+  test('locked colours survive a rework; unlocked ones can change', async () => {
+    const { user, container } = renderApp({ hash: '#scheme', mainId: 'farrow-ball-hague-blue' })
+    const before = paintNames(container)
+    await user.click(screen.getByRole('button', { name: 'Lock other walls 30%' }))
+    expect(screen.getByRole('button', { name: 'Unlock other walls 30%' })).toHaveAttribute('aria-pressed', 'true')
+    for (let i = 0; i < 3; i++) await user.click(screen.getByRole('button', { name: /Rework unlocked colours|Try another method/ }))
+    const after = paintNames(container)
+    expect(after[1]).toBe(before[1])
+    expect(after.slice(2, 4)).not.toEqual(before.slice(2, 4))
+  })
+
+  test('swapping a colour locks it', async () => {
+    const { user } = renderApp({ hash: '#scheme', mainId: 'farrow-ball-hague-blue' })
+    await user.click(screen.getByRole('button', { name: /Accent 10%: .*Swap colour/ }))
+    await user.type(screen.getByLabelText('Filter colours'), 'Pine Forest')
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: /Pine Forest/ }))
+    expect(screen.getByRole('button', { name: 'Unlock accent 10%' })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Rework unlocked colours' }))
+    expect(screen.getByRole('button', { name: /Accent 10%: Pine Forest/ })).toBeInTheDocument()
+  })
+
+  test('the main colour and kept items are fixed', () => {
+    localStorage.setItem('pc-kept', JSON.stringify([{ name: 'Floor', kind: 'floor', hex: '#C9A27A', lab: [69.3, 7.3, 24.5], matchName: 'Beech' }]))
+    renderApp({ hash: '#scheme', mainId: 'farrow-ball-hague-blue' })
+    expect(screen.getByRole('button', { name: 'Walls 60% is fixed' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Floor is fixed' })).toBeDisabled()
+  })
+
+  test('swapping the main colour keeps locked colours', async () => {
+    const { user } = renderApp({ hash: '#scheme', mainId: 'farrow-ball-hague-blue' })
+    await user.click(screen.getByRole('button', { name: 'Lock woodwork' }))
+    const woodwork = screen.getByRole('button', { name: /^Woodwork: / }).getAttribute('aria-label')
+    await user.click(screen.getByRole('button', { name: /Walls 60%: .*Swap colour/ }))
+    await user.type(screen.getByLabelText('Filter colours'), 'Red 03')
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: /Red 03/ }))
+    expect(screen.getByRole('button', { name: /Walls 60%: Red 03/ })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /^Woodwork: / })).toHaveAttribute('aria-label', woodwork)
+  })
+
+  test('re-picks the paint sections around kept items, keeps main and fixed items, and can be undone', async () => {
+    localStorage.setItem('pc-kept', JSON.stringify([
+      { name: 'Sofa', kind: 'sofa', hex: '#B76B51', lab: [53.4, 27.6, 27.3], matchName: 'Terracotta Dream (Dulux)' },
+      { name: 'Floor', kind: 'floor', hex: '#C9A27A', lab: [69.3, 7.3, 24.5], matchName: 'Beech' },
+    ]))
+    const { user, container } = renderApp({ hash: '#scheme', mainId: 'farrow-ball-hague-blue' })
+    const before = paintNames(container)
+
+    await user.click(screen.getByRole('button', { name: 'Rework unlocked colours' }))
+    const after = paintNames(container)
+    expect(after[0]).toBe('Hague Blue')            // main wall stays
+    expect(after[4]).toBe(before[4])               // kept floor stays
+    expect(after[2]).not.toBe(before[2])           // accent now echoes the terracotta sofa
+    expect(after.slice(1, 4)).not.toEqual(before.slice(1, 4))
+    expect(new Set([...container.querySelectorAll('.scheme-tile')].map(t => t.style.background)).size).toBe(7)
+    expect(screen.getAllByRole('note').find(n => /Reworked with/.test(n.textContent))).toHaveTextContent('Sofa (Terracotta Dream (Dulux))')
+
+    await user.click(screen.getByRole('button', { name: 'Undo rework' }))
+    expect(paintNames(container)).toEqual(before)
+  })
+
+  test('a swapped floor is locked and survives a rework', async () => {
+    const { user } = renderApp({ hash: '#scheme', mainId: 'farrow-ball-hague-blue' })
+    await user.click(screen.getByRole('button', { name: /Floor: .*Swap colour/ }))
+    await user.click(within(screen.getByRole('region', { name: 'Common wood floors' })).getByRole('button', { name: /^Walnut/ }))
+    await user.click(screen.getByRole('button', { name: 'Rework unlocked colours' }))
+    expect(screen.getByRole('button', { name: /^Floor: Walnut/ })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Unlock floor' })).toBeInTheDocument()
+  })
+})
+
+describe('explore tooltips', () => {
+  test('each relationship title has an info tooltip explaining it', () => {
+    renderApp({ hash: '#explore', mainId: 'farrow-ball-hague-blue' })
+    for (const name of ['Monochromatic', 'Analogous', 'Complementary', 'Split-complementary', 'Triadic', 'Tetradic']) {
+      const button = screen.getByRole('button', { name: `About ${name}` })
+      const tip = document.getElementById(button.getAttribute('aria-describedby'))
+      expect(tip).toHaveAttribute('role', 'tooltip')
+      expect(tip.textContent.length).toBeGreaterThan(120)
+      expect(button).toHaveAccessibleDescription(tip.textContent)
+    }
+  })
+
+  test('tapping toggles the tooltip open', async () => {
+    const { user } = renderApp({ hash: '#explore', mainId: 'farrow-ball-hague-blue' })
+    const button = screen.getByRole('button', { name: 'About Complementary' })
+    await user.click(button)
+    expect(button).toHaveAttribute('aria-expanded', 'true')
+    await user.click(button)
+    expect(button).toHaveAttribute('aria-expanded', 'false')
+  })
+})
+
+describe('inspector', () => {
+  test('Find similar shows 4 from this brand and 4 from other brands', async () => {
+    const { user } = renderApp()
+    await user.type(screen.getByLabelText('Search by name or number'), 'Hague')
+    await user.click(screen.getByRole('button', { name: HAGUE }))
+
+    const dialog = screen.getByRole('dialog', { name: 'Colour inspector' })
+    await user.click(within(dialog).getByRole('button', { name: 'Find similar' }))
+    expect(within(dialog).getByRole('heading', { name: 'Find similar' })).toBeInTheDocument()
+
+    const same = within(dialog).getByRole('region', { name: 'From Farrow & Ball' })
+    const other = within(dialog).getByRole('region', { name: 'From other brands' })
+    const sameButtons = within(same).getAllByRole('button'), otherButtons = within(other).getAllByRole('button')
+    expect(sameButtons).toHaveLength(4)
+    expect(otherButtons).toHaveLength(4)
+    sameButtons.forEach(b => expect(b).toHaveTextContent('Farrow & Ball'))
+    sameButtons.forEach(b => expect(b).not.toHaveTextContent(/^Hague Blue/))
+    otherButtons.forEach(b => expect(b).not.toHaveTextContent('Farrow & Ball'))
+  })
+
+  test('Escape closes full screen first, then the inspector', async () => {
+    const { user, container } = renderApp()
+    await user.type(screen.getByLabelText('Search by name or number'), 'Hague')
+    await user.click(screen.getByRole('button', { name: HAGUE }))
+    await user.click(screen.getByRole('button', { name: 'Full screen' }))
+    expect(container.querySelector('.fullscreen')).toBeInTheDocument()
+
+    await user.keyboard('{Escape}')
+    expect(container.querySelector('.fullscreen')).not.toBeInTheDocument()
+    expect(screen.getByRole('dialog', { name: 'Colour inspector' })).toBeInTheDocument()
+
+    await user.keyboard('{Escape}')
+    expect(screen.queryByRole('dialog', { name: 'Colour inspector' })).not.toBeInTheDocument()
+  })
+
+  test('Close button closes the inspector', async () => {
+    const { user } = renderApp()
+    await user.click(screen.getAllByRole('button', { name: 'Details' })[0])
+    await user.click(screen.getByRole('button', { name: 'Close' }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+})
+
+describe('compare tray', () => {
+  test('adds paints, caps at four, and clears', async () => {
+    const { user, container } = renderApp()
+    const compareButtons = screen.getAllByRole('button', { name: 'Compare' })
+    for (const b of compareButtons.slice(0, 5)) await user.click(b)
+
+    const tray = container.querySelector('.compare-tray')
+    expect(tray).toHaveTextContent('4 of 4')
+
+    await user.click(within(tray).getByRole('button', { name: 'Clear' }))
+    expect(container.querySelector('.compare-tray')).not.toBeInTheDocument()
+  })
+})
+
+describe('other pages', () => {
+  test('scheme without a paint asks you to choose one', () => {
+    renderApp({ hash: '#scheme' })
+    expect(screen.getByText(/Choose a paint first/)).toBeInTheDocument()
+  })
+
+  test('explore without a paint asks you to choose one', () => {
+    renderApp({ hash: '#explore' })
+    expect(heading('Choose a colour first')).toBeInTheDocument()
+  })
+
+  test('colour wall sorts light to dark', async () => {
+    const { user, container } = renderApp({ hash: '#wall' })
+    await user.click(screen.getByRole('button', { name: 'Light to dark' }))
+    const lightest = [...PAINTS].sort((a, b) => b.lab[0] - a.lab[0])[0]
+    expect(container.querySelector('.paint-wall button')).toHaveTextContent(lightest.name)
+  })
+
+  test('Through the house has been removed', () => {
+    renderApp({ hash: '#house', mainId: 'farrow-ball-hague-blue' })
+    expect(heading('Page not found')).toBeInTheDocument()
+  })
+
+  test('expert mode shows colour differences in the scheme table', async () => {
+    const { user } = renderApp({ hash: '#settings', mainId: 'farrow-ball-hague-blue' })
+    expect(screen.queryByText(/ΔE00/)).not.toBeInTheDocument()
+    await user.click(screen.getByLabelText('Expert mode'))
+    await user.click(within(progress()).getByRole('button', { name: /Scheme/ }))
+    expect(screen.getAllByText(/ΔE00/).length).toBeGreaterThan(0)
+  })
+
+  test('unknown address shows Page not found with a way back', async () => {
+    const { user } = renderApp({ hash: '#does-not-exist' })
+    expect(heading('Page not found')).toBeInTheDocument()
+    await user.click(within(screen.getByRole('main')).getByRole('button', { name: 'Find a colour' }))
+    expect(heading('A colour you like')).toBeInTheDocument()
+    expect(location.hash).toBe('#colour')
+  })
+})
+
+describe('your room: liked colour and keeping question', () => {
+  test('asks one question at a time, in a bordered card, with clear Next and Back', async () => {
+    const { user } = renderApp({ hash: '#room', mainId: 'farrow-ball-hague-blue' })
+    const card = () => screen.getByText(/^Question \d of 3$/).closest('.question-card')
+    expect(within(card()).getByRole('heading', { name: 'Which room is it?' })).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: /main window face/ })).toBeNull()
+    expect(screen.queryByRole('heading', { name: /Are you keeping anything/ })).toBeNull()
+
+    expect(screen.getByRole('button', { name: 'Next: window faces' })).toBeInTheDocument()
+    await user.click(within(screen.getByRole('group', { name: 'Room type' })).getByRole('button', { name: 'Bedroom' }))
+    expect(screen.getByText('Question 2 of 3')).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Which room is it?' })).toBeNull()
+    expect(screen.getByText(/Room:/).closest('li')).toHaveTextContent('Bedroom')
+
+    await user.click(screen.getByRole('button', { name: 'Not sure' }))
+    expect(screen.getByText(/Window faces:/).closest('li')).toHaveTextContent('Not sure')
+    expect(screen.getByRole('button', { name: 'See my scheme' })).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Change room' }))
+    expect(screen.getByRole('heading', { name: 'Which room is it?' })).toHaveFocus()
+    await user.click(screen.getByRole('button', { name: 'Back to colours' }))
+    expect(heading('A colour you like')).toBeInTheDocument()
+  })
+
+  test('the progress tracker marks the current step and finished steps', async () => {
+    const { user } = renderApp({ hash: '#room', mainId: 'farrow-ball-hague-blue' })
+    expect(within(progress()).getByRole('button', { name: /Room/ })).toHaveAttribute('aria-current', 'step')
+    expect(within(progress()).getByRole('button', { name: /Colour.*\(done\)/ })).toBeInTheDocument()
+    await toKeeping(user)
+    await user.click(screen.getByRole('button', { name: 'See my scheme' }))
+    expect(within(progress()).getByRole('button', { name: /Room.*\(done\)/ })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Back to your room' }))
+    expect(heading('Your room')).toBeInTheDocument()
+  })
+
+  test('the colour step shows an obvious Next once a colour is chosen', async () => {
+    const { user } = renderApp({ mainId: 'farrow-ball-hague-blue' })
+    const bar = screen.getByRole('region', { name: 'Next step' })
+    expect(bar).toHaveTextContent('Hague Blue')
+    expect(bar).toHaveTextContent('Farrow & Ball')
+    await user.click(within(bar).getByRole('button', { name: 'Next: your room' }))
+    expect(heading('Your room')).toBeInTheDocument()
+  })
+
+  test('without a paint, the room page asks you to choose a colour you like', async () => {
+    const { user } = renderApp({ hash: '#room' })
+    await user.click(screen.getByRole('button', { name: 'Choose a colour you like' }))
+    await user.type(screen.getByLabelText('Filter colours'), 'Hague')
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: /Hague Blue/ }))
+    expect(screen.getByRole('button', { name: 'Change colour' })).toBeInTheDocument()
+    expect(screen.getByText('Hague Blue', { selector: '.liked-row strong' })).toBeInTheDocument()
+  })
+
+  test('the liked colour is the main wall of the scheme', async () => {
+    const { user } = renderApp({ hash: '#room', mainId: 'farrow-ball-hague-blue' })
+    await user.click(screen.getByRole('button', { name: 'Change colour' }))
+    await user.type(screen.getByLabelText('Filter colours'), 'Red 03')
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: /Red 03/ }))
+    await user.click(within(progress()).getByRole('button', { name: /Scheme/ }))
+    expect(mainWall()).toHaveTextContent('Red 03')
+  })
+
+  test("things you're keeping only show after answering Yes", async () => {
+    const { user } = renderApp({ hash: '#room', mainId: 'farrow-ball-hague-blue', keeping: '' })
+    await toKeeping(user)
+    expect(screen.getByRole('heading', { name: /Are you keeping anything/ })).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: "Things you're keeping" })).not.toBeInTheDocument()
+    const question = screen.getByRole('group', { name: /Are you keeping anything/ })
+    await user.click(within(question).getByRole('button', { name: 'Yes' }))
+    expect(within(question).getByRole('button', { name: 'Yes' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('region', { name: "Things you're keeping" })).toBeInTheDocument()
+    await user.click(within(question).getByRole('button', { name: 'No' }))
+    expect(screen.queryByRole('region', { name: "Things you're keeping" })).not.toBeInTheDocument()
+    expect(localStorage.getItem('pc-keeping')).toBe('no')
+  })
+
+  test('answering No ignores kept items in the scheme', () => {
+    localStorage.setItem('pc-kept', JSON.stringify([{ name: 'Floor', kind: 'floor', hex: '#C9A27A', lab: [69.3, 7.3, 24.5], matchName: 'Beech' }]))
+    const { container, unmount } = renderApp({ hash: '#scheme', mainId: 'farrow-ball-hague-blue', keeping: 'yes' })
+    const floorYes = container.querySelector('[data-role="floor"]').style.background
+    expect(floorYes).toBe('rgb(201, 162, 122)')
+    unmount()
+    const { container: c2 } = renderApp({ hash: '#scheme', mainId: 'farrow-ball-hague-blue', keeping: 'no' })
+    expect(c2.querySelector('[data-role="floor"]').style.background).not.toBe(floorYes)
+  })
+})
+
+describe('scheme compass', () => {
+  test('clicking a direction changes the light note and is remembered', async () => {
+    const { user } = renderApp({ hash: '#scheme', mainId: 'farrow-ball-hague-blue' })
+    const compass = screen.getByRole('radiogroup', { name: 'Which way the main window faces' })
+    expect(within(compass).getAllByRole('radio')).toHaveLength(8)
+    await user.click(within(compass).getByRole('radio', { name: 'North-facing' }))
+    expect(within(compass).getByRole('radio', { name: 'North-facing' })).toHaveAttribute('aria-checked', 'true')
+    expect(screen.getByText('North-facing.')).toBeInTheDocument()
+    expect(localStorage.getItem('pc-orientation')).toBe('N')
+  })
+
+  test('north and south light pick different supporting colours', async () => {
+    const { user, container } = renderApp({ hash: '#scheme', mainId: 'farrow-ball-hague-blue' })
+    const names = () => [...container.querySelectorAll('.scheme-bar .tile-main strong')].map(s => s.textContent)
+    await user.click(screen.getByRole('radio', { name: 'North-facing' }))
+    const north = names()
+    await user.click(screen.getByRole('radio', { name: 'South-facing' }))
+    const south = names()
+    expect(south[0]).toBe(north[0])
+    expect(south.slice(1, 4)).not.toEqual(north.slice(1, 4))
+  })
+})
+
+describe('scheme tiles', () => {
+  const roles = (container) => [...container.querySelectorAll('.scheme-tile')].map(t => t.dataset.role)
+
+  test('each colour has a ? tooltip naming the method that chose it', () => {
+    renderApp({ hash: '#scheme', mainId: 'farrow-ball-hague-blue' })
+    const main = screen.getByRole('button', { name: 'About how walls 60% was chosen' })
+    expect(main).toHaveTextContent('?')
+    expect(main).toHaveAccessibleDescription(/Your colour/)
+    for (const r of ['other walls 30%', 'accent 10%', 'woodwork', 'floor', 'fabrics', 'windows']) {
+      const tip = screen.getByRole('button', { name: `About how ${r} was chosen` })
+      expect(tip.getAttribute('aria-describedby')).toBeTruthy()
+      expect(document.getElementById(tip.getAttribute('aria-describedby')).textContent.length).toBeGreaterThan(10)
+    }
+  })
+
+  test('after a rework the tooltip names the method', async () => {
+    const { user } = renderApp({ hash: '#scheme', mainId: 'farrow-ball-hague-blue' })
+    await user.click(screen.getByRole('button', { name: 'Rework unlocked colours' }))
+    expect(screen.getByRole('button', { name: 'About how accent 10% was chosen' })).toHaveAccessibleDescription(/Monochromatic/)
+  })
+
+  test('arrow keys move a tile and the order is saved', async () => {
+    const { user, container } = renderApp({ hash: '#scheme', mainId: 'farrow-ball-hague-blue' })
+    expect(roles(container).slice(0, 2)).toEqual(['main', 'secondary'])
+    screen.getByRole('button', { name: 'Move walls 60%' }).focus()
+    await user.keyboard('{ArrowRight}')
+    expect(roles(container).slice(0, 2)).toEqual(['secondary', 'main'])
+    expect(JSON.parse(localStorage.getItem('pc-order')).slice(0, 2)).toEqual(['secondary', 'main'])
+    await user.keyboard('{ArrowLeft}')
+    expect(roles(container).slice(0, 2)).toEqual(['main', 'secondary'])
+  })
+
+  test('the scheme has no table, only tiles', () => {
+    const { container } = renderApp({ hash: '#scheme', mainId: 'farrow-ball-hague-blue' })
+    expect(container.querySelector('table')).toBeNull()
+    expect(container.querySelectorAll('.scheme-tile')).toHaveLength(7)
+  })
+})
+
+describe('Instagram real rooms', () => {
+  test('a pasted post link is embedded, remembered and removable', async () => {
+    const { user } = renderApp()
+    await user.type(screen.getByLabelText('Search by name or number'), 'Hague')
+    await user.click(screen.getByRole('button', { name: HAGUE }))
+    const panel = screen.getByRole('region', { name: /Real rooms on Instagram/ })
+    const input = within(panel).getByLabelText(/Paste its link/)
+
+    await user.type(input, 'https://example.com/p/abc')
+    await user.click(within(panel).getByRole('button', { name: 'Add post' }))
+    expect(within(panel).getByRole('alert')).toHaveTextContent(/Instagram post or reel/)
+
+    await user.clear(input)
+    await user.type(input, 'https://instagram.com/p/AbC123?igsh=x')
+    await user.click(within(panel).getByRole('button', { name: 'Add post' }))
+    const embed = await within(panel).findByTestId('insta-embed')
+    expect(embed).toHaveAttribute('data-url', 'https://www.instagram.com/p/AbC123/')
+    expect(JSON.parse(localStorage.getItem('pc-insta'))).toEqual({ 'farrow-ball-hague-blue': ['https://www.instagram.com/p/AbC123/'] })
+
+    await user.click(within(panel).getByRole('button', { name: 'Remove this post' }))
+    expect(within(panel).queryByTestId('insta-embed')).toBeNull()
+  })
+
+  test('the inspector links to Instagram hashtag pages for the colour', async () => {
+    const { user } = renderApp()
+    await user.type(screen.getByLabelText('Search by name or number'), "Elephant")
+    await user.click(screen.getByRole('button', { name: /Details for Elephant's Breath/ }))
+    const dialog = screen.getByRole('dialog', { name: 'Colour inspector' })
+    const panel = within(dialog).getByRole('region', { name: /Real rooms on Instagram/ })
+    const links = within(panel).getAllByRole('link')
+    expect(links.map(l => l.textContent)).toEqual(['#farrowandballelephantsbreath', '#elephantsbreath', '#farrowandball'])
+    expect(links[1]).toHaveAttribute('href', 'https://www.instagram.com/explore/tags/elephantsbreath/')
+    links.forEach(l => { expect(l).toHaveAttribute('target', '_blank'); expect(l).toHaveAttribute('rel', 'noopener noreferrer') })
+  })
+
+  test('Copy hashtags puts all the tags on the clipboard', async () => {
+    const { user } = renderApp()
+    const writeText = vi.fn(() => Promise.resolve())
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
+    await user.type(screen.getByLabelText('Search by name or number'), 'Hague')
+    await user.click(screen.getByRole('button', { name: HAGUE }))
+    await user.click(screen.getByRole('button', { name: 'Copy hashtags' }))
+    expect(writeText).toHaveBeenCalledWith('#farrowandballhagueblue #hagueblue #farrowandball')
+    expect(await screen.findByRole('button', { name: 'Hashtags copied' })).toBeInTheDocument()
+  })
+})
