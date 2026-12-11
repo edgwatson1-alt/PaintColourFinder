@@ -214,6 +214,7 @@ function BinIcon() {
   )
 }
 
+const PAGE = 120
 const PICKER_FAMILIES = ['all', 'white', 'neutral', 'grey', 'blue', 'green', 'yellow', 'red', 'pink', 'dark']
 
 // Switch between searching for a colour and browsing the fan deck. The choice is remembered.
@@ -233,6 +234,10 @@ function ColourPicker({ title, paints, extra, excludeIds = [], currentId, onPick
   useDialogFocus(dialogRef, true)
   const term = q.trim().toLowerCase()
   const list = paints.filter(p => (fam === 'all' || p.family === fam) && (!term || `${p.name} ${p.brandName} ${p.code}`.toLowerCase().includes(term)))
+  // Thousands of paints: show them a page at a time.
+  const [shown, setShown] = useState({ key: '', n: PAGE })
+  const listKey = `${term}|${fam}`
+  const limit = shown.key === listKey ? shown.n : PAGE
   return (
     <div className="picker-backdrop" onClick={onClose}>
       <div className="picker" ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={title} onClick={e => e.stopPropagation()}>
@@ -261,12 +266,13 @@ function ColourPicker({ title, paints, extra, excludeIds = [], currentId, onPick
           {view === 'fan'
             ? <FanDeck paints={paints} currentId={currentId} excludeIds={excludeIds} chooseLabel="Choose" onChoose={p => { onPick(p); onClose() }} />
             : <div className="picker-grid">
-              {list.map(p => {
+              {list.slice(0, limit).map(p => {
                 const used = excludeIds.includes(p.id)
                 return <button key={p.id} disabled={used} title={used ? 'Already used in this scheme' : `${p.name} — ${p.brandName}`} onClick={() => { onPick(p); onClose() }}>
                   <i style={{ background: p.hex }} /><span>{p.name}</span><small>{used ? 'In use' : p.brandName}</small>
                 </button>
               })}
+              {list.length > limit && <button className="show-more" onClick={() => setShown({ key: listKey, n: limit + PAGE })}>Show more colours ({list.length - limit} more)</button>}
               {!list.length && <p className="empty-small">No colours match.</p>}
             </div>}
         </div>
@@ -337,6 +343,7 @@ function App() {
   const [compare, setCompare] = useState([])
   const [expert, setExpert] = useState(false)
   const [confirmReset, setConfirmReset] = useState(false)
+  const [gridShown, setGridShown] = useState({ key: '', n: PAGE })
   // Back to top: shown once you've scrolled a long way down the colours.
   const [scrolledFar, setScrolledFar] = useState(false)
   useEffect(() => {
@@ -514,6 +521,9 @@ function App() {
     return list
   }, [query, family, sort, effectiveBrands, brandsWithNames])
 
+  const gridKey = `${query}|${family}|${sort}|${effectiveBrands.join(',')}`
+  const gridLimit = gridShown.key === gridKey ? gridShown.n : PAGE
+
   const keepingOn = hasKeeping === 'yes'
   const activeKept = useMemo(() => (keepingOn ? kept : []), [keepingOn, kept])
   const scheme = useMemo(() => {
@@ -609,6 +619,16 @@ function App() {
   }
   const undoRework = () => { setReworkFor(''); setReworkStep(0) }
   useEffect(() => { writeText('pc-keeping', hasKeeping) }, [hasKeeping])
+  // Shade lighter / darker on a scheme card: the next shade of that colour (see colour/shades.js),
+  // never one already used elsewhere in the scheme. It's pinned in place, like a swap.
+  const stepRoleShade = (role, dir) => {
+    const current = scheme[role]
+    const pool = brandsWithNames.filter(p => effectiveBrands.includes(p.brand) && !schemeIds(role).includes(p.id))
+    const next = nextShade(pool, current, dir)
+    if (!next) { notify(`No ${dir > 0 ? 'lighter' : 'darker'} shade of ${current.name} in your brands`); return }
+    if (role === 'main') { setSwaps(old => ({ ...currentPins(old), mainId: next.id })); setMainId(next.id); setExample(false); return }
+    setSwaps(old => ({ ...currentPins(old), [role]: next }))
+  }
   const removeRole = (role) => setRemovedRoles(old => old.includes(role) ? old : [...old, role])
   const restoreRole = (role) => setRemovedRoles(old => old.filter(r => r !== role))
 
@@ -813,7 +833,7 @@ function App() {
             })()}
             {colourView === 'fan'
               ? <FanDeck paints={fanPaints} currentId={mainId} chooseLabel="See" onChoose={openInspector} />
-              : searchResults.length ? <div className="paint-grid">{searchResults.map(p => <Swatch key={p.id} paint={p} selected={p.id === mainId} onOpen={openInspector} onCompare={toggleCompare} onTake={toggleCard} onShade={stepShade} taken={hasCard(book, p.id)} />)}</div> : <div className="empty-state"><p>No colours match these filters.</p><button onClick={() => { setQuery(''); setFamily('all'); setBrands(BRANDS.map(b => b.id)) }}>Clear filters</button></div>}
+              : searchResults.length ? <><div className="paint-grid">{searchResults.slice(0, gridLimit).map(p => <Swatch key={p.id} paint={p} selected={p.id === mainId} onOpen={openInspector} onCompare={toggleCompare} onTake={toggleCard} onShade={stepShade} taken={hasCard(book, p.id)} />)}</div>{searchResults.length > gridLimit && <button className="show-more" onClick={() => setGridShown({ key: gridKey, n: gridLimit + PAGE })}>Show more colours ({searchResults.length - gridLimit} more)</button>}</> : <div className="empty-state"><p>No colours match these filters.</p><button onClick={() => { setQuery(''); setFamily('all'); setBrands(BRANDS.map(b => b.id)) }}>Clear filters</button></div>}
           </section>
         )}
 
@@ -945,6 +965,10 @@ function App() {
                     <button className="tile-main" onClick={() => swapRole(r.key, r.bar)} aria-label={`${r.bar}: ${paint.name}${paint.brandName ? ` by ${paint.brandName}` : ''}. Swap colour`}>
                       <em className="swap-label">Swap colour</em><span>{r.bar}</span><strong title={paint.name}>{paint.name}</strong>{paint.brandName && <small className="tile-brand">{paint.brandName}</small>}
                     </button>
+                    {paint.id && <div className="tile-shades" role="group" aria-label={`Shades for ${r.bar.toLowerCase()}`}>
+                      <button type="button" onClick={() => stepRoleShade(r.key, -1)} aria-label={`Shade darker for ${r.bar.toLowerCase()}`} title="Shade darker">−</button>
+                      <button type="button" onClick={() => stepRoleShade(r.key, 1)} aria-label={`Shade lighter for ${r.bar.toLowerCase()}`} title="Shade lighter">+</button>
+                    </div>}
                     {paint.id && <button className="tile-preview" onClick={() => openInspector(paint)} aria-label={`Preview ${paint.name}`} title="See this colour's details">Preview</button>}
                     <div className="tile-tools">
                       <button className="drag-handle" aria-label={`Move ${r.bar.toLowerCase()}`} title="Drag to move, or use the arrow keys"
@@ -955,7 +979,7 @@ function App() {
                         aria-label={`${why.locked ? 'Unlock' : 'Lock'} ${r.bar.toLowerCase()}`}
                         title={why.locked ? 'Locked: reworks leave this colour alone. Tap to unlock.' : 'Unlocked: reworks may change this colour. Tap to lock.'}><LockIcon locked={!!why.locked} /></button>
                     </div>
-                    {r.optional && <button className="bin" onClick={() => removeRole(r.key)} aria-label={`Remove ${r.bar.toLowerCase()}`} title={`Remove ${r.bar.toLowerCase()}`}><BinIcon /></button>}
+                    {r.key !== 'main' && (r.optional || !why.locked) && <button className="bin" onClick={() => removeRole(r.key)} aria-label={`Remove ${r.bar.toLowerCase()}`} title={`Remove ${r.bar.toLowerCase()}`}><BinIcon /></button>}
                   </div>
                 })}
               </div>
@@ -989,7 +1013,7 @@ function App() {
             <p className="eyebrow">Step 4</p><h1>Explore more colours</h1>
             <h2>Colour wheel</h2>
             <div className="relationship-grid">{relatedColours(brandsWithNames.filter(p => effectiveBrands.includes(p.brand)), main).map(rel =>
-              <section className="theory-section" key={rel.name}><div className="theory-head"><h3>{rel.name}</h3><InfoTip id={`tip-${rel.name.toLowerCase()}`} label={rel.name}>{rel.detail}</InfoTip></div><p>{rel.note}</p><div className="strip">{rel.paints.map(p => <Swatch key={p.id} paint={p} size="small" onOpen={openInspector} onCompare={toggleCompare} onTake={toggleCard} taken={hasCard(book, p.id)} />)}</div></section>
+              <section className="theory-section" key={rel.name}><div className="theory-head"><h3>{rel.name}</h3><InfoTip id={`tip-${rel.name.toLowerCase()}`} label={rel.name}>{rel.detail}</InfoTip></div><p>{rel.note}</p><div className="strip">{rel.paints.map(p => <Swatch key={p.id} paint={p} size="small" onOpen={openInspector} onCompare={toggleCompare} onTake={toggleCard} onShade={stepShade} taken={hasCard(book, p.id)} />)}</div></section>
             )}</div>
           </section>
         )}
@@ -1037,7 +1061,7 @@ function App() {
             {paintTab === 'cards' && <div role="tabpanel" id="panel-cards" aria-labelledby="tab-cards">
               <SwatchBook book={book} setBook={setBook} paintsById={paintsById} compare={compare} notify={notify}
                 onOpen={openInspector} onFullScreen={setFullScreen} onStartScheme={choosePaint} onCompare={toggleCompare}
-                onLayOut={layOutScheme} onBrowse={() => navigate('colour')}
+                onLayOut={layOutScheme} onShade={stepShade} onBrowse={() => navigate('colour')}
                 tip={firstTip(['layout']) && <Tip onDone={() => doneTip('layout')}>choose <strong>Lay out a scheme</strong> to turn 2 to 5 of your cards into a room scheme. Drag cards to reorder them; on a phone, press and hold first.</Tip>} />
             </div>}
           </section>

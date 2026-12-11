@@ -5360,3 +5360,106 @@ footer button {
   .rework-roles { display: none; }
 }
 .rework-light { margin: 0 0 4px !important; }
+
+/* Shade − / + on scheme cards: on the colour, just above the label strip. */
+.scheme-page .scheme-bar .tile-shades {
+  position: absolute;
+  z-index: 4;
+  top: 118px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 8px;
+}
+
+.scheme-page .scheme-bar .tile-shades button {
+  width: 32px;
+  height: 32px;
+  min-height: 32px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--ink);
+  font: 800 19px/1 system-ui, sans-serif;
+  box-shadow: 2px 2px 0 var(--ink);
+  cursor: pointer;
+}
+
+.scheme-page .scheme-bar .tile-shades button:hover { background: var(--butter); }
+.scheme-page .scheme-bar .tile-shades button:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--ink); }
+
+@media (max-width: 600px) {
+  /* Phones: two small buttons across the top of the swatch, Preview below them. */
+  .scheme-page .scheme-bar .tile-shades {
+    top: 4px;
+    left: 4px;
+    transform: none;
+    width: 56px;
+    gap: 4px;
+    justify-content: space-between;
+  }
+
+  .scheme-page .scheme-bar .tile-shades button {
+    width: 26px;
+    height: 26px;
+    min-height: 26px;
+    font-size: 16px;
+    box-shadow: none;
+  }
+}
+
+@media print { .tile-shades { display: none !important; } }
+
+/* "Show more colours" under long lists. */
+.show-more {
+  display: block;
+  grid-column: 1 / -1;
+  margin: 18px auto 8px;
+  min-height: 46px;
+  padding: 8px 22px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 800;
+  box-shadow: 3px 3px 0 var(--ink);
+  cursor: pointer;
+}
+
+/* ---------- Find similar: roomy card rows (phones were squished) ---------- */
+.similar-group { display: grid; gap: 8px; }
+.similar-group h4 { margin-bottom: 0; }
+.similar .similar-group button {
+  display: grid;
+  grid-template-columns: 30px 1fr;
+  grid-template-rows: auto auto;
+  column-gap: 12px;
+  align-items: center;
+  width: 100%;
+  min-height: 60px;
+  padding: 8px 14px;
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+  text-align: left;
+  line-height: 1.25;
+}
+.similar .similar-group button i.bezel {
+  grid-row: 1 / 3;
+  width: 24px;
+  height: 32px;
+  margin: 0 0 0 2px;
+}
+.similar .similar-group button small {
+  margin: 2px 0 0;
+  font-weight: 500;
+}
+
+/* Keep "Take a card" on one line on narrow grid cards. */
+@media (max-width: 480px) {
+  .swatch .swatch-actions button:last-child { flex: 1.35; }
+  .swatch .swatch-actions button { padding: 0 4px; white-space: nowrap; font-size: 11.5px; letter-spacing: -0.01em; }
+}

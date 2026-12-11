@@ -63,12 +63,28 @@ describe('swatch book', () => {
 
 describe("today's colour", async () => {
   const { todaysColour } = await import('../../src/collection/todaysColour.js')
-  const paints = Array.from({ length: 50 }, (_, i) => ({ id: `p${i}` }))
-  test('is the same all day and changes between days', () => {
-    const morning = todaysColour(paints, new Date(2026, 11, 11, 8))
-    expect(todaysColour(paints, new Date(2026, 11, 11, 22))).toBe(morning)
-    const week = Array.from({ length: 7 }, (_, d) => todaysColour(paints, new Date(2026, 11, 11 + d)).id)
+  const { PAINTS } = await import('../../src/data/paints.js')
+  const chroma = (p) => Math.hypot(p.lab[1], p.lab[2])
+  const days = Array.from({ length: 120 }, (_, d) => new Date(2026, 0, 1 + d))
+  test('is the same all day, the same every time, and changes between days', () => {
+    const morning = todaysColour(PAINTS, new Date(2026, 11, 11, 8))
+    expect(todaysColour(PAINTS, new Date(2026, 11, 11, 22))).toBe(morning)
+    expect(todaysColour([...PAINTS].reverse(), new Date(2026, 11, 11, 12))).toBe(morning)
+    const week = Array.from({ length: 7 }, (_, d) => todaysColour(PAINTS, new Date(2026, 11, 11 + d)).id)
     expect(new Set(week).size).toBeGreaterThan(4)
+  })
+  test('is never a neutral, white or grey', () => {
+    for (const d of days) {
+      const p = todaysColour(PAINTS, d)
+      expect(['white', 'neutral', 'grey']).not.toContain(p.family)
+      expect(chroma(p)).toBeGreaterThanOrEqual(20)
+    }
+  })
+  test('leans towards strong colours', () => {
+    const picks = days.map(d => chroma(todaysColour(PAINTS, d)))
+    const eligible = PAINTS.filter(p => !['white', 'neutral', 'grey'].includes(p.family) && chroma(p) >= 20).map(chroma)
+    const mean = (a) => a.reduce((t, v) => t + v, 0) / a.length
+    expect(mean(picks)).toBeGreaterThan(mean(eligible))
   })
   test('copes with an empty list', () => {
     expect(todaysColour([])).toBeNull()

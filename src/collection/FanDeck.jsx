@@ -39,7 +39,10 @@ export function FanDeck({ paints, currentId, onChoose, excludeIds = [], chooseLa
     let next = null
     if (card.index !== undefined) {
       const d = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: 4, ArrowUp: -4 }[e.key]
-      if (d) next = deck.neutralCards[card.index + d] || (e.key === 'ArrowUp' ? nearestIn([...deck.cards], 0, 0) : null)
+      const n = deck.neutralCards.length
+      // Left/right wrap round the neutral block; up/down move by a row, and up from the top row goes out to the ring.
+      if (Math.abs(d) === 1) next = deck.neutralCards[(card.index + d + n) % n]
+      else if (d) next = deck.neutralCards[card.index + d] || (e.key === 'ArrowUp' ? nearestIn([...deck.cards], 0, 0) : null)
     } else {
       if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
         const dir = e.key === 'ArrowRight' ? 1 : -1

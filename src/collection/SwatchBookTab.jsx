@@ -11,7 +11,7 @@ function DragIcon() {
 }
 
 // The Cards tab of the swatch book: the paint cards the user has taken, in piles or loose.
-export function SwatchBook({ book, setBook, paintsById, compare, notify, onOpen, onFullScreen, onStartScheme, onCompare, onLayOut, onBrowse, tip }) {
+export function SwatchBook({ book, setBook, paintsById, compare, notify, onOpen, onFullScreen, onStartScheme, onCompare, onLayOut, onShade, onBrowse, tip }) {
   const [selecting, setSelecting] = useState(false)
   const [chosen, setChosen] = useState([]) // paint ids, in the order chosen
   const [newPile, setNewPile] = useState('')
@@ -157,6 +157,8 @@ export function SwatchBook({ book, setBook, paintsById, compare, notify, onOpen,
                     onKeyDown={e => { const d = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[e.key]; if (d) { e.preventDefault(); setBook(b => moveCard(b, c.id, d)) } }}><DragIcon /></button>
                   <CardMenu label={`Options for ${paint.name}`} items={[
                     { label: 'Show full screen', onSelect: () => onFullScreen(paint) },
+                    { label: 'Shade lighter', onSelect: () => onShade(paint, 1) },
+                    { label: 'Shade darker', onSelect: () => onShade(paint, -1) },
                     { label: 'Start a scheme', onSelect: () => onStartScheme(paint) },
                     { label: compare.includes(paint.id) ? 'Remove from compare' : 'Compare', onSelect: () => onCompare(paint) },
                     { label: 'Move up', disabled: i === 0, onSelect: () => setBook(b => moveCard(b, c.id, -1)) },
