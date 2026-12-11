@@ -9,15 +9,6 @@
 .toggle[aria-expanded="true"] { background: var(--ink); color: #fff; }
 
 /* The first-visit tip hangs below the Filters button, pointing up at it. */
-.coachmark {
-  position: absolute;
-  z-index: 60;
-  top: calc(100% + 12px);
-  right: 0;
-  width: min(280px, calc(100vw - 32px));
-  margin: 0;
-}
-
 @media (max-width: 600px) {
   .tools { align-items: flex-end; }
 }

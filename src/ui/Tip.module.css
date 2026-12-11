@@ -1,65 +1,26 @@
-/* A dark bubble pointing down at what it explains. */
+/* A line of help text, set off by a thin rule on the left. */
 .tip {
-  position: relative;
   display: flex;
-  align-items: center;
-  gap: 12px;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
   margin: 6px 0 16px;
-  padding: 10px 12px 10px 14px;
-  border-radius: 4px;
-  background: var(--ink);
-  color: #fff;
-  animation: arrive 0.25s ease-out;
-}
-
-.tip::after {
-  content: "";
-  position: absolute;
-  bottom: -8px;
-  left: 28px;
-  border: 8px solid transparent;
-  border-bottom: 0;
-  border-top-color: var(--ink);
-}
-
-.right::after { left: auto; right: 30px; }
-
-/* Pointing up, at what sits above it. */
-.up::after {
-  top: -8px;
-  bottom: auto;
-  left: auto;
-  right: 34px;
-  border: 8px solid transparent;
-  border-top: 0;
-  border-bottom-color: var(--ink);
+  padding-left: 10px;
+  border-left: 2px solid var(--line);
+  color: var(--ink-soft);
 }
 
 .tip p {
-  flex: 1;
+  flex: 1 1 240px;
   margin: 0;
   font-size: 14px;
   line-height: 1.4;
 }
 
-.tip strong { color: var(--highlight); }
-.tip p > strong:first-child { color: #fff; }
+.tip strong { color: var(--ink); }
 
 .tip button {
   flex: none;
-  min-height: 36px;
-  padding: 4px 12px;
-  border: 1px solid #fff;
-  border-radius: 4px;
-  background: var(--highlight);
-  color: var(--ink);
-  font-weight: 700;
-}
-
-@keyframes arrive {
-  from { opacity: 0; transform: translateY(-6px); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .tip { animation: none; }
+  min-height: 32px;
+  font-size: 14px;
 }

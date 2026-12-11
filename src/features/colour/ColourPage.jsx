@@ -40,9 +40,11 @@ function NoMatches({ onClear }) {
   return <div className="empty-small"><p>No colours match these filters.</p><button className="text-link" onClick={onClear}>Clear filters</button></div>
 }
 
-// The tip for this view, until the user has seen it: taking a card (search) or using the fan.
+// The one tip for this view, until the user has seen it: the filters, then taking a card (search)
+// or using the fan.
 function ColourTip({ tips, view }) {
   const tip = tips.first(['filters', view === 'fan' ? 'fan' : 'take'])
+  if (tip === 'filters') return <Tip onDone={() => tips.done('filters')}>open <strong>Filters</strong> to filter by brand, sort the colours or open the colour wall.</Tip>
   if (tip === 'take') return <Tip onDone={() => tips.done('take')}>like a colour? Tap <strong>Take a card</strong> to keep it in your swatches. Tap the colour itself for its details.</Tip>
   if (tip === 'fan') return <Tip onDone={() => tips.done('fan')}>tap any card in the fan to see the paints behind it, with their brands. Use <strong>+</strong> to zoom in.</Tip>
   return null

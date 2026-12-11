@@ -25,7 +25,7 @@ Each is done one at a time, then committed and pushed. Ticked items are done, wi
    6. [x] **Rectangular buttons** (6.2). 2–4px corners; secondary actions as underlined text links.
    7. [x] **A classic book serif for headings** (6.3). Sentence case, replacing Cooper Black.
    8. [x] **No glyph icons; a wordmark logo** (6.9). Drop ⌕ ◔ ↻ ▲ from buttons; the logo becomes the name with a small drip mark.
-   9. [ ] **One tip at a time, as a line of help text** (6.6, 7.4). Tip bubbles become one plain line under the heading.
+   9. [x] **One tip at a time, as a line of help text** (6.6, 7.4). Tip bubbles become one plain line under the heading.
    10. [ ] **Classic text nav and a footer with columns** (6.7). Footer: About, Finishes, Privacy, Contact.
    11. [ ] **A one-sentence scheme summary, with big Save and Share** (7.7). Keep the existing button names (e.g. "Share on WhatsApp").
    12. [ ] **Plain colour cards** (6.5, 7.2). Square swatches in a tight grid, name and number underneath, no card frame; tap the colour to open it; Tune, Compare and Take a card move into the details panel.
