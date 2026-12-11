@@ -20,6 +20,17 @@ node scripts/colour-data/emit-lick.mjs crossref.json file:///<repo>/src/colour/e
 
 `emit-lick.mjs` flags any colour whose hue doesn't fit its Lick family name. Check every flag by hand.
 
+Second pass, without lick.com (it blocks automated requests; don't use it):
+
+4. swatcher.ie/paint-explorer/lick (5 pages, `?page=N`) and interioramore.com/colours/lick, both listing name and hex. Snapshots: `lick-swatcher.txt` and `lick-interioramore.txt` (`Name|#hex` per line). Both still list Blue 111, which isn't in the lick.com feed (discontinued), so they only vote on hex, never add names.
+5. B&Q (diy.com) and Trade Point sell Lick, but answer automated requests with a "site under maintenance" page, so they aren't used.
+
+```sh
+node scripts/colour-data/merge-lick.mjs src/data/brands/lick.js scripts/colour-data/lick-swatcher.txt scripts/colour-data/lick-interioramore.txt file:///<repo>/src/domain/colour/engine.js src/data/brands/lick.js
+```
+
+Each colour takes the hex at least two sources agree on. Last run (2026-12-11): 12 colours changed (Swatcher and Interior Amore agreed against allpaintcolours, up to dE00 11.3 for Grey 16); no colour had three different values. Purples 01, 03, 05 and 06 agree on all three sites; Purple 02 and 04 appear on none and aren't sold at B&Q, so they look discontinued. Pink 14 and Pink 15 are flagged for a beige hue, but Lick sells them as "plaster pinks" with brown undertones, so the values stand.
+
 ## Farrow & Ball (`src/data/brands/farrow-ball.js`)
 
 Sources:

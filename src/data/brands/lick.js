@@ -1,13 +1,14 @@
 // Lick: full range, 109 colours.
-// Names: lick.com product feed (authoritative), cross-checked against allpaintcolours.co.uk and e-paint.co.uk.
-// Hex: allpaintcolours.co.uk (screen approximations; compare physical samples).
-// Retrieved 2026-12-10. Regenerate with scripts/colour-data (see README) rather than hand-edit.
+// Names: lick.com product feed (authoritative).
+// Hex: the value at least two of allpaintcolours.co.uk, swatcher.ie and interioramore.com agree on
+// (screen approximations; compare physical samples). 86 colours agree on every source they appear on.
+// Retrieved 2026-12-11. Regenerate with scripts/colour-data (see README) rather than hand-edit.
 export const LICK_ROWS = `
 lick|Beige 01|Beige 01|#DBCFBA|neutral|warm yellow
 lick|Beige 02|Beige 02|#B6A18B|neutral|warm yellow
 lick|Beige 03|Beige 03|#DFDBCF|neutral|warm stone
-lick|Beige 09|Beige 09|#C9BCA7|neutral|warm yellow
-lick|Beige 10|Beige 10|#D3C3AE|neutral|warm yellow
+lick|Beige 09|Beige 09|#C6C0B5|neutral|warm stone
+lick|Beige 10|Beige 10|#B2AC9F|neutral|warm stone
 lick|Black 01|Black 01|#444A4C|dark|green grey
 lick|Black 02|Black 02|#3C3C3C|dark|true neutral
 lick|Blue 01|Blue 01|#C9CFCA|blue|green grey
@@ -19,8 +20,8 @@ lick|Blue 06|Blue 06|#4C5F6B|blue|cool blue
 lick|Blue 07|Blue 07|#3D4F56|blue|cool blue
 lick|Blue 08|Blue 08|#ABCCD3|blue|cool blue
 lick|Blue 09|Blue 09|#AED4C8|blue|green grey
-lick|Blue 10|Blue 10|#82AED1|blue|cool blue
-lick|Blue 13|Blue 13|#BAD8CC|blue|green grey
+lick|Blue 10|Blue 10|#729ECE|blue|cool blue
+lick|Blue 13|Blue 13|#A2B9B6|blue|cool blue
 lick|Blue 14|Blue 14|#E7EEF5|blue|cool grey
 lick|Blue 15|Blue 15|#CADBE1|blue|green grey
 lick|Blue 17|Blue 17|#8398A5|blue|cool blue
@@ -55,9 +56,9 @@ lick|Grey 03|Grey 03|#C9C6BF|grey|warm stone
 lick|Grey 04|Grey 04|#B1B0A7|grey|warm stone
 lick|Grey 07|Grey 07|#616766|grey|green grey
 lick|Grey 08|Grey 08|#495459|grey|green grey
-lick|Grey 14|Grey 14|#E1E1E3|grey|true neutral
+lick|Grey 14|Grey 14|#D9D7DB|grey|cool grey
 lick|Grey 15|Grey 15|#7C7C7C|grey|true neutral
-lick|Grey 16|Grey 16|#939694|grey|true neutral
+lick|Grey 16|Grey 16|#7A7773|grey|true neutral
 lick|Grey 17|Grey 17|#6C6F70|grey|true neutral
 lick|Grey 18|Grey 18|#B2B2AD|grey|true neutral
 lick|Orange 01|Orange 01|#E05523|red|warm red
@@ -72,7 +73,7 @@ lick|Pink 04|Pink 04|#F3E0E4|pink|true neutral
 lick|Pink 05|Pink 05|#D8B9B8|pink|warm red
 lick|Pink 07|Pink 07|#DFCFCB|pink|warm stone
 lick|Pink 08|Pink 08|#C2A79C|pink|warm red
-lick|Pink 09|Pink 09|#DBA49B|pink|warm red
+lick|Pink 09|Pink 09|#C9A19D|pink|warm red
 lick|Pink 12|Pink 12|#D6898D|pink|warm red
 lick|Pink 13|Pink 13|#DAAFA2|pink|warm red
 lick|Pink 14|Pink 14|#EAD9C3|pink|warm yellow
@@ -82,21 +83,21 @@ lick|Purple 01|Purple 01|#AB9A9F|pink|true neutral
 lick|Purple 03|Purple 03|#432D2E|pink|warm red
 lick|Purple 05|Purple 05|#F6F3F1|pink|true neutral
 lick|Purple 06|Purple 06|#DBD2D8|pink|cool grey
-lick|Red 01|Red 01|#A85B4B|red|warm red
+lick|Red 01|Red 01|#A06457|red|warm red
 lick|Red 02|Red 02|#A4493E|red|warm red
 lick|Red 03|Red 03|#C3867B|red|warm red
 lick|Red 06|Red 06|#764A4A|red|warm red
 lick|Red 07|Red 07|#542E26|red|warm red
 lick|Taupe 02|Taupe 02|#EAE7E4|neutral|true neutral
-lick|Taupe 03|Taupe 03|#E9DBCD|neutral|warm yellow
-lick|Taupe 05|Taupe 05|#C5BAB2|neutral|warm stone
+lick|Taupe 03|Taupe 03|#E3D4C4|neutral|warm yellow
+lick|Taupe 05|Taupe 05|#B2ACA4|neutral|warm stone
 lick|Teal 01|Teal 01|#8A9A97|blue|green grey
 lick|Teal 02|Teal 02|#778384|blue|green grey
 lick|Teal 03|Teal 03|#596869|blue|green grey
 lick|Teal 04|Teal 04|#96B5A9|blue|green grey
 lick|Teal 05|Teal 05|#6E8D7F|blue|green grey
 lick|Teal 06|Teal 06|#4B8B86|blue|cool blue
-lick|White 01|White 01|#FAFAFA|white|true neutral
+lick|White 01|White 01|#F2F2EB|white|warm white
 lick|White 02|White 02|#EEEEEE|white|true neutral
 lick|White 03|White 03|#F3F1E5|white|warm white
 lick|White 04|White 04|#E8E8E8|white|true neutral
@@ -105,7 +106,7 @@ lick|White 06|White 06|#F0EAE1|white|warm white
 lick|White 07|White 07|#FFFFFF|white|true neutral
 lick|White 08|White 08|#DFD9C6|white|warm yellow
 lick|Yellow 01|Yellow 01|#F5E6A3|yellow|warm yellow
-lick|Yellow 02|Yellow 02|#E8AF54|yellow|warm yellow
+lick|Yellow 02|Yellow 02|#DDA865|yellow|warm yellow
 lick|Yellow 03|Yellow 03|#E8BE62|yellow|warm yellow
 lick|Yellow 05|Yellow 05|#FFFCD6|yellow|warm yellow
 lick|Yellow 06|Yellow 06|#FFE887|yellow|warm yellow

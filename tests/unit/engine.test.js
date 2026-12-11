@@ -222,7 +222,8 @@ test('Lick: full range of 109 colours from lick.com, each once, with a valid hex
   }
   assert.ok(!lick.some(p => p.name === 'Blue 111'), 'discontinued Blue 111 should not be listed')
   for (const p of lick) assert.match(p.hex, /^#[0-9A-F]{6}$/, p.name)
-  const known = { 'Beige 09': '#C9BCA7', 'Green 06': '#414842', 'Red 03': '#C3867B', 'Blue 01': '#C9CFCA' }
+  // Hex agreed by two of three sources (Beige 09 and Grey 16 were corrected this way).
+  const known = { 'Beige 09': '#C6C0B5', 'Grey 16': '#7A7773', 'Green 06': '#414842', 'Red 03': '#C3867B', 'Blue 01': '#C9CFCA' }
   for (const [name, hex] of Object.entries(known)) assert.equal(lick.find(p => p.name === name).hex, hex, name)
 })
 
