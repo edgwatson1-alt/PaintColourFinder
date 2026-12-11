@@ -1,9 +1,9 @@
 import { cx } from './cx.js'
-import { ShadeSteps } from './ShadeSteps.jsx'
+import { TuneIcon } from './icons.jsx'
 import styles from './Swatch.module.css'
 
 // A paint card in a grid: the colour, its name and brand, and what you can do with it.
-export function Swatch({ paint, selected = false, onOpen, size = 'medium', onCompare, onTake, onShade, compareLabel = 'Compare', taken = false }) {
+export function Swatch({ paint, selected = false, onOpen, size = 'medium', onCompare, onTake, onTune, compareLabel = 'Compare', taken = false }) {
   if (!paint) return null
   const brand = paint.brandName || paint.brand
   return (
@@ -15,7 +15,7 @@ export function Swatch({ paint, selected = false, onOpen, size = 'medium', onCom
         <span>{brand} {paint.code}</span>
         {paint.undertone && <small>{paint.undertone.relative}, {paint.undertone.strength}</small>}
       </div>
-      {onShade && <ShadeSteps className={styles.shades} paint={paint} onShade={dir => onShade(paint, dir)} />}
+      {onTune && <button className={styles.tune} onClick={() => onTune(paint)} aria-label={`Tune ${paint.name}: lighter, darker, warmer or cooler`}><TuneIcon /> Tune colour</button>}
       <div className={styles.actions}>
         <button type="button" onClick={() => onOpen?.(paint)}>Details</button>
         <button type="button" onClick={() => onCompare?.(paint)}>{compareLabel}</button>

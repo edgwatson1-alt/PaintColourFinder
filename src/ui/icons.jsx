@@ -26,6 +26,18 @@ export function BinIcon() {
 }
 
 // The logo: a happy tester pot.
+// A little radio, for the colour tuner.
+export function TuneIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+      <rect x="3" y="8" width="18" height="13" rx="3" />
+      <path d="M8 8 17 3" />
+      <circle cx="15.5" cy="14.5" r="2.5" />
+      <path d="M6.5 12.5h4M6.5 16.5h4" />
+    </svg>
+  )
+}
+
 // A settings cog drawn as SVG, so it sits centred on every phone (the ⚙ character does not).
 export function CogIcon() {
   return (

@@ -1,5 +1,5 @@
 import { canRemove } from '../../domain/scheme/roles.js'
-import { BinIcon, DragIcon, LockIcon } from '../../ui/icons.jsx'
+import { BinIcon, DragIcon, LockIcon, TuneIcon } from '../../ui/icons.jsx'
 import { InfoTip } from '../../ui/InfoTip.jsx'
 import { cx } from '../../ui/cx.js'
 import styles from './SchemeTile.module.css'
@@ -23,9 +23,9 @@ function LockButton({ role, locked, onToggle }) {
   )
 }
 
-// One card of the scheme: tap to swap its colour; − and + for a darker or lighter shade; drag to reorder;
+// One card of the scheme: tap to swap its colour; Tune to nudge it lighter, darker, warmer or cooler; drag to reorder;
 // lock it so reworks leave it alone; remove it once unlocked.
-// on: { swap, shade(dir), preview, startDrag, moveBy(delta), toggleLock, remove }
+// on: { swap, tune, preview, startDrag, moveBy(delta), toggleLock, remove }
 export function SchemeTile({ role, paint, why, dragging, oldHex, expert, on }) {
   const name = role.bar.toLowerCase()
   const locked = !!why.locked
@@ -35,10 +35,9 @@ export function SchemeTile({ role, paint, why, dragging, oldHex, expert, on }) {
       <button className={styles.main} onClick={on.swap} aria-label={`${role.bar}: ${paint.name}${paint.brandName ? ` by ${paint.brandName}` : ''}. Swap colour`}>
         <em className={styles.swapLabel}>Swap colour</em><span>{role.bar}</span><strong title={paint.name}>{paint.name}</strong>{paint.brandName && <small className={styles.brand}>{paint.brandName}</small>}
       </button>
-      {paint.id && <div className={styles.shades} role="group" aria-label={`Shades for ${name}`}>
-        <button type="button" onClick={() => on.shade(-1)} aria-label={`Shade darker for ${name}`} title="Shade darker">−</button>
-        <button type="button" onClick={() => on.shade(1)} aria-label={`Shade lighter for ${name}`} title="Shade lighter">+</button>
-      </div>}
+      {paint.id && <button className={styles.tune} onClick={on.tune} aria-label={`Tune ${name} colour`} title="Lighter, darker, warmer or cooler">
+        <TuneIcon /><span>Tune</span>
+      </button>}
       {paint.id && <button className={styles.preview} onClick={on.preview} aria-label={`Preview ${paint.name}`} title="See this colour's details">Preview</button>}
       <div className={styles.tools}>
         <button className={styles.handle} aria-label={`Move ${name}`} title="Drag to move, or use the arrow keys"

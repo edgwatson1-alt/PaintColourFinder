@@ -86,8 +86,23 @@
 
 .actions button:last-child { border-right: 0; }
 
-/* Stacked: two "Shade …" buttons don't fit side by side on a card. */
-.shades { grid-template-columns: 1fr; gap: 5px; padding: 0 8px 8px; }
+/* Opens the colour tuner. */
+.tune {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  margin: 0 8px 8px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.tune:hover { background: var(--butter); }
 
 /* Narrow cards: "Take a card" stays on one line. */
 @media (max-width: 480px) {

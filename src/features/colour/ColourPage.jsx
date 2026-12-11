@@ -28,7 +28,7 @@ function PaintGrid({ search, mainId, book, actions }) {
   return <>
     <div className={styles.grid}>{results.slice(0, paged.limit).map(p =>
       <Swatch key={p.id} paint={p} selected={p.id === mainId} onOpen={actions.openInspector} onCompare={actions.toggleCompare}
-        onTake={book.toggleCard} onShade={actions.stepShade} taken={book.has(p.id)} />)}</div>
+        onTake={book.toggleCard} onTune={actions.openTuner} taken={book.has(p.id)} />)}</div>
     <ShowMore total={results.length} paged={paged} />
   </>
 }
@@ -46,7 +46,7 @@ function ColourTip({ tips, view }) {
 }
 
 // Step 1: find a colour you like, by searching or from the fan deck.
-// actions: openInspector, toggleCompare, stepShade, choosePaint, startExample, navigate.
+// actions: openInspector, toggleCompare, openTuner, choosePaint, startExample, navigate.
 export function ColourPage({ brands, search, view, setView, main, today, book, tips, actions }) {
   const [filtersOpen, setFiltersOpen] = useState(false)
   const fan = view === 'fan'

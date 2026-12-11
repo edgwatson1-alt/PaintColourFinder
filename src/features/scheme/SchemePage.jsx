@@ -1,6 +1,5 @@
 import { KEYS } from '../../data/storage.js'
 import { WOOD_COLOURS } from '../../data/woods.js'
-import { nextShade } from '../../domain/colour/shades.js'
 import { LIGHT } from '../../domain/colour/scheme.js'
 import { COMPASS_POINTS, orientationName } from '../../domain/room.js'
 import { moveKeyTo, neighbourKey, SCHEME_ROLES, usedPaintIds, visibleRoles } from '../../domain/scheme/roles.js'
@@ -82,7 +81,7 @@ function SchemeActions({ title, scheme, roles, saver, onExplore }) {
 
 // The cards of a built scheme, with everything that works on them.
 // setOrder saves the user's order of the cards (role keys).
-function SchemeBoard({ scheme, session, update, roles, setOrder, paints, savedSchemes, setSavedSchemes, tips, expert, isMobile, actions }) {
+function SchemeBoard({ scheme, session, update, roles, setOrder, savedSchemes, setSavedSchemes, tips, expert, isMobile, actions }) {
   // Moves work on the order on show, so they feel natural.
   const keys = roles.map(r => r.key)
   const moveTo = (key, targetKey) => setOrder(moveKeyTo(keys, key, targetKey))
@@ -92,25 +91,25 @@ function SchemeBoard({ scheme, session, update, roles, setOrder, paints, savedSc
   const saver = schemeSaver({ session, update, scheme, roles, saved: savedSchemes, setSaved: setSavedSchemes, notify: actions.notify, onView: actions.viewSchemes })
   const title = session.example ? 'Example paint scheme' : 'My paint scheme'
 
+  // Swapping or tuning a card pins its new colour, so a rework leaves it alone.
+  const pin = (role, paint) => role.key === 'main' ? update(Session.swapMain, paint.id) : update(Session.pinRole, role.key, paint)
   const swap = (role) => actions.openPicker({
     title: `Swap ${role.bar.toLowerCase()} colour`,
     excludeIds: usedPaintIds(scheme, roles, role.key),
     currentId: scheme[role.key]?.id,
     extra: role.key === 'floor' ? { title: 'Common wood floors', items: WOOD_COLOURS } : null,
-    onPick: (paint) => role.key === 'main' ? update(Session.swapMain, paint.id) : update(Session.pinRole, role.key, paint),
+    onPick: (paint) => pin(role, paint),
   })
-  // The next shade of a card's colour, never one already used elsewhere in the scheme. It's pinned, like a swap.
-  const shade = (role, dir) => {
-    const current = scheme[role.key]
-    const used = usedPaintIds(scheme, roles, role.key)
-    const next = nextShade(paints.filter(p => !used.includes(p.id)), current, dir)
-    if (!next) { actions.notify(`No ${dir > 0 ? 'lighter' : 'darker'} shade of ${current.name} in your brands`); return }
-    if (role.key === 'main') update(Session.swapMain, next.id)
-    else update(Session.pinRole, role.key, next)
-  }
+  // Tuning never lands on a colour already used elsewhere in the scheme.
+  const tune = (role) => actions.openTuner(scheme[role.key], {
+    title: `Tune ${role.bar.toLowerCase()}`,
+    pickLabel: `Use for ${role.bar.toLowerCase()}`,
+    excludeIds: usedPaintIds(scheme, roles, role.key),
+    onPick: (paint) => pin(role, paint),
+  })
   const handlers = (role) => ({
     swap: () => swap(role),
-    shade: (dir) => shade(role, dir),
+    tune: () => tune(role),
     preview: () => actions.openInspector(scheme[role.key]),
     startDrag: () => drag.startDrag(role.key),
     moveBy: (delta) => moveBy(role.key, delta),
@@ -138,8 +137,8 @@ function SchemeBoard({ scheme, session, update, roles, setOrder, paints, savedSc
 }
 
 // Step 3: the scheme built around the colour you like.
-// brands: the brand choice (see state/useBrandChoice.js); suggestions and shades come from its browsed paints.
-// actions: openPicker, openInspector, notify, navigate, explore (step 4), viewSchemes (in the swatch book).
+// brands: the brand choice (see state/useBrandChoice.js); suggestions and tuning use its browsed paints.
+// actions: openPicker, openInspector, openTuner, notify, navigate, explore (step 4), viewSchemes (in the swatch book).
 export function SchemePage({ scheme, session, update, brands, savedSchemes, setSavedSchemes, tips, expert, isMobile, actions }) {
   const { example } = session
   const [order, setOrder] = usePersistentState(KEYS.tileOrder, [])
@@ -157,7 +156,7 @@ export function SchemePage({ scheme, session, update, brands, savedSchemes, setS
       <p className="eyebrow">Step 3</p><h1>{example ? 'Example room scheme' : 'Your scheme'}</h1>
       {example && <ExampleControls sameBrand={session.exampleSameBrand} setSameBrand={v => update(Session.answerRoom, { exampleSameBrand: v })} onAnother={anotherExample} />}
       {!scheme && <p>Choose a paint first. <button className="pill" onClick={() => actions.navigate('colour')}>Choose a colour</button></p>}
-      {scheme && <SchemeBoard scheme={scheme} session={session} update={update} roles={roles} setOrder={setOrder} paints={brands.browsedPaints}
+      {scheme && <SchemeBoard scheme={scheme} session={session} update={update} roles={roles} setOrder={setOrder}
         savedSchemes={savedSchemes} setSavedSchemes={setSavedSchemes} tips={tips} expert={expert} isMobile={isMobile} actions={actions} />}
     </section>
   )

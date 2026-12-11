@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import layout from './layout.module.css'
 import { KEYS, RETIRED_KEYS, readText, removeKeys, writeText } from '../data/storage.js'
-import { nextShade } from '../domain/colour/shades.js'
 import { LAYOUT_ROLES } from '../domain/swatchBook/swatchBook.js'
 import { todaysColour } from '../domain/swatchBook/todaysColour.js'
 import * as Session from '../domain/scheme/session.js'
@@ -22,6 +21,7 @@ import { Inspector } from '../features/inspector/Inspector.jsx'
 import { ColourPicker } from '../features/picker/ColourPicker.jsx'
 import { RoomPage } from '../features/room/RoomPage.jsx'
 import { SchemePage } from '../features/scheme/SchemePage.jsx'
+import { ColourTuner } from '../features/tuner/ColourTuner.jsx'
 import { SettingsPage } from '../features/settings/SettingsPage.jsx'
 import { SwatchBookPage } from '../features/swatchBook/SwatchBookPage.jsx'
 import { WallPage } from '../features/wall/WallPage.jsx'
@@ -64,12 +64,8 @@ export default function App() {
   const openPicker = (picker) => overlays.setPicker(picker)
   const pickColour = (title, onPick) => openPicker({ title, excludeIds: [], onPick })
   const toggleCompare = (paint) => setCompare(old => old.includes(paint.id) ? old.filter(id => id !== paint.id) : [...old, paint.id].slice(-4))
-  // One shade lighter (dir 1) or darker (dir -1), within the brands being browsed; opens its details.
-  const stepShade = (paint, dir) => {
-    const next = nextShade(brands.browsedPaints, paint, dir)
-    if (next) overlays.setInspector(next)
-    else notify(`No ${dir > 0 ? 'lighter' : 'darker'} shade of ${paint.name} in your brands`)
-  }
+  // The colour tuner: lighter, darker, warmer, cooler, softer, stronger. By default the tuned paint opens in the inspector.
+  const openTuner = (paint, options = {}) => overlays.setTuner({ paint, onPick: openInspector, ...options })
   const choosePaint = (paint) => { update(Session.chooseMain, paint.id); overlays.setInspector(null); navigate('room') }
   const startExample = () => { update(Session.startExample); navigate('scheme') }
   const explore = () => { setShowExplore(true); navigate('explore') }
@@ -83,7 +79,7 @@ export default function App() {
     return <Primer navigate={navigate} onStart={finishPrimer} onExample={startExample} />
   }
 
-  const pageActions = { openInspector, toggleCompare, stepShade, choosePaint, startExample, navigate }
+  const pageActions = { openInspector, toggleCompare, openTuner, choosePaint, startExample, navigate }
   const activeSchemeId = savedSchemes.some(s => s.id === session.activeSchemeId) ? session.activeSchemeId : ''
 
   const pages = {
@@ -91,7 +87,7 @@ export default function App() {
     room: () => <RoomPage main={main} session={session} update={update} pickColour={pickColour} navigate={navigate} />,
     scheme: () => <SchemePage scheme={scheme} session={session} update={update} brands={brands}
       savedSchemes={savedSchemes} setSavedSchemes={setSavedSchemes} tips={tips} expert={expert} isMobile={isMobile}
-      actions={{ openPicker, openInspector, notify, navigate, explore, viewSchemes }} />,
+      actions={{ openPicker, openInspector, openTuner, notify, navigate, explore, viewSchemes }} />,
     explore: () => <ExplorePage main={main} paints={brands.browsedPaints} example={session.example} book={book} actions={pageActions} />,
     wall: () => <WallPage search={search} onOpen={openInspector} navigate={navigate} />,
     about: () => <AboutPage />,
@@ -103,7 +99,7 @@ export default function App() {
   // Only the app's own pages: an address like #toString must not find an object method.
   const page = Object.hasOwn(pages, route) ? pages[route] : null
 
-  const { inspector, picker, fullScreen } = overlays
+  const { inspector, picker, tuner, fullScreen } = overlays
   const thumbBar = main && ['scheme', 'explore', 'wall'].includes(route)
   return (
     // On the scheme page, the main colour tints the page and its buttons (--tint, used in SchemePage and the thumb bar CSS).
@@ -114,9 +110,10 @@ export default function App() {
 
       <CompareTray ids={compare} onOpen={openInspector} onClear={() => setCompare([])} />
       {route === 'colour' && !inspector && <BackToTop />}
-      {inspector && <Inspector paint={inspector} active={!picker && !fullScreen} taken={book.has(inspector.id)} onClose={() => overlays.setInspector(null)}
-        onOpen={openInspector} onShade={stepShade} onFullScreen={overlays.setFullScreen} onUse={choosePaint} onTake={book.toggleCard} />}
+      {inspector && <Inspector paint={inspector} active={!picker && !tuner && !fullScreen} taken={book.has(inspector.id)} onClose={() => overlays.setInspector(null)}
+        onOpen={openInspector} onTune={openTuner} onFullScreen={overlays.setFullScreen} onUse={choosePaint} onTake={book.toggleCard} />}
       {picker && <ColourPicker {...picker} paints={brands.shopPaints} onClose={() => overlays.setPicker(null)} view={colourView} setView={setColourView} />}
+      {tuner && <ColourTuner {...tuner} paints={brands.browsedPaints} onClose={() => overlays.setTuner(null)} />}
       {fullScreen && <FullScreenColour paint={fullScreen} onClose={() => overlays.setFullScreen(null)} />}
       <Toast toast={toast} onDismiss={dismiss} />
       {thumbBar && <ThumbBar label={route === 'scheme' ? 'Explore More Colours' : 'Choose this colour'} onClick={route === 'scheme' ? explore : () => navigate('colour')} />}

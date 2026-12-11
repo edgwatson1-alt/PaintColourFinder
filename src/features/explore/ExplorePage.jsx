@@ -4,7 +4,7 @@ import { Swatch } from '../../ui/Swatch.jsx'
 import styles from './ExplorePage.module.css'
 
 // Step 4: colours related to yours on the colour wheel, a few for each relationship.
-// actions: openInspector, toggleCompare, stepShade, navigate.
+// actions: openInspector, toggleCompare, openTuner, navigate.
 export function ExplorePage({ main, paints, example, book, actions }) {
   if (!main) return (
     <section><h1>Choose a colour first</h1><p>Explore More Colours opens from a complete scheme.</p><button className="pill" onClick={() => actions.navigate('colour')}>Choose a colour</button></section>
@@ -20,7 +20,7 @@ export function ExplorePage({ main, paints, example, book, actions }) {
           <p>{rel.note}</p>
           <div className={styles.strip}>{rel.paints.map(p =>
             <Swatch key={p.id} paint={p} size="small" taken={book.has(p.id)}
-              onOpen={actions.openInspector} onCompare={actions.toggleCompare} onTake={book.toggleCard} onShade={actions.stepShade} />)}
+              onOpen={actions.openInspector} onCompare={actions.toggleCompare} onTake={book.toggleCard} onTune={actions.openTuner} />)}
           </div>
         </section>
       )}</div>

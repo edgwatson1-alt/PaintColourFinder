@@ -389,16 +389,18 @@ describe('windows and removing sections', () => {
     expect(screen.getByRole('button', { name: /^Other walls 30%:/ })).toBeInTheDocument()
   })
 
-  test('shade − / + on a scheme card steps that colour lighter or darker', async () => {
+  test('Tune on a scheme card tunes that colour and pins the result', async () => {
     const { user, container } = renderApp({ hash: '#scheme', mainId: 'farrow-ball-hague-blue' })
     const accentName = () => container.querySelector('[data-role="accent"] strong').textContent
     const L = (name) => PAINTS.find(p => p.name === name).lab[0]
     const before = accentName()
-    await user.click(screen.getByRole('button', { name: 'Shade lighter for accent 10%' }))
+    await user.click(screen.getByRole('button', { name: 'Tune accent 10% colour' }))
+    const tuner = screen.getByRole('dialog', { name: 'Tune accent 10%' })
+    await user.click(within(tuner).getByRole('button', { name: /Lighter/ }))
+    await user.click(within(tuner).getByRole('button', { name: /Lighter/ }))
+    await user.click(within(tuner).getByRole('button', { name: 'Use for accent 10%' }))
+    expect(screen.queryByRole('dialog', { name: 'Tune accent 10%' })).toBeNull()
     expect(L(accentName())).toBeGreaterThan(L(before))
-    const lighter = accentName()
-    await user.click(screen.getByRole('button', { name: 'Shade darker for accent 10%' }))
-    expect(L(accentName())).toBeLessThan(L(lighter))
   })
 
   test.each(['floor', 'fabrics', 'windows'])('bin removes %s from the scheme, and it can be added back', async (role) => {
@@ -1519,18 +1521,27 @@ describe('printing', () => {
 })
 
 describe('shades and sorting', () => {
-  test('Shade lighter on a card opens the next lighter shade, and the details panel can keep stepping', async () => {
+  test('the colour tuner turns a card lighter, darker, warmer and cooler, then opens the result', async () => {
     const { user } = renderApp()
+    const hague = PAINTS.find(p => p.id === 'farrow-ball-hague-blue')
     await user.type(screen.getByLabelText('Search by name or number'), 'Hague')
-    await user.click(screen.getAllByRole('button', { name: 'Shade lighter than Hague Blue' })[0])
+    await user.click(screen.getAllByRole('button', { name: /^Tune Hague Blue/ })[0])
+    const tuner = screen.getByRole('dialog', { name: 'Colour tuner' })
+    const station = () => within(tuner).getByRole('status').querySelector('strong').textContent
+    expect(station()).toBe('Hague Blue')
+    await user.click(within(tuner).getByRole('button', { name: /Lighter/ }))
+    const lighter = PAINTS.find(p => p.name === station())
+    expect(lighter.lab[0]).toBeGreaterThan(hague.lab[0])
+    await user.click(within(tuner).getByRole('button', { name: 'Warmer' }))
+    expect(station()).not.toBe(lighter.name)
+    await user.click(within(tuner).getByRole('button', { name: 'Start again' }))
+    expect(station()).toBe('Hague Blue')
+    await user.click(within(tuner).getByRole('button', { name: /Darker/ }))
+    const darker = station()
+    await user.click(within(tuner).getByRole('button', { name: 'See this colour' }))
     const panel = screen.getByRole('dialog', { name: 'Colour inspector' })
-    const name = within(panel).getByRole('heading', { level: 2 }).textContent
-    expect(name).not.toBe('Hague Blue')
-    const first = PAINTS.find(p => p.name === name)
-    expect(first.lab[0]).toBeGreaterThan(PAINTS.find(p => p.id === 'farrow-ball-hague-blue').lab[0])
-    await user.click(within(panel).getByRole('button', { name: /Shade darker/ }))
-    const back = PAINTS.find(p => p.name === within(panel).getByRole('heading', { level: 2 }).textContent)
-    expect(back.lab[0]).toBeLessThan(first.lab[0])
+    expect(within(panel).getByRole('heading', { level: 2 }).textContent).toBe(darker)
+    expect(PAINTS.find(p => p.name === darker).lab[0]).toBeLessThan(hague.lab[0])
   })
 
   test('by family, each family runs light to dark', async () => {
