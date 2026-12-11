@@ -106,7 +106,8 @@ export default function App() {
   const { inspector, picker, fullScreen } = overlays
   const thumbBar = main && ['scheme', 'explore', 'wall'].includes(route)
   return (
-    <div className={layout.shell}>
+    // On the scheme page, the main colour tints the page and its buttons (--tint, used in SchemePage and the thumb bar CSS).
+    <div className={layout.shell} style={route === 'scheme' && scheme ? { '--tint': scheme.main.hex } : undefined}>
       <TopBar route={route} navigate={navigate} bookCount={book.count + savedSchemes.length} bookRef={book.navTarget} />
       <ProgressSteps route={route} navigate={navigate} hasMain={!!main} showExplore={showExplore} />
       <main className={layout.content}>{page ? page() : <NotFound navigate={navigate} />}</main>

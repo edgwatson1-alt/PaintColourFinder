@@ -1,6 +1,21 @@
 .page {
   margin: 8px 0 24px;
   padding: 24px clamp(14px, 3vw, 32px) 32px;
+  border-radius: 24px;
+  transition: background-color 0.4s ease;
+}
+
+/* The page takes a whisper of your main colour (--tint, set by the app); its main buttons take a deep shade of it. */
+@supports (color: oklch(from red l c h)) {
+  .page { background: oklch(from var(--tint, var(--paper)) 0.955 min(c * 0.5, 0.03) h); }
+
+  .page :global(:is(.primary, .next-button)) {
+    --deep: oklch(from var(--tint, var(--ink)) min(l, 0.34) min(c, 0.08) h);
+    border-color: var(--deep);
+    background: var(--deep);
+  }
+
+  .page :global(:is(.primary, .next-button)):hover { background: oklch(from var(--deep) calc(l + 0.08) c h); }
 }
 
 .page h1 { font-size: clamp(30px, 4.5vw, 44px); }
@@ -107,7 +122,7 @@
 
 /* Phones: Rework and the colours come first; the light panel follows them. */
 @media (max-width: 600px) {
-  .page { display: flex; flex-direction: column; margin: 0 -12px; padding-bottom: 72px; }
+  .page { display: flex; flex-direction: column; margin: 0 -12px; padding-bottom: 72px; border-radius: 0; }
   .page > * { order: 3; }
   .page > :is(h1, .example, .rework) { order: 0; }
   .page > :is(.bar, .firstTip) { order: 1; }
@@ -135,7 +150,7 @@
 }
 
 @media print {
-  .page { padding: 0; }
+  .page { padding: 0; background: none; }
   .bar { box-shadow: none !important; break-inside: avoid; }
   .removed, .actions { display: none !important; }
 }
