@@ -2513,140 +2513,6 @@ footer button {
   }
 }
 
-/* ---------- Instagram: real rooms by hashtag (inspector) ---------- */
-.insta-rooms {
-  margin: 18px 0 10px;
-  padding: 14px 16px;
-  background: #fbf6ec;
-  border: 2px solid #2b2622;
-  border-radius: 18px;
-  box-shadow: 3px 3px 0 #2b2622;
-}
-
-.insta-rooms h3 {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0 0 4px;
-  font-size: 17px;
-}
-
-.insta-rooms p {
-  margin: 6px 0;
-  font-size: 14px;
-}
-
-.insta-tags {
-  list-style: none;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  padding: 0;
-  margin: 10px 0;
-}
-
-.insta-tags a {
-  display: inline-block;
-  padding: 6px 12px;
-  border: 2px solid #2b2622;
-  border-radius: 999px;
-  background: #fff;
-  color: #2b2622;
-  font-weight: 600;
-  text-decoration: none;
-  overflow-wrap: anywhere;
-}
-
-.insta-tags a:hover,
-.insta-tags a:focus-visible {
-  background: #f6c9b3;
-}
-
-.insta-share button {
-  border: 2px solid #2b2622;
-  border-radius: 999px;
-  background: #f9e3a3;
-  padding: 3px 12px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-/* Embedded Instagram posts (official embed script, no token) */
-.insta-posts {
-  list-style: none;
-  display: grid;
-  gap: 12px;
-  padding: 0;
-  margin: 10px 0;
-}
-
-.insta-posts li {
-  min-width: 0;
-}
-
-.insta-posts iframe,
-.insta-posts .instagram-media {
-  max-width: 100% !important;
-  min-width: 0 !important;
-}
-
-.insta-add {
-  margin: 10px 0;
-  font-size: 14px;
-}
-
-.insta-add label {
-  display: block;
-  margin-bottom: 6px;
-}
-
-.insta-add div {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.insta-add input {
-  flex: 1 1 200px;
-  min-width: 0;
-  padding: 6px 12px;
-  border: 2px solid #2b2622;
-  border-radius: 999px;
-  font: inherit;
-}
-
-.insta-add button,
-.insta-remove {
-  border: 2px solid #2b2622;
-  border-radius: 999px;
-  background: #fff;
-  padding: 4px 12px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.insta-remove {
-  margin-top: 6px;
-  font-size: 13px;
-}
-
-.insta-error {
-  color: #a3261b;
-  margin: 6px 0 0;
-}
-
-.sr-only {
-  position: absolute !important;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-  border: 0;
-}
-
 /* ---------- Clear next steps ---------- */
 .next-button {
   min-height: 52px;
@@ -3047,9 +2913,6 @@ a {
 .example-controls button,
 .brand-mode button,
 .similar-group button,
-.insta-add button,
-.insta-remove,
-.insta-share button,
 .scheme-page .scheme-actions button,
 .scheme-page .rework-bar button {
   min-height: 44px;
@@ -3348,7 +3211,7 @@ footer button {
 /* Pills never wrap; long labels sit on one line */
 .step-heading button, .grid-tools button, .filter-row > button, .primer-actions button,
 .back-button, .inspector .close, .liked-row button, .not-sure, .room-types button,
-.family-row button, .example-controls button, .brand-mode button, .insta-add button,
+.family-row button, .example-controls button, .brand-mode button,
 .scheme-page .scheme-actions button { white-space: nowrap; }
 .topbar .brand { white-space: nowrap; text-align: left; }
 /* Tracker: the connecting lines stretch so the three steps spread evenly */

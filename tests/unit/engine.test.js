@@ -285,30 +285,6 @@ test('Farrow & Ball archive codes keep their letter prefixes', () => {
   for (const p of fb) assert.match(p.hex, /^#[0-9A-F]{6}$/, p.name)
 })
 
-test('Instagram hashtags: brand + colour first, then the colour, then the brand', async () => {
-  const { colourHashtags, hashtagUrl } = await import('../../src/share/instagram.js')
-  const byName = (brand, name) => PAINTS.find(p => p.brand === brand && p.name === name)
-  assert.deepEqual(colourHashtags(byName('farrow-ball', "Elephant's Breath")), ['farrowandballelephantsbreath', 'elephantsbreath', 'farrowandball'])
-  assert.deepEqual(colourHashtags(byName('little-greene', "Hicks' Blue")), ['littlegreenehicksblue', 'hicksblue', 'littlegreene'])
-  // Numbered names are too generic on their own.
-  assert.deepEqual(colourHashtags(byName('lick', 'Beige 09')), ['lickbeige09', 'lick'])
-  assert.deepEqual(colourHashtags(byName('little-greene', 'Brûlée')), ['littlegreenebrulee', 'littlegreene'])
-  assert.equal(hashtagUrl('elephantsbreath'), 'https://www.instagram.com/explore/tags/elephantsbreath/')
-  for (const p of PAINTS) for (const t of colourHashtags(p)) assert.match(t, /^[a-z0-9]+$/, `${p.brand} ${p.name}`)
-})
-
-test('Instagram post links are recognised and made canonical', async () => {
-  const { instagramPostUrl } = await import('../../src/share/instagram.js')
-  assert.equal(instagramPostUrl('https://www.instagram.com/p/AbC_d-12/'), 'https://www.instagram.com/p/AbC_d-12/')
-  assert.equal(instagramPostUrl(' instagram.com/p/x '), 'https://www.instagram.com/p/x/')
-  assert.equal(instagramPostUrl('https://instagram.com/reel/XyZ?igsh=abc'), 'https://www.instagram.com/reel/XyZ/')
-  assert.equal(instagramPostUrl('https://www.instagram.com/someone/p/XyZ/'), 'https://www.instagram.com/p/XyZ/')
-  assert.equal(instagramPostUrl('https://www.instagram.com/explore/tags/hagueblue/'), null)
-  assert.equal(instagramPostUrl('https://evil-instagram.com/p/XyZ/'), null)
-  assert.equal(instagramPostUrl('javascript:alert(1)'), null)
-  assert.equal(instagramPostUrl('not a url'), null)
-})
-
 test('room preview prompt lists each paint with brand and hex, and the light', async () => {
   const { roomPreviewPrompt, claudeUrl, chatGptUrl } = await import('../../src/share/roomPreview.js')
   const prompt = roomPreviewPrompt({

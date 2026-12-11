@@ -1,13 +1,11 @@
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import './App.css'
 import { BRANDS, PAINTS } from './data/paints'
 import { WOOD_COLOURS } from './data/woods'
 import { nearest, labelDelta, relatedColours } from './colour/engine'
 import { buildScheme, LIGHT } from './colour/scheme'
 import { shareSchemeToWhatsApp } from './share/schemeImage'
-import { colourHashtags, hashtagUrl, instagramPostUrl } from './share/instagram'
-import { FEATURED_POSTS } from './share/instagramPosts'
-import { readJSON, readText, writeJSON, writeText } from './storage'
+import { readJSON, readText, removeKeys, writeJSON, writeText } from './storage'
 import { useDialogFocus } from './useDialogFocus'
 import { roomPreviewPrompt, claudeUrl, chatGptUrl, sharePhotoWithPrompt } from './share/roomPreview'
 import { normaliseBook, hasCard, takeCard, returnCard, restoreCard, LAYOUT_ROLES } from './collection/swatchBook'
@@ -17,8 +15,6 @@ import { newSchemeId, uniqueSchemeName } from './collection/schemeNames'
 import { flyCard } from './collection/flyCard'
 import { todaysColour } from './collection/todaysColour'
 
-// Loaded only when a colour has posts to show, so Instagram's script stays out of the main bundle.
-const InstagramEmbed = lazy(() => import('react-social-media-embed').then(m => ({ default: m.InstagramEmbed })))
 
 const STEPS = [
   ['colour', '1', 'Colour'],
@@ -128,65 +124,6 @@ function Compass({ value, onChange }) {
   )
 }
 
-function InstagramIcon() {
-  return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true" focusable="false">
-      <rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.5" cy="6.5" r="0.8" fill="currentColor" />
-    </svg>
-  )
-}
-
-const readInstaPosts = () => readJSON('pc-insta', {})
-
-function InstagramRooms({ paint }) {
-  const tags = colourHashtags(paint)
-  const [copiedFor, setCopiedFor] = useState(null)
-  const copied = copiedFor === paint.id
-  const copy = () => navigator.clipboard?.writeText(tags.map(t => '#' + t).join(' ')).then(() => setCopiedFor(paint.id), () => { })
-  const [userPosts, setUserPosts] = useState(readInstaPosts)
-  const [link, setLink] = useState('')
-  const [error, setError] = useState('')
-  const featured = FEATURED_POSTS[paint.id] || []
-  const mine = (userPosts[paint.id] || []).filter(u => !featured.includes(u))
-  const savePosts = next => { setUserPosts(next); writeJSON('pc-insta', next) }
-  const addPost = e => {
-    e.preventDefault()
-    const url = instagramPostUrl(link)
-    if (!url) { setError('Paste a link to an Instagram post or reel, like https://www.instagram.com/p/…'); return }
-    if (!featured.includes(url) && !mine.includes(url)) savePosts({ ...userPosts, [paint.id]: [...mine, url] })
-    setLink(''); setError('')
-  }
-  const removePost = url => savePosts({ ...userPosts, [paint.id]: mine.filter(u => u !== url) })
-  const posts = [...featured.map(url => ({ url })), ...mine.map(url => ({ url, own: true }))]
-  return (
-    <section className="insta-rooms" aria-labelledby={`insta-${paint.id}`}>
-      <h3 id={`insta-${paint.id}`}><InstagramIcon /> Real rooms on Instagram</h3>
-      {posts.length > 0 && <ul className="insta-posts" aria-label={`Instagram posts of ${paint.name}`}>
-        {posts.map(({ url, own }) => <li key={url}>
-          <Suspense fallback={<a href={url} target="_blank" rel="noopener noreferrer">View post on Instagram</a>}>
-            <InstagramEmbed url={url} width="100%" />
-          </Suspense>
-          {own && <button type="button" className="insta-remove" onClick={() => removePost(url)}>Remove this post</button>}
-        </li>)}
-      </ul>}
-      <p>See how people have used {paint.name} at home. Opens Instagram in a new tab.</p>
-      <ul className="insta-tags">
-        {tags.map(t => <li key={t}><a href={hashtagUrl(t)} target="_blank" rel="noopener noreferrer">#{t}</a></li>)}
-      </ul>
-      <form className="insta-add" onSubmit={addPost}>
-        <label htmlFor={`insta-link-${paint.id}`}>Found a room you like? Paste its link to show it here.</label>
-        <div><input id={`insta-link-${paint.id}`} type="text" inputMode="url" autoComplete="off" placeholder="https://www.instagram.com/p/…" value={link}
-          onChange={e => { setLink(e.target.value); setError('') }} aria-invalid={!!error} aria-describedby={error ? `insta-error-${paint.id}` : undefined} />
-          <button type="submit">Add post</button></div>
-        {error && <p className="insta-error" id={`insta-error-${paint.id}`} role="alert">{error}</p>}
-      </form>
-      <p className="insta-share">Painted with it? Share your room with <strong>#{tags[0]}</strong> so others can see it.
-        {' '}<button type="button" onClick={copy}>{copied ? 'Hashtags copied' : 'Copy hashtags'}</button></p>
-    </section>
-  )
-}
-
-// Phones and small tablets with a touch screen (the camera flow only makes sense there).
 const MOBILE_QUERY = '(pointer: coarse) and (max-width: 900px)'
 function useIsMobile() {
   const query = () => typeof window.matchMedia === 'function' && window.matchMedia(MOBILE_QUERY).matches
@@ -325,8 +262,8 @@ function App() {
   const [book, setBook] = useState(() => normaliseBook(readJSON('pc-swatchbook', null), readJSON('pc-favourites', [])))
   const [paintTab, setPaintTab] = useState('wallet')
   const myPaintRef = useRef(null)
-  const [recent, setRecent] = useState(() => readJSON('pc-recent', []))
-  const [compare, setCompare] = useState(() => readJSON('pc-compare', []))
+  // The compare tray is for this visit only; the swatch book is where colours are kept.
+  const [compare, setCompare] = useState([])
   const [expert, setExpert] = useState(false)
   const [primer, setPrimer] = useState(() => readText('pc-primer') !== 'done')
   const [showExplore, setShowExplore] = useState(false)
@@ -376,9 +313,10 @@ function App() {
     writeText('pc-orientation', orientation)
     writeJSON('pc-brands', brands)
     writeJSON('pc-kept', kept)
-    writeJSON('pc-recent', recent)
-    writeJSON('pc-compare', compare)
-  }, [mainId, orientation, brands, kept, recent, compare])
+  }, [mainId, orientation, brands, kept])
+  // Clear data from removed features: recently viewed, the remembered compare tray, pasted
+  // Instagram links, and the old saved-colours list (now in the swatch book).
+  useEffect(() => { removeKeys(['pc-recent', 'pc-compare', 'pc-insta', 'pc-favourites']) }, [])
   useEffect(() => { writeJSON('pc-swatchbook', book) }, [book])
 
   useEffect(() => {
@@ -410,7 +348,6 @@ function App() {
 
   const openInspector = (paint) => {
     setInspector(paint)
-    setRecent(old => [paint.id, ...old.filter(id => id !== paint.id)].slice(0, 20))
   }
 
   const choosePaint = (paint) => {
@@ -957,7 +894,7 @@ function App() {
 
       {compare.length > 0 && <aside className="compare-tray"><div><strong>Compare tray</strong><span>{compare.length} of 4</span></div><div className="tray-paints">{compare.map(id => { const p = brandsWithNames.find(x => x.id === id); return p ? <button key={id} style={{ background: p.hex }} onClick={() => openInspector(p)}>{p.name}<small>{p.brandName}</small></button> : null })}</div>{compare.length > 0 && <button onClick={() => setCompare([])}>Clear</button>}</aside>}
 
-      {inspector && <aside className="inspector" ref={inspectorRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Colour inspector"><button className="close" onClick={() => setInspector(null)}>Close</button><h2>{inspector.name}</h2><p>{inspector.brandName || inspector.brand} {inspector.code}</p><div className="inspector-swatch" style={{ background: inspector.hex }}><button onClick={() => setFullScreen(inspector)}>Show full screen</button></div><dl><div><dt>Family</dt><dd>{inspector.family}</dd></div><div><dt>Undertone</dt><dd>{inspector.undertone?.family.replaceAll('-', ' ')}</dd></div><div><dt>Light level</dt><dd>{inspector.lab[0] >= 70 ? 'Light' : inspector.lab[0] >= 40 ? 'Mid' : 'Dark'}, L* {inspector.lab[0].toFixed(0)}</dd></div></dl><div className="inspector-actions"><button onClick={() => choosePaint(inspector)}>Use this colour</button><button className="take-card" aria-pressed={hasCard(book, inspector.id)} onClick={e => toggleCard(inspector, e.currentTarget.closest('.inspector')?.querySelector('.inspector-swatch'))}>{hasCard(book, inspector.id) ? 'Put back' : 'Take a card'}</button><button onClick={() => addToKeeping(inspector)}>Add to keeping list</button><button onClick={() => setInspector({ ...inspector, similar: { same: nearest(brandsWithNames.filter(p => p.brand === inspector.brand && p.id !== inspector.id), inspector.lab, 4), other: nearest(brandsWithNames.filter(p => p.brand !== inspector.brand), inspector.lab, 4) } })}>Find similar</button><button onClick={() => navigator.clipboard?.writeText(`${inspector.name} (${inspector.brandName || inspector.brand}, ${inspector.code})`)}>Copy name</button></div>{inspector.similar && <div className="similar"><h3>Find similar</h3>{[['same', `From ${inspector.brandName || inspector.brand}`], ['other', 'From other brands']].map(([k, title]) => <section key={k} className="similar-group" aria-label={title}><h4>{title}</h4>{inspector.similar[k].length ? inspector.similar[k].map(p => <button key={p.id} onClick={() => openInspector(p)}><i className="bezel" style={{ '--swatch': p.hex }} />{p.name}<small>{p.brandName} · {labelDelta(p.delta)}</small></button>) : <p className="empty-small">No other colours.</p>}</section>)}</div>}<InstagramRooms key={inspector.id} paint={inspector} /><p className="screen-note">Similar on screen. Paints differ in pigment, depth and finish. Compare physical samples side by side.</p></aside>}
+      {inspector && <aside className="inspector" ref={inspectorRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Colour inspector"><button className="close" onClick={() => setInspector(null)}>Close</button><h2>{inspector.name}</h2><p>{inspector.brandName || inspector.brand} {inspector.code}</p><div className="inspector-swatch" style={{ background: inspector.hex }}><button onClick={() => setFullScreen(inspector)}>Show full screen</button></div><dl><div><dt>Family</dt><dd>{inspector.family}</dd></div><div><dt>Undertone</dt><dd>{inspector.undertone?.family.replaceAll('-', ' ')}</dd></div><div><dt>Light level</dt><dd>{inspector.lab[0] >= 70 ? 'Light' : inspector.lab[0] >= 40 ? 'Mid' : 'Dark'}, L* {inspector.lab[0].toFixed(0)}</dd></div></dl><div className="inspector-actions"><button onClick={() => choosePaint(inspector)}>Use this colour</button><button className="take-card" aria-pressed={hasCard(book, inspector.id)} onClick={e => toggleCard(inspector, e.currentTarget.closest('.inspector')?.querySelector('.inspector-swatch'))}>{hasCard(book, inspector.id) ? 'Put back' : 'Take a card'}</button><button onClick={() => addToKeeping(inspector)}>Add to keeping list</button><button onClick={() => setInspector({ ...inspector, similar: { same: nearest(brandsWithNames.filter(p => p.brand === inspector.brand && p.id !== inspector.id), inspector.lab, 4), other: nearest(brandsWithNames.filter(p => p.brand !== inspector.brand), inspector.lab, 4) } })}>Find similar</button><button onClick={() => navigator.clipboard?.writeText(`${inspector.name} (${inspector.brandName || inspector.brand}, ${inspector.code})`)}>Copy name</button></div>{inspector.similar && <div className="similar"><h3>Find similar</h3>{[['same', `From ${inspector.brandName || inspector.brand}`], ['other', 'From other brands']].map(([k, title]) => <section key={k} className="similar-group" aria-label={title}><h4>{title}</h4>{inspector.similar[k].length ? inspector.similar[k].map(p => <button key={p.id} onClick={() => openInspector(p)}><i className="bezel" style={{ '--swatch': p.hex }} />{p.name}<small>{p.brandName} · {labelDelta(p.delta)}</small></button>) : <p className="empty-small">No other colours.</p>}</section>)}</div>}<p className="screen-note">Similar on screen. Paints differ in pigment, depth and finish. Compare physical samples side by side.</p></aside>}
 
       {picker && <ColourPicker title={picker.title} paints={brandsWithNames} extra={picker.extra} excludeIds={picker.excludeIds} onPick={picker.onPick} onClose={() => setPicker(null)} />}
       {fullScreen && <div className="fullscreen" style={{ background: fullScreen.hex }} onClick={() => setFullScreen(null)}><button>{fullScreen.name} — {fullScreen.brandName || fullScreen.brand}</button></div>}

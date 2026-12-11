@@ -18,3 +18,7 @@ export function writeText(key, value) {
 }
 
 export const writeJSON = (key, value) => writeText(key, JSON.stringify(value))
+
+export function removeKeys(keys) {
+  for (const key of keys) { try { localStorage.removeItem(key) } catch { /* storage blocked: nothing to remove */ } }
+}

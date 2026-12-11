@@ -4,8 +4,6 @@ import userEvent from '@testing-library/user-event'
 import App from '../../src/App.jsx'
 import { PAINTS } from '../../src/data/paints.js'
 
-// Instagram's embed script cannot run in jsdom; stand in a marker per post.
-vi.mock('react-social-media-embed', () => ({ InstagramEmbed: ({ url }) => <div data-testid="insta-embed" data-url={url} /> }))
 
 const HAGUE = 'Details for Hague Blue, Farrow & Ball'
 
@@ -994,6 +992,15 @@ describe('compare tray', () => {
     await user.click(within(tray).getByRole('button', { name: 'Clear' }))
     expect(container.querySelector('.compare-tray')).not.toBeInTheDocument()
   })
+
+  test('is for this visit only: nothing is remembered after a reload', async () => {
+    const { user, container, unmount } = renderApp()
+    await user.click(screen.getAllByRole('button', { name: 'Compare' })[0])
+    expect(container.querySelector('.compare-tray')).toBeInTheDocument()
+    unmount()
+    const again = renderApp()
+    expect(again.container.querySelector('.compare-tray')).toBeNull()
+  })
 })
 
 describe('other pages', () => {
@@ -1185,50 +1192,21 @@ describe('scheme tiles', () => {
   })
 })
 
-describe('Instagram real rooms', () => {
-  test('a pasted post link is embedded, remembered and removable', async () => {
+describe('removed features', () => {
+  test('the colour details panel no longer has an Instagram panel', async () => {
     const { user } = renderApp()
     await user.type(screen.getByLabelText('Search by name or number'), 'Hague')
     await user.click(screen.getByRole('button', { name: HAGUE }))
-    const panel = screen.getByRole('region', { name: /Real rooms on Instagram/ })
-    const input = within(panel).getByLabelText(/Paste its link/)
-
-    await user.type(input, 'https://example.com/p/abc')
-    await user.click(within(panel).getByRole('button', { name: 'Add post' }))
-    expect(within(panel).getByRole('alert')).toHaveTextContent(/Instagram post or reel/)
-
-    await user.clear(input)
-    await user.type(input, 'https://instagram.com/p/AbC123?igsh=x')
-    await user.click(within(panel).getByRole('button', { name: 'Add post' }))
-    const embed = await within(panel).findByTestId('insta-embed')
-    expect(embed).toHaveAttribute('data-url', 'https://www.instagram.com/p/AbC123/')
-    expect(JSON.parse(localStorage.getItem('pc-insta'))).toEqual({ 'farrow-ball-hague-blue': ['https://www.instagram.com/p/AbC123/'] })
-
-    await user.click(within(panel).getByRole('button', { name: 'Remove this post' }))
-    expect(within(panel).queryByTestId('insta-embed')).toBeNull()
-  })
-
-  test('the inspector links to Instagram hashtag pages for the colour', async () => {
-    const { user } = renderApp()
-    await user.type(screen.getByLabelText('Search by name or number'), "Elephant")
-    await user.click(screen.getByRole('button', { name: /Details for Elephant's Breath/ }))
     const dialog = screen.getByRole('dialog', { name: 'Colour inspector' })
-    const panel = within(dialog).getByRole('region', { name: /Real rooms on Instagram/ })
-    const links = within(panel).getAllByRole('link')
-    expect(links.map(l => l.textContent)).toEqual(['#farrowandballelephantsbreath', '#elephantsbreath', '#farrowandball'])
-    expect(links[1]).toHaveAttribute('href', 'https://www.instagram.com/explore/tags/elephantsbreath/')
-    links.forEach(l => { expect(l).toHaveAttribute('target', '_blank'); expect(l).toHaveAttribute('rel', 'noopener noreferrer') })
+    expect(within(dialog).queryByText(/Instagram/)).toBeNull()
   })
 
-  test('Copy hashtags puts all the tags on the clipboard', async () => {
-    const { user } = renderApp()
-    const writeText = vi.fn(() => Promise.resolve())
-    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
-    await user.type(screen.getByLabelText('Search by name or number'), 'Hague')
-    await user.click(screen.getByRole('button', { name: HAGUE }))
-    await user.click(screen.getByRole('button', { name: 'Copy hashtags' }))
-    expect(writeText).toHaveBeenCalledWith('#farrowandballhagueblue #hagueblue #farrowandball')
-    expect(await screen.findByRole('button', { name: 'Hashtags copied' })).toBeInTheDocument()
+  test('old data from removed features is cleared from the browser', () => {
+    for (const key of ['pc-recent', 'pc-compare', 'pc-insta']) localStorage.setItem(key, '["x"]')
+    localStorage.setItem('pc-favourites', JSON.stringify(['farrow-ball-hague-blue']))
+    renderApp()
+    for (const key of ['pc-recent', 'pc-compare', 'pc-insta', 'pc-favourites']) expect(localStorage.getItem(key)).toBeNull()
+    expect(JSON.parse(localStorage.getItem('pc-swatchbook')).cards).toEqual([{ id: 'farrow-ball-hague-blue', pile: null }])
   })
 })
 
