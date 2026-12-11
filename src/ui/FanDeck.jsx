@@ -79,7 +79,7 @@ export function FanDeck({ paints, currentId, onChoose, excludeIds = [], chooseLa
   return (
     <div className={styles.deck}>
       <div className={styles.tools}>
-        {mine && <button type="button" onClick={() => select(mine, { focus: true, reveal: true })}>Where's my colour?</button>}
+        {mine && <button type="button" aria-label="Zoom to my colour" onClick={() => { setZoom(z => Math.max(z, 2)); select(mine, { focus: true, reveal: true }) }}>Zoom</button>}
         <span className={styles.zoom} role="group" aria-label="Zoom">
           <button type="button" onClick={() => setZoom(z => Math.max(1, z - 0.5))} disabled={zoom <= 1} aria-label="Zoom out">−</button>
           <button type="button" onClick={() => setZoom(z => Math.min(2.5, z + 0.5))} disabled={zoom >= 2.5} aria-label="Zoom in">+</button>

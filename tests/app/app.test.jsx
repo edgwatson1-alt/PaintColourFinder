@@ -1386,10 +1386,10 @@ describe('fan deck', () => {
     expect(screen.getByLabelText('Search by name or number')).toBeInTheDocument()
   })
 
-  test("tapping a card lists the paints behind it with their brands; Where's my colour finds yours", async () => {
+  test("tapping a card lists the paints behind it with their brands; Zoom finds yours", async () => {
     const { user, container } = renderApp({ mainId: 'farrow-ball-hague-blue' })
     await toFan(user)
-    await user.click(screen.getByRole('button', { name: "Where's my colour?" }))
+    await user.click(screen.getByRole('button', { name: 'Zoom to my colour' }))
     const panel = screen.getByRole('region', { name: 'Paints like this' })
     expect(within(panel).getByRole('heading')).toHaveTextContent(/paints? like this/)
     const hague = within(panel).getByRole('button', { name: 'See Hague Blue, Farrow & Ball' })
@@ -1433,7 +1433,7 @@ describe('fan deck', () => {
     const dialog = screen.getByRole('dialog')
     await user.click(within(dialog).getByRole('button', { name: 'Fan deck' }))
     expect(within(dialog).queryByLabelText('Filter colours')).toBeNull()
-    await user.click(within(dialog).getByRole('button', { name: "Where's my colour?" }))
+    await user.click(within(dialog).getByRole('button', { name: 'Zoom to my colour' }))
     const choices = within(dialog).getAllByRole('button', { name: /^Choose / }).filter(b => !b.disabled)
     const pick = choices.find(b => !/\(in use\)/.test(b.getAttribute('aria-label')))
     const name = pick.querySelector('strong').textContent
