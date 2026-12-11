@@ -34,3 +34,17 @@ describe('colour tuner', () => {
     expect(turns.filter(Boolean).length / turns.length).toBeGreaterThan(0.8)
   })
 })
+
+describe('colour cross', async () => {
+  const { neighbour, linkMove } = await import('../../src/domain/colour/tuner.js')
+  const hague = PAINTS.find(p => p.id === 'farrow-ball-hague-blue')
+
+  test('every move can be undone by the opposite move', () => {
+    for (const [axis, dir] of [['light', 1], ['warmth', 1], ['strength', -1]]) {
+      const to = neighbour(new Map(), PAINTS, hague, axis, dir)
+      const links = linkMove(new Map(), hague, to, axis, dir)
+      expect(neighbour(links, PAINTS, to, axis, -dir)).toBe(hague)
+      expect(neighbour(links, PAINTS, hague, axis, dir)).toBe(to)
+    }
+  })
+})

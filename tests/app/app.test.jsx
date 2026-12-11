@@ -1542,7 +1542,7 @@ describe('printing', () => {
 })
 
 describe('shades and sorting', () => {
-  test('the colour tuner turns a card lighter, darker, warmer and cooler, then opens the result', async () => {
+  test('the colour cross moves lighter, warmer, cooler and darker, retraces with Back and Next, then opens the result', async () => {
     const { user } = renderApp()
     const hague = PAINTS.find(p => p.id === 'farrow-ball-hague-blue')
     await user.type(screen.getByLabelText('Search by name or number'), 'Hague')
@@ -1553,11 +1553,20 @@ describe('shades and sorting', () => {
     await user.click(within(tuner).getByRole('button', { name: /Lighter/ }))
     const lighter = PAINTS.find(p => p.name === station())
     expect(lighter.lab[0]).toBeGreaterThan(hague.lab[0])
-    await user.click(within(tuner).getByRole('button', { name: 'Warmer' }))
-    expect(station()).not.toBe(lighter.name)
-    await user.click(within(tuner).getByRole('button', { name: 'Start again' }))
+    await user.click(within(tuner).getByRole('button', { name: /^Warmer: / }))
+    const warmer = station()
+    expect(warmer).not.toBe(lighter.name)
+    // The opposite move comes straight back, and Back and Next retrace the trail.
+    await user.click(within(tuner).getByRole('button', { name: /^Cooler: / }))
+    expect(station()).toBe(lighter.name)
+    await user.click(within(tuner).getByRole('button', { name: '‹ Back' }))
+    expect(station()).toBe(warmer)
+    await user.click(within(tuner).getByRole('button', { name: 'Back to Hague Blue' }))
     expect(station()).toBe('Hague Blue')
-    await user.click(within(tuner).getByRole('button', { name: /Darker/ }))
+    await user.click(within(tuner).getByRole('button', { name: 'Next ›' }))
+    expect(station()).toBe(lighter.name)
+    await user.click(within(tuner).getByRole('button', { name: 'Back to Hague Blue' }))
+    await user.click(within(tuner).getByRole('button', { name: /^Darker: / }))
     const darker = station()
     await user.click(within(tuner).getByRole('button', { name: 'See this colour' }))
     const panel = screen.getByRole('dialog', { name: 'Colour inspector' })

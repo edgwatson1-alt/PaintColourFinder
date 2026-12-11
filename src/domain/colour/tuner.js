@@ -49,9 +49,30 @@ export function tune(paints, paint, axis, dir) {
   return axis === 'light' ? nextShade(paints, paint, dir) : stepAlong(paints, paint, axis, dir)
 }
 
-// Words for each end of each dial.
-export const DIALS = {
-  light: { up: 'Lighter', down: 'Darker' },
-  warmth: { up: 'Warmer', down: 'Cooler' },
-  strength: { up: 'Stronger', down: 'Softer' },
+// --- The colour cross: six neighbours, and the way back ---
+// Each neighbour is the real paint one click away. Moving remembers the link both ways, so after
+// "Warmer" to Railings, "Cooler" from Railings comes back to where you were.
+
+export const CROSS = [
+  { axis: 'light', dir: 1, word: 'Lighter' },
+  { axis: 'light', dir: -1, word: 'Darker' },
+  { axis: 'warmth', dir: -1, word: 'Cooler' },
+  { axis: 'warmth', dir: 1, word: 'Warmer' },
+  { axis: 'strength', dir: -1, word: 'Softer' },
+  { axis: 'strength', dir: 1, word: 'Stronger' },
+]
+
+const linkKey = (id, axis, dir) => `${id}|${axis}|${dir}`
+
+/** The paint one click from paint along axis/dir: a remembered link first, else tune(). */
+export function neighbour(links, paints, paint, axis, dir) {
+  return links.get(linkKey(paint.id, axis, dir)) ?? tune(paints, paint, axis, dir)
+}
+
+/** links after moving from → to along axis/dir: a new Map with the move and its way back. */
+export function linkMove(links, from, to, axis, dir) {
+  const next = new Map(links)
+  next.set(linkKey(from.id, axis, dir), to)
+  next.set(linkKey(to.id, axis, -dir), from)
+  return next
 }

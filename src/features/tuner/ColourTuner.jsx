@@ -1,56 +1,57 @@
-import { useRef, useState } from 'react'
-import { DIALS, tune } from '../../domain/colour/tuner.js'
+import { useMemo, useRef } from 'react'
+import { CROSS, neighbour } from '../../domain/colour/tuner.js'
+import { cx } from '../../ui/cx.js'
 import { useDialogFocus } from '../../ui/useDialogFocus.js'
-import { Knob, TuningWheel } from './TunerControls.jsx'
+import { CrossTile, CurrentColour, Trail } from './TunerParts.jsx'
+import { useTuningTrail } from './useTuningTrail.js'
 import styles from './ColourTuner.module.css'
 
-const NO_TURNS = { light: 0, warmth: 0, strength: 0 }
+const KEYS = { ArrowUp: 'Lighter', ArrowDown: 'Darker', ArrowLeft: 'Cooler', ArrowRight: 'Warmer' }
 
-// The colour tuner, dressed as a 1960s tabletop radio. The colour sits in the middle; the tall
-// wheel tunes it lighter or darker, and the two knobs warmer or cooler, softer or stronger.
-// Every click lands on a real paint from paints (excludeIds are skipped). onPick gets the tuned paint.
+// The colour tuner, as a cross: the colour in the middle and, around it, the real paint you'd get
+// lighter, darker, cooler or warmer, with softer and stronger below. Tap a neighbour to move to it.
+// Back and Next retrace your steps. excludeIds are never offered. onPick gets the chosen paint.
 export function ColourTuner({ paint, paints, excludeIds = [], title = 'Colour tuner', pickLabel = 'See this colour', onPick, onClose }) {
-  const [current, setCurrent] = useState(paint)
-  const [turns, setTurns] = useState(NO_TURNS)
-  const [noSignal, setNoSignal] = useState('')
   const dialogRef = useRef(null)
   useDialogFocus(dialogRef, true)
+  const trail = useTuningTrail(paint)
+  const { current, links } = trail
 
-  const pool = paints.filter(p => !excludeIds.includes(p.id))
-  const turn = (axis, dir) => {
-    const next = tune(pool, current, axis, dir)
-    const word = (dir > 0 ? DIALS[axis].up : DIALS[axis].down).toLowerCase()
-    if (!next) { setNoSignal(`No ${word} paint in your brands`); return }
-    setNoSignal('')
-    setCurrent(next)
-    setTurns(t => ({ ...t, [axis]: t[axis] + dir }))
+  const pool = useMemo(() => paints.filter(p => !excludeIds.includes(p.id)), [paints, excludeIds])
+  const around = useMemo(() => Object.fromEntries(CROSS.map(c =>
+    [c.word, { ...c, paint: neighbour(links, pool, current, c.axis, c.dir) }])), [links, pool, current])
+
+  const tile = (word, className) => {
+    const n = around[word]
+    return <CrossTile word={word} paint={n.paint} className={className} onMove={() => trail.move(n.paint, n.axis, n.dir)} />
   }
-  const startAgain = () => { setCurrent(paint); setTurns(NO_TURNS); setNoSignal('') }
+  const onKeyDown = (e) => {
+    const n = around[KEYS[e.key]]
+    if (n?.paint) { e.preventDefault(); trail.move(n.paint, n.axis, n.dir) }
+  }
   const pick = () => { onPick(current); onClose() }
 
   return (
     <div className={styles.backdrop} onClick={onClose}>
-      <div className={styles.radio} ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={title} onClick={e => e.stopPropagation()}>
-        <p className={styles.maker}>{title}</p>
-        <div className={styles.front}>
-          <div className={styles.grille} aria-hidden="true" />
-          <div className={styles.middle}>
-            <div className={styles.scale} style={{ '--l': current.lab[0] }} aria-hidden="true"><span>Dark</span><span>Light</span><i /></div>
-            <div className={styles.screen} style={{ background: current.hex }} />
-            <p className={styles.station} role="status">
-              {noSignal ? <em>{noSignal}</em> : <><strong>{current.name}</strong><span>{current.brandName} {current.code}</span></>}
-            </p>
-          </div>
-          <TuningWheel words={DIALS.light} turns={turns.light} onTurn={dir => turn('light', dir)} />
+      <div className={styles.dialog} ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={title}
+        onClick={e => e.stopPropagation()} onKeyDown={onKeyDown}>
+        <header className={styles.head}>
+          <h2>{title}</h2>
+          <button className={styles.close} onClick={onClose}>Close</button>
+        </header>
+        <div className={styles.cross}>
+          {tile('Lighter', styles.up)}
+          {tile('Cooler', styles.left)}
+          <CurrentColour paint={current} />
+          {tile('Warmer', styles.right)}
+          {tile('Darker', styles.down)}
         </div>
-        <div className={styles.knobs}>
-          <Knob label="Warmth" words={DIALS.warmth} turns={turns.warmth} onTurn={dir => turn('warmth', dir)} />
-          <Knob label="Strength" words={DIALS.strength} turns={turns.strength} onTurn={dir => turn('strength', dir)} />
-        </div>
+        <div className={styles.pair}>{tile('Softer')}{tile('Stronger')}</div>
+        <Trail paints={trail.paints} at={trail.at} onJump={trail.jump} />
         <div className={styles.actions}>
-          {current.id !== paint.id && <button className="pill" onClick={startAgain}>Start again</button>}
-          <button className="pill" onClick={onClose}>Cancel</button>
-          <button className="primary" onClick={pick}>{pickLabel}</button>
+          <button className={styles.step} onClick={trail.back} disabled={trail.at === 0}>‹ Back</button>
+          <button className={cx('primary', styles.use)} onClick={pick}>{pickLabel}</button>
+          <button className={styles.step} onClick={trail.next} disabled={trail.at === trail.paints.length - 1}>Next ›</button>
         </div>
       </div>
     </div>
