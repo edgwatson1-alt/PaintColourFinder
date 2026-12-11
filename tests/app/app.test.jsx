@@ -332,7 +332,7 @@ describe('swapping scheme colours', () => {
     const accent = screen.getByRole('button', { name: /Accent 10%: .*Change, shade or keep/ })
     await user.click(accent)
     const choices = screen.getByRole('group', { name: 'Choices for accent 10%' })
-    expect(within(choices).getAllByRole('button').map(b => b.textContent)).toEqual(['Change colour', 'Lighter', 'Darker', 'Keep this one'])
+    expect(within(choices).getAllByRole('button').map(b => b.textContent)).toEqual(['Change colour', 'Lighter', 'Darker', 'Keep this one', 'Preview', 'Tune', 'Remove'])
 
     await user.click(within(choices).getByRole('button', { name: 'Keep this one' }))
     expect(screen.queryByRole('group', { name: 'Choices for accent 10%' })).toBeNull()
@@ -1705,5 +1705,15 @@ describe('tuning windows and woodwork', () => {
     await user.click(screen.getByRole('button', { name: 'Tune windows colour' }))
     const tuner = screen.getByRole('dialog', { name: 'Tune windows' })
     expect(within(tuner).getByRole('status')).toHaveTextContent('White window frames')
+  })
+})
+
+describe('scheme tile menu', () => {
+  test('the menu button opens the same choices, with Preview, Tune and Remove', async () => {
+    const { user } = renderApp({ hash: '#scheme', mainId: 'farrow-ball-hague-blue' })
+    await user.click(screen.getByRole('button', { name: 'Options for accent 10%' }))
+    const choices = screen.getByRole('group', { name: 'Choices for accent 10%' })
+    await user.click(within(choices).getByRole('button', { name: 'Tune' }))
+    expect(screen.getByRole('dialog', { name: 'Tune accent 10%' })).toBeInTheDocument()
   })
 })

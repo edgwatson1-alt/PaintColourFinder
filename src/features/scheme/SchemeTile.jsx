@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { canRemove } from '../../domain/scheme/roles.js'
-import { BinIcon, DragIcon, LockIcon, TuneIcon } from '../../ui/icons.jsx'
+import { BinIcon, DragIcon, LockIcon, MenuIcon, TuneIcon } from '../../ui/icons.jsx'
 import { InfoTip } from '../../ui/InfoTip.jsx'
 import { cx } from '../../ui/cx.js'
 import styles from './SchemeTile.module.css'
@@ -23,9 +23,10 @@ function LockButton({ role, locked, onToggle }) {
   )
 }
 
-// What tapping a tile offers: change the colour, a shade lighter or darker, or keep it.
+// What tapping a tile (or its menu button) offers: change the colour, a shade lighter or darker, or keep it.
+// On computers Preview, Tune and Remove live here too, instead of on the colour (see .more in the CSS).
 // Each choice closes the list; so does Escape (handled by the tile).
-function TileChoices({ name, locked, canShade, on, onClose }) {
+function TileChoices({ name, locked, canShade, canPreview, canRemove, on, onClose }) {
   const choose = (action) => () => { onClose(); action() }
   return (
     <div className={styles.choices} role="group" aria-label={`Choices for ${name}`}>
@@ -33,6 +34,9 @@ function TileChoices({ name, locked, canShade, on, onClose }) {
       {canShade && <button type="button" onClick={choose(() => on.shade(1))} aria-label={`Shade lighter for ${name}`}>Lighter</button>}
       {canShade && <button type="button" onClick={choose(() => on.shade(-1))} aria-label={`Shade darker for ${name}`}>Darker</button>}
       <button type="button" onClick={choose(on.toggleLock)}>{locked ? 'Let it change' : 'Keep this one'}</button>
+      {canPreview && <button type="button" className={styles.more} onClick={choose(on.preview)}>Preview</button>}
+      {canShade && <button type="button" className={styles.more} onClick={choose(on.tune)}>Tune</button>}
+      {canRemove && <button type="button" className={styles.more} onClick={choose(on.remove)}>Remove</button>}
     </div>
   )
 }
@@ -66,7 +70,10 @@ export function SchemeTile({ role, paint, why, dragging, oldHex, on }) {
       {tunable && <button className={styles.tune} onClick={on.tune} aria-label={`Tune ${name} colour`} title="Lighter, darker, warmer or cooler">
         <TuneIcon /><span>Tune</span>
       </button>}
-      {choosing && <TileChoices name={name} locked={locked} canShade={tunable} on={on} onClose={() => setChoosing(false)} />}
+      <button type="button" className={styles.menuButton} onClick={() => setChoosing(c => !c)} aria-expanded={choosing}
+        aria-label={`Options for ${name}`} title="Options"><MenuIcon /></button>
+      {choosing && <TileChoices name={name} locked={locked} canShade={tunable} canPreview={!!paint.id} canRemove={canRemove(role, why)}
+        on={on} onClose={() => setChoosing(false)} />}
       {paint.id && <button className={styles.preview} onClick={on.preview} aria-label={`Preview ${paint.name}`} title="See this colour's details">Preview</button>}
       <div className={styles.tools}>
         <button className={styles.handle} aria-label={`Move ${name}`} title="Drag to move, or use the arrow keys"

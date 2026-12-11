@@ -217,12 +217,36 @@
 .bin:active { transform: translateY(1px); }
 
 /* Tablets: cards in rows of four. */
+/* Computers: the colour stays clear. Preview, Tune and Remove are in the menu its button opens. */
+.menuButton {
+  position: absolute;
+  z-index: 2;
+  top: 12px;
+  right: 12px;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid var(--ink);
+  border-radius: 4px;
+  background: var(--card);
+  color: var(--ink);
+}
+
+.menuButton:is(:hover, :focus-visible) { background: var(--highlight); }
+
+@media (min-width: 601px) {
+  .tune, .preview, .bin { display: none; }
+}
+
 @media (min-width: 601px) and (max-width: 1000px) {
   .tile { min-height: 260px; }
 }
 
 /* Phones: one row per colour, the colour as a square on the left. */
 @media (max-width: 600px) {
+  .menuButton, .more { display: none; }
   .tile { height: 76px; min-height: 76px; }
   .tile:is(:hover, :focus-within) { transform: none; box-shadow: 0 4px 14px rgb(0 0 0 / 0.16); }
 
@@ -278,5 +302,5 @@
 
 @media print {
   .tile { box-shadow: none !important; transform: none !important; }
-  .bin, .tools, .tune, .choices { display: none !important; }
+  .bin, .tools, .tune, .choices, .menuButton { display: none !important; }
 }
