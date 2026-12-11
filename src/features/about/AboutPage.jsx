@@ -1,3 +1,4 @@
+import { FINISHES } from './finishes.js'
 import styles from './AboutPage.module.css'
 
 export function AboutPage() {
@@ -7,6 +8,18 @@ export function AboutPage() {
       <p>Hue describes position around a colour wheel. Lightness describes how pale or dark a colour appears. Chroma describes how strong or muted it is. CIELAB expresses these ideas numerically for comparison.</p>
       <h2>Light in a room</h2>
       <p>North-facing windows receive more diffuse cool light. South-facing windows receive longer direct sun. East and west rooms change noticeably through the day.</p>
+      <h2>Paint finishes</h2>
+      <p>The finish is how much light the dried paint reflects, called its sheen. The same colour looks different in each finish. The flatter the paint, the more it absorbs and scatters light: colour looks deeper, softer and the same from every angle, and flaws in the wall hide. The shinier the paint, the more it reflects: colour looks lighter and crisper, glare can wash it out, every bump shows, and it wipes clean more easily.</p>
+      <dl className={styles.finishes}>
+        {FINISHES.map(f => (
+          <div key={f.name}>
+            <dt>{f.name} <small>{f.sheen} sheen</small></dt>
+            <dd><strong>Use it for:</strong> {f.use}</dd>
+            <dd><strong>How it looks:</strong> {f.look}</dd>
+          </div>
+        ))}
+      </dl>
+      <p>A popular trick is one colour in two finishes: matt on the walls and eggshell or satin on the woodwork. The colour stays the same but the sheen gives a quiet contrast.</p>
       <h2>Limits of this tool</h2>
       <p>Painted colours vary with pigment, sheen, substrate and the light in the room. Hex values, camera pixels and on-screen matches are indicators only. Compare physical samples side by side.</p>
       <p><a href="https://en.wikipedia.org/wiki/CIELAB_color_space" target="_blank" rel="noreferrer">Read about CIELAB</a></p>
