@@ -7,7 +7,7 @@ import styles from './Overlays.module.css'
 export function CompareTray({ ids, onOpen, onClear }) {
   if (!ids.length) return null
   return (
-    <aside className={styles.tray} aria-label="Compare tray"><div><strong>Compare tray</strong><span>{ids.length} of 4</span></div>
+    <aside className={styles.tray} aria-label="Compare tray" data-keeps-panel><div><strong>Compare tray</strong><span>{ids.length} of 4</span></div>
       <div className={styles.trayPaints}>
         {ids.map(id => PAINTS_BY_ID.get(id)).filter(Boolean).map(p => <button key={p.id} style={{ background: p.hex }} onClick={() => onOpen(p)}>{p.name}<small>{p.brandName}</small></button>)}
       </div>
@@ -18,7 +18,7 @@ export function CompareTray({ ids, onOpen, onClear }) {
 
 export function Toast({ toast, onDismiss }) {
   return (
-    <div role="status" aria-label="Message">{toast && <div className={styles.toast} key={toast.at}><span>{toast.message}</span>
+    <div role="status" aria-label="Message" data-keeps-panel>{toast && <div className={styles.toast} key={toast.at}><span>{toast.message}</span>
       {toast.undo && <button onClick={() => { toast.undo(); onDismiss() }}>Undo</button>}
       {toast.action && <button onClick={() => { toast.action.run(); onDismiss() }}>{toast.action.label}</button>}
       <button className={styles.close} onClick={onDismiss} aria-label="Dismiss">×</button></div>}</div>

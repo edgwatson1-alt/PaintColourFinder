@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { labelDelta, nearest } from '../../domain/colour/engine.js'
 import { CATALOGUE, lightLevel, paintLabel } from '../../domain/paints/catalogue.js'
 import { TuneIcon } from '../../ui/icons.jsx'
@@ -36,6 +36,15 @@ export function Inspector({ paint, active, taken, compared, onClose, onOpen, onT
   const ref = useRef(null)
   const swatchRef = useRef(null)
   useDialogFocus(ref, active)
+  // A click on the page behind closes the panel, so the page has your full attention again.
+  // Not while a tuner, picker or full-screen colour is open over it (active is false then),
+  // nor for the toast and compare tray, which belong with it (marked data-keeps-panel).
+  useEffect(() => {
+    if (!active) return
+    const onDown = (e) => { if (!ref.current?.contains(e.target) && !e.target.closest?.('[data-keeps-panel]')) onClose() }
+    document.addEventListener('pointerdown', onDown)
+    return () => document.removeEventListener('pointerdown', onDown)
+  }, [active, onClose])
   const [similarFor, setSimilarFor] = useState(null) // the paint id "Find similar" was pressed for
   return (
     <aside className={styles.inspector} ref={ref} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Colour inspector">

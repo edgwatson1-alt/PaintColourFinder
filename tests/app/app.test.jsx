@@ -1717,3 +1717,13 @@ describe('scheme tile menu', () => {
     expect(screen.getByRole('dialog', { name: 'Tune accent 10%' })).toBeInTheDocument()
   })
 })
+
+describe('closing the colour details', () => {
+  test('a click on the page behind closes the details panel', async () => {
+    const { user } = renderApp()
+    await user.click(screen.getAllByRole('button', { name: /^Details for / })[0])
+    expect(screen.getByRole('dialog', { name: 'Colour inspector' })).toBeInTheDocument()
+    await user.click(heading('A colour you like'))
+    expect(screen.queryByRole('dialog', { name: 'Colour inspector' })).toBeNull()
+  })
+})
