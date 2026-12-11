@@ -27,6 +27,8 @@ async function toQuestion(user, heading) {
 }
 const toKeeping = (user) => toQuestion(user, /Are you keeping anything/)
 
+// Step 1 keeps today's colour, the fan deck, filters and sort under More options.
+const openMore = (user) => user.click(screen.getByRole('button', { name: 'More options' }))
 const heading = (name) => screen.getByRole('heading', { name, level: 1 })
 const schemeBar = () => screen.getByLabelText('60-30-10 scheme')
 const mainWall = () => schemeBar().querySelector('[aria-label$="Change, shade or keep"]')
@@ -57,20 +59,20 @@ describe('primer', () => {
 describe('finding a colour', () => {
   test('search by name narrows the grid', async () => {
     const { user } = renderApp()
-    await user.type(screen.getByLabelText('Search by name or number'), 'Hague')
+    await user.type(screen.getByLabelText('What colour are you thinking of?'), 'Hague')
     expect(screen.getByText('1 colours')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: HAGUE })).toBeInTheDocument()
   })
 
   test('search ignores spacing and punctuation in codes', async () => {
     const { user } = renderApp()
-    await user.type(screen.getByLabelText('Search by name or number'), 'no30')
+    await user.type(screen.getByLabelText('What colour are you thinking of?'), 'no30')
     expect(screen.getByRole('button', { name: HAGUE })).toBeInTheDocument()
   })
 
   test('no matches shows an empty state that Clear filters resets', async () => {
     const { user } = renderApp()
-    await user.type(screen.getByLabelText('Search by name or number'), 'zzzz-no-such-paint')
+    await user.type(screen.getByLabelText('What colour are you thinking of?'), 'zzzz-no-such-paint')
     expect(screen.getByText('No colours match these filters.')).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Clear filters' }))
@@ -80,16 +82,17 @@ describe('finding a colour', () => {
   test('unticking a brand removes its paints', async () => {
     const { user } = renderApp()
     expect(screen.queryByRole('checkbox', { name: 'Farrow & Ball' })).toBeNull()
+    await openMore(user)
     await user.click(screen.getByRole('button', { name: /^Filters/ }))
     await user.click(screen.getByRole('checkbox', { name: 'Farrow & Ball' }))
     expect(screen.getByRole('button', { name: /^Filters \(1\)/ })).toHaveAttribute('aria-expanded', 'true')
-    await user.type(screen.getByLabelText('Search by name or number'), 'Hague')
+    await user.type(screen.getByLabelText('What colour are you thinking of?'), 'Hague')
     expect(screen.queryByRole('button', { name: HAGUE })).not.toBeInTheDocument()
   })
 
   test('first-visit tips show one at a time, once each', async () => {
     const { user, unmount } = renderApp()
-    expect(screen.getByRole('note', { name: 'Tip' })).toHaveTextContent('filter by brand')
+    expect(screen.getByRole('note', { name: 'Tip' })).toHaveTextContent('More options for today')
     await user.click(screen.getByRole('button', { name: 'Hide tip' }))
     expect(screen.getByRole('note', { name: 'Tip' })).toHaveTextContent('Take a card to keep it in your swatches')
     await user.click(screen.getByRole('button', { name: 'Hide tip' }))
@@ -99,11 +102,12 @@ describe('finding a colour', () => {
     expect(screen.queryByRole('note', { name: 'Tip' })).toBeNull()
   })
 
-  test('opening Filters also dismisses the Filters tip', async () => {
+  test('opening More options also dismisses its tip', async () => {
     const { user } = renderApp()
+    await openMore(user)
+    expect(screen.queryByText(/More options for/)).toBeNull()
     await user.click(screen.getByRole('button', { name: /^Filters/ }))
-    await user.click(screen.getByRole('button', { name: /^Filters/ }))
-    expect(screen.queryByText(/filter by brand/)).toBeNull()
+    expect(screen.getByRole('checkbox', { name: 'Farrow & Ball' })).toBeInTheDocument()
   })
 
   test('the scheme page explains swapping, then locking, then rework', async () => {
@@ -127,7 +131,7 @@ describe('finding a colour', () => {
 
   test('Take a card puts the paint in the swatch book, tags the chip and counts it in the menu', async () => {
     const { user } = renderApp()
-    await user.type(screen.getByLabelText('Search by name or number'), 'Hague')
+    await user.type(screen.getByLabelText('What colour are you thinking of?'), 'Hague')
     await user.click(screen.getByRole('button', { name: HAGUE }))
     await user.click(screen.getByRole('button', { name: 'Take a card of Hague Blue' }))
     expect(screen.getByRole('status', { name: 'Message' })).toHaveTextContent('Hague Blue is in your swatches')
@@ -139,7 +143,7 @@ describe('finding a colour', () => {
 
   test('Put back removes the card, and Undo puts it back', async () => {
     const { user } = renderApp()
-    await user.type(screen.getByLabelText('Search by name or number'), 'Hague')
+    await user.type(screen.getByLabelText('What colour are you thinking of?'), 'Hague')
     await user.click(screen.getByRole('button', { name: HAGUE }))
     await user.click(screen.getByRole('button', { name: 'Take a card of Hague Blue' }))
     await user.click(screen.getByRole('button', { name: 'Put back Hague Blue' }))
@@ -154,7 +158,7 @@ describe('full journey', () => {
   test('colour → room → scheme → explore', async () => {
     const { user } = renderApp()
 
-    await user.type(screen.getByLabelText('Search by name or number'), 'Hague')
+    await user.type(screen.getByLabelText('What colour are you thinking of?'), 'Hague')
     await user.click(screen.getByRole('button', { name: HAGUE }))
     await user.click(screen.getByRole('button', { name: 'Use in scheme' }))
 
@@ -188,7 +192,7 @@ describe('full journey', () => {
 
   test('choices persist across a reload', async () => {
     const { user, unmount } = renderApp()
-    await user.type(screen.getByLabelText('Search by name or number'), 'Hague')
+    await user.type(screen.getByLabelText('What colour are you thinking of?'), 'Hague')
     await user.click(screen.getByRole('button', { name: HAGUE }))
     await user.click(screen.getByRole('button', { name: 'Use in scheme' }))
     await toQuestion(user, /main window face/)
@@ -374,7 +378,7 @@ describe('swapping scheme colours', () => {
     const swapped = [...container.querySelectorAll('[data-role]')][4].querySelector('strong').textContent
 
     await goStep(user, /Colour/)
-    await user.type(screen.getByLabelText('Search by name or number'), 'Red 03')
+    await user.type(screen.getByLabelText('What colour are you thinking of?'), 'Red 03')
     await user.click(screen.getByRole('button', { name: /Details for Red 03/ }))
     await user.click(screen.getByRole('button', { name: 'Use in scheme' }))
     await user.click(within(progress()).getByRole('button', { name: /Scheme/ }))
@@ -715,7 +719,7 @@ describe('explore page', () => {
     expect(heading('Explore colours')).toBeInTheDocument()
     expect(screen.queryByRole('navigation', { name: 'Progress' })).toBeNull()
     expect(screen.queryByRole('region', { name: 'Next step' })).toBeNull()
-    expect(screen.getByLabelText('Search by name or number')).toBeInTheDocument()
+    expect(screen.getByLabelText('What colour are you thinking of?')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Fan deck' }))
     expect(screen.getByRole('group', { name: /Fan deck of paint colours/ })).toBeInTheDocument()
   })
@@ -724,6 +728,7 @@ describe('explore page', () => {
 describe('your colour bar', () => {
   test('tapping your colour opens its card, in the fan deck view too', async () => {
     const { user } = renderApp({ mainId: 'farrow-ball-hague-blue' })
+    await openMore(user)
     await user.click(screen.getByRole('button', { name: 'Fan deck' }))
     await user.click(screen.getByRole('button', { name: 'Your colour: Hague Blue. See its details' }))
     const panel = screen.getByRole('dialog', { name: 'Colour inspector' })
@@ -733,8 +738,8 @@ describe('your colour bar', () => {
 
 describe('swatch book', () => {
   const take = async (user, query, name) => {
-    await user.clear(screen.getByLabelText('Search by name or number'))
-    await user.type(screen.getByLabelText('Search by name or number'), query)
+    await user.clear(screen.getByLabelText('What colour are you thinking of?'))
+    await user.type(screen.getByLabelText('What colour are you thinking of?'), query)
     await user.click(screen.getByRole('button', { name: new RegExp(`^Details for ${name},`) }))
     await user.click(screen.getByRole('button', { name: `Take a card of ${name}` }))
     await user.click(screen.getByRole('button', { name: 'Close' }))
@@ -851,7 +856,7 @@ describe('swatch book', () => {
 
   test('Take a card from the colour details panel', async () => {
     const { user } = renderApp()
-    await user.type(screen.getByLabelText('Search by name or number'), 'Hague')
+    await user.type(screen.getByLabelText('What colour are you thinking of?'), 'Hague')
     await user.click(screen.getByRole('button', { name: HAGUE }))
     const dialog = screen.getByRole('dialog', { name: 'Colour inspector' })
     await user.click(within(dialog).getByRole('button', { name: 'Take a card of Hague Blue' }))
@@ -1066,7 +1071,7 @@ describe('explore tooltips', () => {
 describe('inspector', () => {
   test('Find similar shows 4 from this brand and 4 from other brands', async () => {
     const { user } = renderApp()
-    await user.type(screen.getByLabelText('Search by name or number'), 'Hague')
+    await user.type(screen.getByLabelText('What colour are you thinking of?'), 'Hague')
     await user.click(screen.getByRole('button', { name: HAGUE }))
 
     const dialog = screen.getByRole('dialog', { name: 'Colour inspector' })
@@ -1085,7 +1090,7 @@ describe('inspector', () => {
 
   test('Escape closes full screen first, then the inspector', async () => {
     const { user, container } = renderApp()
-    await user.type(screen.getByLabelText('Search by name or number'), 'Hague')
+    await user.type(screen.getByLabelText('What colour are you thinking of?'), 'Hague')
     await user.click(screen.getByRole('button', { name: HAGUE }))
     await user.click(screen.getByRole('button', { name: 'Show full screen' }))
     expect(container.querySelector('[data-testid="fullscreen"]')).toBeInTheDocument()
@@ -1326,7 +1331,7 @@ describe('scheme tiles', () => {
 describe('removed features', () => {
   test('the colour details panel no longer has an Instagram panel', async () => {
     const { user } = renderApp()
-    await user.type(screen.getByLabelText('Search by name or number'), 'Hague')
+    await user.type(screen.getByLabelText('What colour are you thinking of?'), 'Hague')
     await user.click(screen.getByRole('button', { name: HAGUE }))
     const dialog = screen.getByRole('dialog', { name: 'Colour inspector' })
     expect(within(dialog).queryByText(/Instagram/)).toBeNull()
@@ -1344,7 +1349,7 @@ describe('removed features', () => {
 describe('review fixes', () => {
   test('Undo on the toast really undoes taking a card', async () => {
     const { user } = renderApp()
-    await user.type(screen.getByLabelText('Search by name or number'), 'Hague')
+    await user.type(screen.getByLabelText('What colour are you thinking of?'), 'Hague')
     await user.click(screen.getByRole('button', { name: HAGUE }))
     await user.click(screen.getByRole('button', { name: 'Take a card of Hague Blue' }))
     expect(JSON.parse(localStorage.getItem('pc-swatchbook')).cards).toHaveLength(1)
@@ -1367,7 +1372,7 @@ describe('review fixes', () => {
     const user = userEvent.setup()
     render(<App />)
     await user.click(screen.getByRole('button', { name: 'Start' }))
-    await user.type(screen.getByLabelText('Search by name or number'), 'Hague')
+    await user.type(screen.getByLabelText('What colour are you thinking of?'), 'Hague')
     await user.click(screen.getByRole('button', { name: HAGUE }))
     await user.click(screen.getByRole('button', { name: 'Take a card of Hague Blue' }))
     expect(screen.getByRole('status', { name: 'Message' })).toHaveTextContent('Hague Blue is in your swatches')
@@ -1375,7 +1380,7 @@ describe('review fixes', () => {
 
   test('the colour details panel takes focus, keeps Tab inside and gives focus back', async () => {
     const { user } = renderApp()
-    await user.type(screen.getByLabelText('Search by name or number'), 'Hague')
+    await user.type(screen.getByLabelText('What colour are you thinking of?'), 'Hague')
     const opener = screen.getByRole('button', { name: HAGUE })
     await user.click(opener)
     const dialog = screen.getByRole('dialog', { name: 'Colour inspector' })
@@ -1434,6 +1439,7 @@ describe('see it in your room (phones only)', () => {
 describe("today's colour and the mood board", () => {
   test("the colour step shows today's colour, which you can take or start a scheme from", async () => {
     const { user } = renderApp()
+    await openMore(user)
     const card = screen.getByRole('complementary', { name: "Today's colour" })
     const name = card.querySelector('strong').textContent
     await user.click(within(card).getByRole('button', { name: 'Take a card' }))
@@ -1455,20 +1461,24 @@ describe("today's colour and the mood board", () => {
 })
 
 describe('fan deck', () => {
-  const toFan = (user) => user.click(screen.getByRole('button', { name: 'Fan deck' }))
+  const toFan = async (user) => {
+    await openMore(user)
+    await user.click(screen.getByRole('button', { name: 'Fan deck' }))
+  }
 
   test('the colour step switches between Search and Fan deck, and remembers the choice', async () => {
     const { user, container, unmount } = renderApp()
+    await openMore(user)
     expect(screen.getByRole('button', { name: 'Search' })).toHaveAttribute('aria-pressed', 'true')
-    await toFan(user)
-    expect(screen.queryByLabelText('Search by name or number')).toBeNull()
+    await user.click(screen.getByRole('button', { name: 'Fan deck' }))
+    expect(screen.queryByLabelText('What colour are you thinking of?')).toBeNull()
     expect(container.querySelectorAll('[data-key]').length).toBeGreaterThan(150)
     expect(screen.getByText('Tap a card to see the paints behind it.')).toBeInTheDocument()
     unmount()
     renderApp()
     expect(screen.getByRole('button', { name: 'Fan deck' })).toHaveAttribute('aria-pressed', 'true')
     await user.click(screen.getByRole('button', { name: 'Search' }))
-    expect(screen.getByLabelText('Search by name or number')).toBeInTheDocument()
+    expect(screen.getByLabelText('What colour are you thinking of?')).toBeInTheDocument()
   })
 
   test("tapping a card lists the paints behind it with their brands; Zoom finds yours", async () => {
@@ -1578,6 +1588,7 @@ describe('your brands (settings)', () => {
     expect(JSON.parse(localStorage.getItem('pc-my-brands'))).not.toContain('dulux')
     unmount()
     const { user: u2 } = renderApp({ hash: '#colour' })
+    await openMore(u2)
     await u2.click(screen.getByRole('button', { name: /^Filters/ }))
     expect(screen.queryByRole('checkbox', { name: 'Dulux' })).toBeNull()
     expect(screen.getByRole('checkbox', { name: 'Little Greene' })).toBeInTheDocument()
@@ -1609,7 +1620,7 @@ describe('shades and sorting', () => {
   test('the colour cross moves lighter, warmer, cooler and darker, retraces with Back and Next, then opens the result', async () => {
     const { user } = renderApp()
     const hague = PAINTS.find(p => p.id === 'farrow-ball-hague-blue')
-    await user.type(screen.getByLabelText('Search by name or number'), 'Hague')
+    await user.type(screen.getByLabelText('What colour are you thinking of?'), 'Hague')
     await user.click(screen.getByRole('button', { name: HAGUE }))
     await user.click(screen.getByRole('button', { name: /Tune this colour/ }))
     const tuner = screen.getByRole('dialog', { name: 'Colour tuner' })

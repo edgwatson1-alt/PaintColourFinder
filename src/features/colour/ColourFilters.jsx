@@ -5,11 +5,11 @@ import { BrandChips } from './BrandChips.jsx'
 import styles from './ColourFilters.module.css'
 
 // The colour count and the Filters button. Brands, sort and the colour wall are used less often,
-// so they sit behind it. Opening it counts as having seen the filters tip.
+// so they sit behind it. Opening it counts as having seen the filters tip. count: left out when shown elsewhere.
 export function FiltersBar({ count, open, setOpen, activeCount, showTip, onTipDone }) {
   return (
     <div className={styles.tools}>
-      <span>{count} colours</span>
+      {count != null && <span>{count} colours</span>}
       <button className={cx('pill', styles.toggle)} aria-expanded={open} aria-controls="more-filters" onClick={() => { setOpen(o => !o); if (showTip) onTipDone() }}>
         Filters{activeCount ? ` (${activeCount})` : ''} <ChevronIcon down={!open} />
       </button>

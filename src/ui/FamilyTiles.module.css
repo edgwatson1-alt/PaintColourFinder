@@ -1,0 +1,35 @@
+/* Colour-family tiles: a grid of small colour blocks, each named underneath. */
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(68px, 1fr));
+  gap: 8px;
+  margin: 12px 0 16px;
+}
+
+.tile {
+  display: grid;
+  gap: 4px;
+  padding: 4px 4px 6px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: none;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+}
+
+.colour {
+  display: block;
+  height: 40px;
+  border-radius: 2px;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.1);
+}
+
+.tile:hover { border-color: var(--line); }
+.tile[aria-pressed="true"] { border-color: var(--ink); background: var(--card); }
+
+@media (max-width: 600px) {
+  .tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  .colour { height: 32px; }
+}

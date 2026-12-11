@@ -4,7 +4,14 @@
   justify-content: space-between;
 }
 
-.searchLabel { display: block; margin-bottom: 6px; font-weight: bold; }
+/* The starting question and its big search box. */
+.question { display: block; margin: 8px 0 8px; font: 600 20px/1.2 var(--display); }
+.bigSearch { min-height: 56px; padding: 10px 14px; }
+
+/* More options: today's colour, the fan deck, filters and sort. */
+.count { margin: 0; color: var(--ink-soft); font-size: 14px; }
+.moreToggle { display: block; margin: 0 0 8px; }
+.options { margin-bottom: 8px; padding: 12px 0 4px; border-top: 1px solid var(--line); }
 
 .grid {
   display: grid;
@@ -52,6 +59,6 @@
 
 @media (max-width: 600px) {
   .heading { flex-wrap: wrap; gap: 12px; }
-  .heading button { padding: 0 14px; }
+  .heading button { padding: 0; }
   .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 8px; }
 }

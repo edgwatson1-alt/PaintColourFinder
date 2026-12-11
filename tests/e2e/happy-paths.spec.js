@@ -19,7 +19,7 @@ test('primer, search, room, scheme and Explore more colours happy path', async (
   await dismissPrimer(page)
   await expect(page.getByRole('heading', { name: 'A colour you like' })).toBeVisible()
 
-  await page.getByLabel('Search by name or number').fill('Hague')
+  await page.getByLabel('What colour are you thinking of?').fill('Hague')
   await expect(page.getByText('Hague Blue', { exact: true }).first()).toBeVisible()
   await page.getByRole('button', { name: 'Details for Hague Blue, Farrow & Ball' }).click()
   await page.getByRole('button', { name: 'Use in scheme' }).click()
@@ -68,6 +68,7 @@ test('example scheme and browser Back and Forward', async ({ page }) => {
 test('colour wall, removed house page, about and settings pages', async ({ page }) => {
   await dismissPrimer(page)
 
+  await page.getByRole('button', { name: 'More options' }).click()
   await page.getByRole('button', { name: /^Filters/ }).click()
   await page.getByRole('button', { name: 'Paint-shop colour wall' }).click()
   await expect(page.getByRole('heading', { name: 'Paint-shop colour wall' })).toBeVisible()
@@ -90,7 +91,7 @@ test('colour wall, removed house page, about and settings pages', async ({ page 
 
 test('inspector, compare tray, full screen and find similar', async ({ page }) => {
   await dismissPrimer(page)
-  await page.getByLabel('Search by name or number').fill('Hague')
+  await page.getByLabel('What colour are you thinking of?').fill('Hague')
 
   await page.getByRole('button', { name: 'Details for Hague Blue, Farrow & Ball' }).click()
   await expect(page.getByRole('dialog', { name: 'Colour inspector' })).toBeVisible()
@@ -119,7 +120,7 @@ test('inspector, compare tray, full screen and find similar', async ({ page }) =
 test('mobile: room questions lead to the scheme, thumb bar offers Explore', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'Mobile-only thumb bar')
   await dismissPrimer(page)
-  await page.getByLabel('Search by name or number').fill('Red 03')
+  await page.getByLabel('What colour are you thinking of?').fill('Red 03')
   await page.getByText('Red 03', { exact: true }).first().click()
 
   await expect(page.getByRole('heading', { name: 'Your room' })).toBeVisible()
