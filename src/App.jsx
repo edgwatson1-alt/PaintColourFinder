@@ -6,7 +6,7 @@ import { WOOD_COLOURS } from './data/woods'
 import { nearest, labelDelta, relatedColours, RELATIONSHIPS } from './colour/engine'
 import { nextShade } from './colour/shades'
 import { buildScheme, LIGHT } from './colour/scheme'
-import { shareSchemeToWhatsApp } from './share/schemeImage'
+import { shareSchemeToWhatsApp, SITE_URL } from './share/schemeImage'
 import { removeAllAppData, readJSON, readText, removeKeys, writeJSON, writeText } from './storage'
 import { useDialogFocus } from './useDialogFocus'
 import { roomPreviewPrompt, sharePhotoWithPrompt } from './share/roomPreview'
@@ -977,7 +977,7 @@ function App() {
                   <p>{[roomType, orientation ? `${ORIENTATIONS[orientation][0]}-facing` : '', `built around ${scheme.main.name} (${scheme.main.brandName})`].filter(Boolean).join(' · ')}</p></header>
                 <ol>{visibleRoles.map(r => { const p = scheme[r.key]; return <li key={r.key}>
                   <i style={{ background: p.hex }} /><span><small>{r.bar}</small><strong>{p.name}</strong><em>{[p.brandName, p.code].filter(Boolean).join(' ') || 'Keeping'}</em></span></li> })}</ol>
-                <p className="print-foot">edwardwatson.com/PaintColourFinder · Screen and printed colours are indicative. Check real paint samples in the room before painting.</p>
+                <p className="print-foot">{SITE_URL} · Screen and printed colours are indicative. Check real paint samples in the room before painting.</p>
               </div>, document.body)}
             </> })()}
           </section>
