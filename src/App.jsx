@@ -7,10 +7,10 @@ import { buildScheme, LIGHT } from './colour/scheme'
 import { shareSchemeToWhatsApp } from './share/schemeImage'
 import { removeAllAppData, readJSON, readText, removeKeys, writeJSON, writeText } from './storage'
 import { useDialogFocus } from './useDialogFocus'
-import { roomPreviewPrompt, claudeUrl, chatGptUrl, sharePhotoWithPrompt } from './share/roomPreview'
+import { roomPreviewPrompt, sharePhotoWithPrompt } from './share/roomPreview'
 import { normaliseBook, hasCard, takeCard, returnCard, restoreCard, LAYOUT_ROLES } from './collection/swatchBook'
 import { SwatchBook } from './collection/SwatchBookTab'
-import { Wallet } from './collection/Wallet'
+import { Schemes } from './collection/SchemesTab'
 import { newSchemeId, uniqueSchemeName } from './collection/schemeNames'
 import { flyCard } from './collection/flyCard'
 import { todaysColour } from './collection/todaysColour'
@@ -140,7 +140,7 @@ function useIsMobile() {
 }
 
 // Take a photo of the room and send it, with a prompt listing the scheme's paints,
-// to Claude or ChatGPT to get an idea of how the room would look.
+// to the user's AI tool to get an idea of how the room would look.
 function RoomPreview({ prompt }) {
   const [photo, setPhoto] = useState(null) // { file, url }
   const [status, setStatus] = useState('')
@@ -157,21 +157,20 @@ function RoomPreview({ prompt }) {
     const copied = await copyPrompt()
     const result = await sharePhotoWithPrompt(photo.file, prompt)
     if (result === 'shared') setStatus(copied ? 'Sent. The prompt is also copied, so paste it if the app only received the photo.' : 'Sent.')
-    else if (result === 'unsupported') setStatus(copied ? 'This phone cannot share photos to apps from here. The prompt is copied: open Claude or ChatGPT below, paste it and attach your photo.' : 'This phone cannot share photos to apps from here. Open Claude or ChatGPT below and attach your photo.')
+    else if (result === 'unsupported') setStatus(copied ? 'This phone cannot share photos to apps from here. The prompt is copied: open your AI tool, paste it and attach your photo.' : 'This phone cannot share photos to apps from here. Open your AI tool, attach your photo and paste the prompt below.')
   }
   return (
     <section className="room-preview" aria-labelledby="room-preview-heading">
       <h2 id="room-preview-heading">See it in your room</h2>
-      <p>Take a photo of your room and send it to Claude or ChatGPT with a ready-made prompt listing these paints. It will show roughly how the walls could look.</p>
+      <p>Take a photo of your room and send it to your AI tool with a ready-made prompt listing these paints. It will show roughly how the walls could look.</p>
       <label className="next-button room-preview-photo">
         <input type="file" accept="image/*" capture="environment" onChange={choose} />
         {photo ? 'Retake photo' : 'Take or choose a photo'}
       </label>
       {photo && <>
         <img className="room-preview-thumb" src={photo.url} alt="Your room photo" />
-        <button className="next-button" onClick={send}>Send to Claude or ChatGPT</button>
+        <button className="next-button" onClick={send}>Send to my AI tool</button>
         {status && <p className="room-preview-status" role="status">{status}</p>}
-        <p className="room-preview-links">Or open: <a href={claudeUrl(prompt)} target="_blank" rel="noopener noreferrer">Claude</a> · <a href={chatGptUrl(prompt)} target="_blank" rel="noopener noreferrer">ChatGPT</a> <span>(prompt filled in; attach your photo there)</span></p>
       </>}
       <details className="room-preview-prompt"><summary>See the prompt</summary><pre>{prompt}</pre></details>
       <p className="screen-note">Your photo only leaves your phone when you send it, and goes to the app you choose. AI images are a rough idea, not an exact colour match.</p>
@@ -280,7 +279,7 @@ function App() {
   const [inspector, setInspector] = useState(null)
   // Swatch book: paint cards the user has taken. Colours saved with the old Save button move in as loose cards.
   const [book, setBook] = useState(() => normaliseBook(readJSON('pc-swatchbook', null), readJSON('pc-favourites', [])))
-  const [paintTab, setPaintTab] = useState('wallet')
+  const [paintTab, setPaintTab] = useState('cards')
   const myPaintRef = useRef(null)
   // The compare tray is for this visit only; the swatch book is where colours are kept.
   const [compare, setCompare] = useState([])
@@ -308,7 +307,7 @@ function App() {
   const [hasKeeping, setHasKeeping] = useState(() => readText('pc-keeping')) // '', 'yes', 'no'
   const [removedRoles, setRemovedRoles] = useState(() => readJSON('pc-removed', []))
   const [savedSchemes, setSavedSchemes] = useState(() => readJSON('pc-saved', []))
-  // The wallet scheme being worked on, so Save becomes "Update saved scheme".
+  // The saved scheme being worked on, so Save becomes "Update saved scheme".
   const [activeSchemeId, setActiveSchemeId] = useState(() => readText('pc-active-scheme'))
   const [fullScreen, setFullScreen] = useState(null)
   const [roomQuestion, setRoomQuestion] = useState(0)
@@ -544,7 +543,7 @@ function App() {
   })
   useEffect(() => { writeText('pc-active-scheme', activeSchemeId) }, [activeSchemeId])
   const activeScheme = savedSchemes.find(s => s.id === activeSchemeId)
-  const viewWallet = () => { setPaintTab('wallet'); navigate('saved') }
+  const viewSchemes = () => { setPaintTab('schemes'); navigate('saved') }
   const saveNewScheme = () => {
     if (!scheme) return
     const name = uniqueSchemeName(`${roomType || 'My room'} – ${scheme.main.name}`, savedSchemes)
@@ -552,13 +551,13 @@ function App() {
     const previous = activeSchemeId
     setSavedSchemes(old => [...old, { id, name, ...snapshotScheme() }])
     setActiveSchemeId(id)
-    notify(`Saved to your wallet as ${name}`, () => { setSavedSchemes(old => old.filter(s => s.id !== id)); setActiveSchemeId(previous) }, { label: 'View', run: viewWallet })
+    notify(`Saved to Schemes in your swatch book as ${name}`, () => { setSavedSchemes(old => old.filter(s => s.id !== id)); setActiveSchemeId(previous) }, { label: 'View', run: viewSchemes })
   }
   const updateSavedScheme = () => {
     if (!scheme || !activeScheme) return
     const before = activeScheme
     setSavedSchemes(old => old.map(s => s.id === before.id ? { ...s, ...snapshotScheme() } : s))
-    notify(`${before.name} updated`, () => setSavedSchemes(old => old.map(s => s.id === before.id ? before : s)), { label: 'View', run: viewWallet })
+    notify(`${before.name} updated`, () => setSavedSchemes(old => old.map(s => s.id === before.id ? before : s)), { label: 'View', run: viewSchemes })
   }
   const openSavedScheme = (s) => {
     setMainId(s.mainId)
@@ -590,6 +589,7 @@ function App() {
   const today = useMemo(() => todaysColour(brandsWithNames), [brandsWithNames])
   // The fan deck shows every paint from the chosen brands (search words and families apply to the search view).
   const brandKey = effectiveBrands.join('|')
+  const brandChips = <fieldset className="brand-chips"><legend>Brands</legend>{BRANDS.map(b => <label key={b.id} className={effectiveBrands.includes(b.id) ? 'checked' : ''}><input type="checkbox" checked={brands.includes(b.id)} onChange={() => setBrands(old => old.includes(b.id) ? old.filter(x => x !== b.id) : [...old, b.id])} />{b.name}</label>)}</fieldset>
   const fanPaints = useMemo(() => brandsWithNames.filter(p => brandKey.split('|').includes(p.brand)), [brandsWithNames, brandKey])
   const myPaintCount = book.cards.filter(c => paintsById.has(c.id)).length + savedSchemes.length
   // Lay out a scheme from swatch-book cards: the first is the main walls, the rest are locked into the next roles.
@@ -631,7 +631,7 @@ function App() {
   if (primer && (!initialHash || initialHash === 'colour')) {
     return (
       <div className="app-shell">
-        <header className="topbar"><button className="brand" onClick={() => navigate('colour')}>UK Paint Colour Finder</button></header>
+        <header className="topbar"><button className="brand" onClick={() => navigate('colour')}>Paint Colour Finder</button></header>
         <main className="primer">
           <p className="eyebrow">Before you begin</p>
           <h1>Choose a colour, then build a room scheme</h1>
@@ -651,10 +651,10 @@ function App() {
   return (
     <div className="app-shell">
       <header className="topbar">
-        <button className="brand" onClick={() => navigate('colour')}>UK Paint Colour Finder</button>
+        <button className="brand" onClick={() => navigate('colour')}>Paint Colour Finder</button>
         <nav aria-label="Main navigation">
           <button ref={myPaintRef} className={`my-paint-link${route === 'saved' ? ' current' : ''}`} onClick={() => navigate('saved')} aria-current={route === 'saved' ? 'page' : undefined}>
-            {myPaintCount ? `My paint (${myPaintCount})` : 'My paint'}
+            {myPaintCount ? `Swatch book (${myPaintCount})` : 'Swatch book'}
           </button>
           <button className="about-link" onClick={() => navigate('about')}>About colour</button>
           <button onClick={() => navigate('settings')}>Settings</button>
@@ -711,7 +711,7 @@ function App() {
             })()}
             {filtersOpen && <div className="more-filters" id="more-filters">
               <div className="filter-row">
-                <fieldset className="brand-chips"><legend>Brands</legend>{BRANDS.map(b => <label key={b.id} className={effectiveBrands.includes(b.id) ? 'checked' : ''}><input type="checkbox" checked={brands.includes(b.id)} onChange={() => setBrands(old => old.includes(b.id) ? old.filter(x => x !== b.id) : [...old, b.id])} />{b.name}</label>)}</fieldset>
+                {colourView !== 'fan' && brandChips}
                 <button onClick={() => setBrands(BRANDS.map(b => b.id))}>All brands</button>
                 {main && <button onClick={() => setBrands([main.brand])}>Same brand only</button>}
               </div>
@@ -724,6 +724,7 @@ function App() {
               <span><i className="bezel" style={{ '--swatch': main.hex }} aria-hidden="true" /><span><small>Your colour</small><strong>{main.name}</strong><small>{main.brandName}</small></span></span>
               <button className="next-button" onClick={() => navigate('room')}>Next: your room <span aria-hidden="true">→</span></button>
             </div>}
+            {colourView === 'fan' && <div className="fan-brands">{brandChips}{brands.length > 0 && brands.length < BRANDS.length && <button onClick={() => setBrands(BRANDS.map(b => b.id))}>All brands</button>}</div>}
             {colourView === 'fan'
               ? <FanDeck paints={fanPaints} currentId={mainId} chooseLabel="See" onChoose={openInspector} />
               : searchResults.length ? <div className="paint-grid">{searchResults.map(p => <Swatch key={p.id} paint={p} selected={p.id === mainId} onOpen={openInspector} onCompare={toggleCompare} onTake={toggleCard} taken={hasCard(book, p.id)} />)}</div> : <div className="empty-state"><p>No colours match these filters.</p><button onClick={() => { setQuery(''); setFamily('all'); setBrands(BRANDS.map(b => b.id)) }}>Clear filters</button></div>}
@@ -896,7 +897,7 @@ function App() {
               <p>Clear everything this site has saved in this browser and start again.</p>
               {!confirmReset
                 ? <button className="danger" onClick={() => setConfirmReset(true)}>Reset all data</button>
-                : <div className="reset-warning" role="alert"><p><strong>Warning: all your saved colours will be lost.</strong> This deletes your swatch book, every scheme in your wallet, your chosen colour and your room answers. It can't be undone.</p>
+                : <div className="reset-warning" role="alert"><p><strong>Warning: all your saved colours will be lost.</strong> This deletes every card and scheme in your swatch book, your chosen colour and your room answers. It can't be undone.</p>
                   <div className="reset-actions"><button className="danger" onClick={resetAllData}>Yes, delete everything</button><button onClick={() => setConfirmReset(false)}>Cancel</button></div></div>}
             </section>
           </section>
@@ -904,17 +905,17 @@ function App() {
 
         {route === 'saved' && (
           <section className="my-paint">
-            <p className="eyebrow">Saved in this browser</p><h1>My paint</h1>
-            <div className="paint-tabs" role="tablist" aria-label="My paint">
-              {[['wallet', 'Wallet', savedSchemes.length], ['book', 'Swatch book', book.cards.filter(c => paintsById.has(c.id)).length]].map(([key, label, n]) =>
+            <p className="eyebrow">Saved in this browser</p><h1>Swatch book</h1>
+            <div className="paint-tabs" role="tablist" aria-label="Swatch book">
+              {[['cards', 'Cards', book.cards.filter(c => paintsById.has(c.id)).length], ['schemes', 'Schemes', savedSchemes.length]].map(([key, label, n]) =>
                 <button key={key} role="tab" id={`tab-${key}`} aria-controls={`panel-${key}`} aria-selected={paintTab === key} tabIndex={paintTab === key ? 0 : -1}
-                  onClick={() => setPaintTab(key)} onKeyDown={e => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); const next = key === 'wallet' ? 'book' : 'wallet'; setPaintTab(next); document.getElementById(`tab-${next}`)?.focus() } }}>
+                  onClick={() => setPaintTab(key)} onKeyDown={e => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); const next = key === 'cards' ? 'schemes' : 'cards'; setPaintTab(next); document.getElementById(`tab-${next}`)?.focus() } }}>
                   {label} <span className="tab-count">{n}</span></button>)}
             </div>
-            {paintTab === 'wallet' && <div role="tabpanel" id="panel-wallet" aria-labelledby="tab-wallet">
-              <Wallet schemes={savedSchemes} setSchemes={setSavedSchemes} activeId={activeScheme ? activeSchemeId : ''} notify={notify} onOpen={openSavedScheme} onBuild={() => navigate(main ? 'scheme' : 'colour')} />
+            {paintTab === 'schemes' && <div role="tabpanel" id="panel-schemes" aria-labelledby="tab-schemes">
+              <Schemes schemes={savedSchemes} setSchemes={setSavedSchemes} activeId={activeScheme ? activeSchemeId : ''} notify={notify} onOpen={openSavedScheme} onBuild={() => navigate(main ? 'scheme' : 'colour')} />
             </div>}
-            {paintTab === 'book' && <div role="tabpanel" id="panel-book" aria-labelledby="tab-book">
+            {paintTab === 'cards' && <div role="tabpanel" id="panel-cards" aria-labelledby="tab-cards">
               <SwatchBook book={book} setBook={setBook} paintsById={paintsById} compare={compare} notify={notify}
                 onOpen={openInspector} onFullScreen={setFullScreen} onStartScheme={choosePaint} onCompare={toggleCompare}
                 onLayOut={layOutScheme} onBrowse={() => navigate('colour')} />

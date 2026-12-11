@@ -23,8 +23,8 @@ const savedDate = (iso) => {
   return d && !Number.isNaN(d.getTime()) ? d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : ''
 }
 
-// The Wallet tab of My paint: saved schemes as clipped stacks of paint chips in a card holder.
-export function Wallet({ schemes, setSchemes, activeId, notify, onOpen, onBuild }) {
+// The Schemes tab of the swatch book: saved schemes as clipped stacks of paint chips in a card holder.
+export function Schemes({ schemes, setSchemes, activeId, notify, onOpen, onBuild }) {
   const [renaming, setRenaming] = useState(null) // { id, value }
   const [dragging, setDragging] = useState(null)
 

@@ -3255,8 +3255,6 @@ footer button {
 .room-preview-photo:focus-within { outline: 3px solid var(--tomato); outline-offset: 3px; }
 .room-preview-thumb { width: 100%; max-height: 260px; object-fit: cover; border: 2px solid var(--ink); border-radius: 14px; }
 .room-preview-status { font-weight: 600; }
-.room-preview-links a { font-weight: 700; color: var(--ink); }
-.room-preview-links span { color: var(--ink-soft); font-size: 14px; }
 .room-preview-prompt pre { white-space: pre-wrap; font: 13px/1.45 ui-monospace, Consolas, monospace; background: var(--paper); padding: 10px; border-radius: 10px; margin: 8px 0 0; }
 .room-preview-prompt summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
 @media print { .room-preview { display: none; } }
@@ -3672,7 +3670,7 @@ footer button {
 
 .book-card.dragging {
   opacity: 0.6;
-  transform: rotate(-2deg) scale(1.03);
+  transform: scale(1.04);
 }
 
 .book-card.chosen {
@@ -4893,4 +4891,57 @@ footer button {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
+}
+
+/* Swatch book cards: drag anywhere on the card; a Remove button on every card. */
+.swatch-book:not(.selecting) .book-card {
+  cursor: grab;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.swatch-book .book-card.dragging { cursor: grabbing; z-index: 60; }
+
+.book-remove {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 2;
+  min-height: 30px;
+  padding: 3px 11px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  box-shadow: 2px 2px 0 var(--ink);
+  cursor: pointer;
+}
+
+.book-remove:hover,
+.book-remove:focus-visible {
+  background: var(--tomato);
+  color: #fff;
+}
+
+/* Fan deck: brand chips sit right above the wheel; the middle block is labelled Neutrals. */
+.fan-brands {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 6px 10px;
+  margin: 4px 0 12px;
+}
+
+.fan-brands .brand-chips legend { font-size: 14px; }
+
+.fan-neutral-label {
+  font: 700 11px system-ui, sans-serif;
+  letter-spacing: 0.12em;
+  fill: var(--ink);
+  pointer-events: none;
 }

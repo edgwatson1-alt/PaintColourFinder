@@ -1,4 +1,4 @@
-// Builds the prompt sent with a room photo to an AI app (Claude or ChatGPT) so it
+// Builds the prompt sent with a room photo to the user's AI app so it
 // can show roughly how the room would look painted in the scheme.
 
 const ROLE_USE = {
@@ -43,11 +43,8 @@ export function roomPreviewPrompt({ roles, roomType, orientation }) {
   ].filter(l => l !== null).join('\n')
 }
 
-export const claudeUrl = (prompt) => `https://claude.ai/new?q=${encodeURIComponent(prompt)}`
-export const chatGptUrl = (prompt) => `https://chatgpt.com/?q=${encodeURIComponent(prompt)}`
-
-// Shares the photo and prompt through the phone's share sheet (Claude and ChatGPT
-// apps appear there when installed). Returns 'shared', 'cancelled' or 'unsupported'.
+// Shares the photo and prompt through the phone's share sheet (AI apps
+// appear there when installed). Returns 'shared', 'cancelled' or 'unsupported'.
 export async function sharePhotoWithPrompt(file, prompt) {
   const data = { files: [file], text: prompt, title: 'My room in a new paint scheme' }
   if (!navigator.share || !navigator.canShare?.(data)) return 'unsupported'

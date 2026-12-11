@@ -82,6 +82,7 @@ export function FanDeck({ paints, currentId, onChoose, excludeIds = [], chooseLa
         <svg ref={svgRef} className="fan-wheel" viewBox={`0 0 ${SIZE} ${SIZE}`} style={{ width: `${zoom * 100}%` }} role="group" aria-label="Fan deck of paint colours. Use the arrow keys to move between cards.">
           <circle cx={C} cy={C} r={R + 5} className="fan-ring" />
           {deck.cards.map(card => <path key={card.key} d={cardPath(card.sector, card.ring)} fill={card.rep.hex} {...cardProps(card)} />)}
+          {deck.neutralCards.length > 0 && <text className="fan-neutral-label" x={C} y={C - 1.5 * NH - 9} textAnchor="middle" aria-hidden="true">NEUTRALS</text>}
           {deck.neutralCards.map(card => { const b = neutralBox(card.index); return <rect key={card.key} x={b.x} y={b.y} width={b.w} height={b.h} rx="3" fill={card.rep.hex} {...cardProps(card)} /> })}
         </svg>
       </div>

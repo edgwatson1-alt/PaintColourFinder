@@ -286,7 +286,7 @@ test('Farrow & Ball archive codes keep their letter prefixes', () => {
 })
 
 test('room preview prompt lists each paint with brand and hex, and the light', async () => {
-  const { roomPreviewPrompt, claudeUrl, chatGptUrl } = await import('../../src/share/roomPreview.js')
+  const { roomPreviewPrompt } = await import('../../src/share/roomPreview.js')
   const prompt = roomPreviewPrompt({
     roomType: 'Bedroom', orientation: 'N',
     roles: [
@@ -301,6 +301,4 @@ test('room preview prompt lists each paint with brand and hex, and the light', a
   assert.match(prompt, /Floor: keep as it is \(close to Oak floor \(#B89A73\)\)/)
   assert.match(prompt, /faces north/)
   assert.match(prompt, /Only change the paint colours/)
-  assert.ok(claudeUrl(prompt).startsWith('https://claude.ai/new?q=This%20is'))
-  assert.ok(chatGptUrl(prompt).startsWith('https://chatgpt.com/?q='))
 })

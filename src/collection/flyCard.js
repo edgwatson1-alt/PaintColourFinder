@@ -1,4 +1,4 @@
-// A small copy of a paint chip flies from where it was taken to the "My paint" link,
+// A small copy of a paint chip flies from where it was taken to the "Swatch book" link,
 // like slipping a sample card into your pocket. Skipped when reduced motion is on.
 export function flyCard(fromEl, hex, toEl) {
   if (!fromEl || !toEl || typeof document === 'undefined') return

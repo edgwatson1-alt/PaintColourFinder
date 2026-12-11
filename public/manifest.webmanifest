@@ -1,5 +1,5 @@
 {
-  "name": "UK Paint Colour Finder",
+  "name": "Paint Colour Finder",
   "short_name": "Paint Finder",
   "start_url": "./",
   "display": "standalone",

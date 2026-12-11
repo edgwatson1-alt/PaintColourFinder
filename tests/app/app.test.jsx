@@ -113,7 +113,7 @@ describe('finding a colour', () => {
     expect(screen.getByRole('status')).toHaveTextContent('Hague Blue is in your swatch book')
     expect(screen.getByRole('button', { name: 'Put back Hague Blue' })).toHaveAttribute('aria-pressed', 'true')
     expect(screen.getByText('In your swatch book')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'My paint (1)' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Swatch book (1)' })).toBeInTheDocument()
     expect(JSON.parse(localStorage.getItem('pc-swatchbook')).cards).toEqual([{ id: 'farrow-ball-hague-blue', pile: null }])
   })
 
@@ -521,7 +521,10 @@ describe('example brand mode', () => {
 describe('wallet (saved schemes)', () => {
   const cards = () => screen.queryAllByRole('listitem').filter(li => li.classList.contains('scheme-card'))
   const names = () => cards().map(c => within(c).getByRole('heading').textContent)
-  const goWallet = (user) => user.click(within(screen.getByRole('navigation', { name: 'Main navigation' })).getByRole('button', { name: /^My paint/ }))
+  const goWallet = async (user) => {
+    await user.click(within(screen.getByRole('navigation', { name: 'Main navigation' })).getByRole('button', { name: /^Swatch book/ }))
+    await user.click(screen.getByRole('tab', { name: /^Schemes/ }))
+  }
   const menu = async (user, name, item) => {
     await user.click(screen.getByRole('button', { name: `Options for ${name}` }))
     await user.click(screen.getByRole('menuitem', { name: item }))
@@ -529,7 +532,9 @@ describe('wallet (saved schemes)', () => {
 
   test('empty wallet points you at building a scheme', async () => {
     const { user } = renderApp({ hash: '#saved', mainId: 'farrow-ball-hague-blue' })
-    expect(screen.getByRole('tab', { name: /Wallet/ })).toHaveAttribute('aria-selected', 'true')
+    expect(screen.getByRole('tab', { name: /^Cards/ })).toHaveAttribute('aria-selected', 'true')
+    await user.click(screen.getByRole('tab', { name: /^Schemes/ }))
+    expect(screen.getByRole('tab', { name: /^Schemes/ })).toHaveAttribute('aria-selected', 'true')
     expect(screen.getByText('No schemes yet.')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Build a scheme' }))
     expect(heading('Your scheme')).toBeInTheDocument()
@@ -539,9 +544,9 @@ describe('wallet (saved schemes)', () => {
     localStorage.setItem('pc-roomtype', 'Living room')
     const { user } = renderApp({ hash: '#scheme', mainId: 'farrow-ball-hague-blue' })
     await user.click(screen.getByRole('button', { name: 'Save scheme' }))
-    expect(screen.getByRole('status')).toHaveTextContent('Saved to your wallet as Living room – Hague Blue')
+    expect(screen.getByRole('status')).toHaveTextContent('Saved to Schemes in your swatch book as Living room – Hague Blue')
     await user.click(within(screen.getByRole('status')).getByRole('button', { name: 'View' }))
-    expect(heading('My paint')).toBeInTheDocument()
+    expect(heading('Swatch book')).toBeInTheDocument()
     expect(names()).toEqual(['Living room – Hague Blue'])
     expect(cards()[0]).toHaveTextContent('Living room')
     expect(within(cards()[0]).getByRole('button', { name: /^Open Living room – Hague Blue: Walls 60% Hague Blue/ })).toBeInTheDocument()
@@ -598,6 +603,7 @@ describe('wallet (saved schemes)', () => {
     unmount()
     history.replaceState(null, '', '/#saved')
     render(<App />)
+    await user.click(screen.getByRole('tab', { name: /^Schemes/ }))
     expect(names()).toEqual(['My room – Hague Blue'])
   })
 
@@ -652,8 +658,8 @@ describe('swatch book', () => {
     await user.click(screen.getByRole('button', { name: `Take a card of ${name}` }))
   }
   const openBook = async (user) => {
-    await user.click(within(screen.getByRole('navigation', { name: 'Main navigation' })).getByRole('button', { name: /^My paint/ }))
-    await user.click(screen.getByRole('tab', { name: /Swatch book/ }))
+    await user.click(within(screen.getByRole('navigation', { name: 'Main navigation' })).getByRole('button', { name: /^Swatch book/ }))
+    await user.click(screen.getByRole('tab', { name: /^Cards/ }))
   }
   const bookNames = (container) => [...container.querySelectorAll('.book-card .book-label strong')].map(s => s.textContent)
   const menu = async (user, name, item) => {
@@ -663,7 +669,7 @@ describe('swatch book', () => {
 
   test('empty swatch book invites you to pick up cards', async () => {
     const { user } = renderApp({ hash: '#saved' })
-    await user.click(screen.getByRole('tab', { name: /Swatch book/ }))
+    await user.click(screen.getByRole('tab', { name: /^Cards/ }))
     expect(screen.getByText(/Your swatch book's empty/)).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Browse colours' }))
     expect(heading('A colour you like')).toBeInTheDocument()
@@ -672,9 +678,9 @@ describe('swatch book', () => {
   test('colours saved with the old Save button move in as loose cards', async () => {
     localStorage.setItem('pc-favourites', JSON.stringify(['farrow-ball-hague-blue', 'farrow-ball-pigeon']))
     const { user, container } = renderApp({ hash: '#saved' })
-    await user.click(screen.getByRole('tab', { name: /Swatch book/ }))
+    await user.click(screen.getByRole('tab', { name: /^Cards/ }))
     expect(bookNames(container)).toEqual(['Hague Blue', 'Pigeon'])
-    expect(screen.getByRole('button', { name: 'My paint (2)' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Swatch book (2)' })).toBeInTheDocument()
   })
 
   test('cards show their brand, open details, and can be shown full screen', async () => {
@@ -724,7 +730,7 @@ describe('swatch book', () => {
     screen.getByRole('button', { name: 'Move Pigeon' }).focus()
     await user.keyboard('{ArrowRight}')
     expect(bookNames(container)).toEqual(['Hague Blue', 'Pigeon'])
-    await menu(user, 'Hague Blue', 'Remove from swatch book')
+    await user.click(screen.getByRole('button', { name: 'Remove Hague Blue' }))
     expect(bookNames(container)).toEqual(['Pigeon'])
     await user.click(within(screen.getByRole('status')).getByRole('button', { name: 'Undo' }))
     expect(bookNames(container)).toEqual(['Hague Blue', 'Pigeon'])
@@ -1274,13 +1280,13 @@ describe('see it in your room (phones only)', () => {
     const panel = screen.getByRole('region', { name: 'See it in your room' })
     await user.upload(within(panel).getByLabelText('Take or choose a photo'), photo())
     expect(within(panel).getByRole('img', { name: 'Your room photo' })).toHaveAttribute('src', 'blob:room')
-    await user.click(within(panel).getByRole('button', { name: 'Send to Claude or ChatGPT' }))
+    await user.click(within(panel).getByRole('button', { name: 'Send to my AI tool' }))
     const data = share.mock.calls[0][0]
     expect(data.files[0].name).toBe('room.jpg')
     expect(data.text).toMatch(/Main walls \(about 60% of the room\): Hague Blue by Farrow & Ball/)
     expect(data.text).toMatch(/faces north/)
     expect(await within(panel).findByRole('status')).toHaveTextContent(/Sent/)
-    expect(within(panel).getByRole('link', { name: 'Claude' }).getAttribute('href')).toMatch(/^https:\/\/claude\.ai\/new\?q=/)
+    expect(panel).not.toHaveTextContent(/Claude|ChatGPT/)
     delete navigator.share; delete navigator.canShare
   })
 
@@ -1292,7 +1298,7 @@ describe('see it in your room (phones only)', () => {
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
     const panel = screen.getByRole('region', { name: 'See it in your room' })
     await user.upload(within(panel).getByLabelText('Take or choose a photo'), photo())
-    await user.click(within(panel).getByRole('button', { name: 'Send to Claude or ChatGPT' }))
+    await user.click(within(panel).getByRole('button', { name: 'Send to my AI tool' }))
     expect(writeText).toHaveBeenCalledWith(expect.stringMatching(/Hague Blue/))
     expect(await within(panel).findByRole('status')).toHaveTextContent(/prompt is copied/)
   })
@@ -1363,13 +1369,20 @@ describe('fan deck', () => {
     expect(document.activeElement).toHaveAttribute('aria-pressed', 'true')
   })
 
-  test('brand filters apply to the fan deck', async () => {
+  test('brand filters apply to the fan deck, right above it', async () => {
     const { user } = renderApp()
     await toFan(user)
-    await user.click(screen.getByRole('button', { name: /^Filters/ }))
     for (const b of ['Dulux', 'Crown', "Johnstone's", 'Valspar', 'Little Greene', 'Lick']) await user.click(screen.getByRole('checkbox', { name: b }))
     const fb = PAINTS.filter(p => p.brand === 'farrow-ball').length
     expect(screen.getByText(`${fb} colours`)).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'All brands' }))
+    expect(screen.getByText(`${PAINTS.length} colours`)).toBeInTheDocument()
+  })
+
+  test('the neutrals in the middle of the fan are labelled', async () => {
+    const { user, container } = renderApp()
+    await toFan(user)
+    expect(container.querySelector('.fan-neutral-label')).toHaveTextContent('NEUTRALS')
   })
 
   test('the swap picker has the same switch; choosing from the fan deck swaps the colour', async () => {

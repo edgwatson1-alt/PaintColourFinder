@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { CardMenu } from './CardMenu.jsx'
 import { addPile, cardsInPile, deletePile, moveCard, moveCardTo, renamePile, returnCard, restoreCard, setCardPile, LAYOUT_ROLES } from './swatchBook.js'
 
@@ -10,13 +10,15 @@ function DragIcon() {
   )
 }
 
-// The swatch book tab of My paint: the paint cards the user has taken, in piles or loose.
+// The Cards tab of the swatch book: the paint cards the user has taken, in piles or loose.
 export function SwatchBook({ book, setBook, paintsById, compare, notify, onOpen, onFullScreen, onStartScheme, onCompare, onLayOut, onBrowse }) {
   const [selecting, setSelecting] = useState(false)
   const [chosen, setChosen] = useState([]) // paint ids, in the order chosen
   const [newPile, setNewPile] = useState('')
   const [renaming, setRenaming] = useState(null) // { id, value }
   const [dragging, setDragging] = useState(null)
+  const press = useRef(null) // a press on a card that may turn into a drag
+  const justDragged = useRef(false)
 
   useEffect(() => {
     if (!dragging) return
@@ -24,12 +26,37 @@ export function SwatchBook({ book, setBook, paintsById, compare, notify, onOpen,
       const id = document.elementFromPoint(e.clientX, e.clientY)?.closest?.('[data-card]')?.getAttribute('data-card')
       if (id && id !== dragging) setBook(b => moveCardTo(b, dragging, id))
     }
-    const onUp = () => setDragging(null)
+    const onUp = () => { setDragging(null); justDragged.current = true; setTimeout(() => { justDragged.current = false }, 0) }
+    // While a card is being dragged with a finger, the page must not scroll.
+    const noScroll = (e) => e.preventDefault()
     window.addEventListener('pointermove', onMove)
     window.addEventListener('pointerup', onUp)
     window.addEventListener('pointercancel', onUp)
-    return () => { window.removeEventListener('pointermove', onMove); window.removeEventListener('pointerup', onUp); window.removeEventListener('pointercancel', onUp) }
+    window.addEventListener('touchmove', noScroll, { passive: false })
+    return () => {
+      window.removeEventListener('pointermove', onMove); window.removeEventListener('pointerup', onUp); window.removeEventListener('pointercancel', onUp)
+      window.removeEventListener('touchmove', noScroll)
+    }
   }, [dragging, setBook])
+
+  // Any card can be dragged: with a mouse once it moves a few pixels, with a finger after a short hold
+  // (so a quick swipe still scrolls the page). Taps still open the card.
+  const startPress = (e, id) => {
+    if (selecting || e.button > 0 || e.target.closest('.book-tools, .book-remove, .card-menu')) return
+    const p = { id, x: e.clientX, y: e.clientY, touch: e.pointerType !== 'mouse' }
+    if (p.touch) p.timer = setTimeout(() => { if (press.current === p) { press.current = null; navigator.vibrate?.(15); setDragging(id) } }, 350)
+    press.current = p
+  }
+  const movePress = (e) => {
+    const p = press.current
+    if (!p) return
+    const far = Math.hypot(e.clientX - p.x, e.clientY - p.y) > (p.touch ? 10 : 6)
+    if (!far) return
+    clearTimeout(p.timer); press.current = null
+    if (!p.touch) setDragging(p.id)
+  }
+  const endPress = () => { if (press.current) { clearTimeout(press.current.timer); press.current = null } }
+  const blockClickAfterDrag = (e) => { if (justDragged.current) { e.preventDefault(); e.stopPropagation() } }
 
   const cards = book.cards.filter(c => paintsById.has(c.id))
   if (!cards.length) {
@@ -43,7 +70,7 @@ export function SwatchBook({ book, setBook, paintsById, compare, notify, onOpen,
   const removeCard = (paint) => {
     const index = book.cards.findIndex(c => c.id === paint.id), card = book.cards[index]
     setBook(b => returnCard(b, paint.id))
-    notify(`${paint.name} put back`, () => setBook(b => restoreCard(b, card, index)))
+    notify(`${paint.name} removed`, () => setBook(b => restoreCard(b, card, index)))
   }
   const toggleChosen = (id) => setChosen(old => old.includes(id) ? old.filter(x => x !== id) : old.length >= LAYOUT_ROLES.length ? old : [...old, id])
   const finishLayout = () => {
@@ -78,7 +105,7 @@ export function SwatchBook({ book, setBook, paintsById, compare, notify, onOpen,
             <button onClick={() => { setSelecting(false); setChosen([]) }}>Cancel</button>
           </div>
         </> : <>
-          <p className="book-hint">{cards.length} {cards.length === 1 ? 'card' : 'cards'}. Tap a card to see its details.</p>
+          <p className="book-hint">{cards.length} {cards.length === 1 ? 'card' : 'cards'}. Tap a card to see its details. Drag cards to reorder them (on a phone, press and hold first).</p>
           <div className="book-toolbar-actions">
             <button onClick={() => setSelecting(true)} disabled={cards.length < 2}>Lay out a scheme from these cards</button>
             <form className="new-pile" onSubmit={submitPile}>
@@ -111,7 +138,9 @@ export function SwatchBook({ book, setBook, paintsById, compare, notify, onOpen,
               const paint = paintsById.get(c.id)
               const order = chosen.indexOf(c.id)
               const otherPiles = [...book.piles.filter(p => p.id !== c.pile).map(p => ({ id: p.id, name: p.name })), ...(c.pile ? [{ id: null, name: 'loose cards' }] : [])]
-              return <li key={c.id} data-card={c.id} className={`book-card${dragging === c.id ? ' dragging' : ''}${order >= 0 ? ' chosen' : ''}`} style={{ '--i': i, '--n': group.length }}>
+              return <li key={c.id} data-card={c.id} className={`book-card${dragging === c.id ? ' dragging' : ''}${order >= 0 ? ' chosen' : ''}`} style={{ '--i': i, '--n': group.length }}
+                onPointerDown={e => startPress(e, c.id)} onPointerMove={movePress} onPointerUp={endPress} onPointerCancel={endPress} onClickCapture={blockClickAfterDrag}
+                onContextMenu={e => { if (dragging || press.current) e.preventDefault() }}>
                 <span className="punch" aria-hidden="true" />
                 {selecting
                   ? <label className="book-chip" style={{ background: paint.hex }}>
@@ -119,6 +148,7 @@ export function SwatchBook({ book, setBook, paintsById, compare, notify, onOpen,
                     {order >= 0 && <b className="chosen-badge" aria-hidden="true">{order === 0 ? 'Main' : order + 1}</b>}
                   </label>
                   : <button className="book-chip" style={{ background: paint.hex }} onClick={() => onOpen(paint)} aria-label={`Details for ${paint.name}, ${paint.brandName}`} />}
+                {!selecting && <button className="book-remove" onClick={() => removeCard(paint)} aria-label={`Remove ${paint.name}`}>Remove</button>}
                 <div className="book-label"><strong title={paint.name}>{paint.name}</strong><span>{paint.brandName} {paint.code}</span></div>
                 {!selecting && <div className="book-tools">
                   <button className="drag-handle" aria-label={`Move ${paint.name}`} title="Drag to move, or use the arrow keys"
@@ -131,7 +161,6 @@ export function SwatchBook({ book, setBook, paintsById, compare, notify, onOpen,
                     { label: 'Move up', disabled: i === 0, onSelect: () => setBook(b => moveCard(b, c.id, -1)) },
                     { label: 'Move down', disabled: i === group.length - 1, onSelect: () => setBook(b => moveCard(b, c.id, 1)) },
                     ...otherPiles.map(p => ({ label: `Move to ${p.name}`, onSelect: () => setBook(b => setCardPile(b, c.id, p.id)) })),
-                    { label: 'Remove from swatch book', onSelect: () => removeCard(paint) },
                   ]} />
                 </div>}
               </li>
