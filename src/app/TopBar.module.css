@@ -24,7 +24,10 @@
 
 .brand svg { flex: none; }
 
+/* The wordmark: the name set in the heading serif. */
 .brand span {
+  font-family: var(--display);
+  font-weight: 600;
   overflow: hidden;
   text-overflow: ellipsis;
 }
@@ -73,7 +76,7 @@
   .icon { display: grid; place-items: center; }
 }
 
-/* Narrow phones: the logo alone is the home button, so the three words fit. */
+/* Narrow phones: the drip alone is the home button, so the three words fit. */
 @media (max-width: 430px) {
   .brand > span { display: none; }
 }

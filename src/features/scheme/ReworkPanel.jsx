@@ -20,7 +20,7 @@ export function ReworkPanel({ scheme, roles, orientation, onRework, onUndo, clas
   const about = describeRework(scheme, roles, orientation)
   return (
     <div className={cx(styles.panel, className)}>
-      <button className={cx('pill', styles.rework)} onClick={onRework}><span aria-hidden="true">↻ </span>{scheme.reworked ? `Try the next method (${about.nextMethodNumber} of ${about.total})` : 'Rework unlocked colours'}</button>
+      <button className={cx('pill', styles.rework)} onClick={onRework}>{scheme.reworked ? `Try the next method (${about.nextMethodNumber} of ${about.total})` : 'Rework unlocked colours'}</button>
       {scheme.reworked && <button className="pill" onClick={onUndo}>Undo rework</button>}
       {scheme.reworked && about.method
         ? <ReworkNote about={about} />

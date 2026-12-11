@@ -1,6 +1,7 @@
 import { SORTS } from '../../domain/paints/search.js'
 import { cx } from '../../ui/cx.js'
 import { Tip } from '../../ui/Tip.jsx'
+import { ChevronIcon } from '../../ui/icons.jsx'
 import { BrandChips } from './BrandChips.jsx'
 import styles from './ColourFilters.module.css'
 
@@ -11,7 +12,7 @@ export function FiltersBar({ count, open, setOpen, activeCount, showTip, onTipDo
     <div className={styles.tools}>
       <span>{count} colours</span>
       <button className={cx('pill', styles.toggle)} aria-expanded={open} aria-controls="more-filters" onClick={() => { setOpen(o => !o); if (showTip) onTipDone() }}>
-        Filters{activeCount ? ` (${activeCount})` : ''} <span aria-hidden="true">{open ? '▴' : '▾'}</span>
+        Filters{activeCount ? ` (${activeCount})` : ''} <ChevronIcon down={!open} />
       </button>
       {showTip && !open && <Tip arrow="up" className={styles.coachmark} onDone={onTipDone}>
         filter by brand, sort the colours or open the colour wall here.
