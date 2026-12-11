@@ -2,7 +2,7 @@
 
 const W = 1080
 const H = 1350
-export const SITE_URL = 'edwardwatson.com/PaintColours'
+export const SITE_URL = 'edwardwatson.com/PaintColourFinder'
 
 function textColourFor(hex) {
   const n = parseInt(hex.slice(1), 16)
