@@ -3526,3 +3526,821 @@ footer button {
 @media (prefers-reduced-motion: reduce) {
   .grid-tools .coachmark { animation: none; }
 }
+
+/* =====================================================================
+   Paint-shop sample cards (stage 1): chips, Take a card, My paint, Swatch book
+   ===================================================================== */
+
+/* Every colour tile is a paint chip: colour on top, a white label strip below. */
+.swatch {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 3px 3px 0 var(--ink);
+  padding: 0;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.swatch:hover,
+.swatch:focus-within {
+  transform: translate(-1px, -2px);
+  box-shadow: 5px 5px 0 var(--ink);
+}
+
+.swatch.selected {
+  border: 2px solid var(--ink);
+  padding: 0;
+  outline: 3px solid var(--tomato);
+  outline-offset: 2px;
+}
+
+.swatch .swatch-colour,
+.swatch .swatch-colour:hover,
+.swatch .swatch-colour:focus-visible {
+  border: 0 !important;
+  border-radius: 0;
+  box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.12);
+  transform: none;
+  height: 112px;
+  min-height: 112px;
+  cursor: pointer;
+}
+
+.swatch .swatch-colour:focus-visible {
+  outline: 3px solid var(--tomato);
+  outline-offset: -6px;
+}
+
+.swatch-small .swatch-colour {
+  height: 88px !important;
+  min-height: 88px !important;
+}
+
+.swatch .swatch-caption {
+  padding: 8px 10px 6px;
+  flex: 1;
+}
+
+.swatch .swatch-caption span {
+  font-size: 12.5px;
+}
+
+.swatch .swatch-caption small {
+  font-size: 11.5px;
+}
+
+.swatch .swatch-actions {
+  border-top: 1px solid var(--line);
+}
+
+.swatch .swatch-actions button {
+  min-height: 40px;
+  font-size: 12px;
+}
+
+.swatch .swatch-actions .take-card[aria-pressed="true"] {
+  background: var(--sage);
+}
+
+/* Corner tag on chips already in the swatch book. */
+.taken-tag {
+  position: absolute;
+  top: 8px;
+  right: -2px;
+  z-index: 1;
+  background: var(--butter);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  border-right: 0;
+  border-radius: 999px 0 0 999px;
+  padding: 2px 8px 2px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  pointer-events: none;
+}
+
+/* Swap picker chips match. */
+.picker-grid button i {
+  border: 0 !important;
+  border-radius: 6px 6px 0 0 !important;
+  box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.12) !important;
+  margin: 0 0 6px !important;
+}
+
+/* Header link to My paint, with a little bump when a card lands. */
+.topbar .my-paint-link {
+  font-weight: 700;
+}
+
+.topbar .my-paint-link.current {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.topbar .my-paint-link.bump {
+  animation: paint-bump 0.35s ease-out;
+}
+
+@keyframes paint-bump {
+  40% { transform: scale(1.15); }
+}
+
+.flying-card {
+  position: fixed;
+  z-index: 2000;
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  border-bottom-width: 14px;
+  border-bottom-color: #fff;
+  box-shadow: 0 0 0 1.5px var(--ink), 3px 3px 0 1.5px var(--ink);
+  pointer-events: none;
+}
+
+/* Colour details: Take a card */
+.inspector-actions .take-card[aria-pressed="true"] {
+  background: var(--sage);
+}
+
+/* ---------- My paint page ---------- */
+.my-paint {
+  text-align: left;
+}
+
+.paint-tabs {
+  display: inline-flex;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  overflow: hidden;
+  margin: 4px 0 22px;
+  background: var(--card);
+  box-shadow: 3px 3px 0 var(--ink);
+}
+
+.paint-tabs [role="tab"] {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  padding: 9px 20px;
+  font-weight: 700;
+  font-size: 15px;
+  min-height: 44px;
+  box-shadow: none;
+}
+
+.paint-tabs [role="tab"] + [role="tab"] {
+  border-left: 2px solid var(--ink);
+}
+
+.paint-tabs [role="tab"][aria-selected="true"] {
+  background: var(--ink);
+  color: #fff;
+}
+
+.paint-tabs .tab-count {
+  display: inline-block;
+  min-width: 22px;
+  margin-left: 4px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--butter);
+  color: var(--ink);
+  font-size: 12px;
+  line-height: 20px;
+}
+
+/* ---------- Swatch book ---------- */
+.book-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  margin-bottom: 18px;
+}
+
+.book-hint {
+  margin: 0;
+  color: var(--ink-soft);
+}
+
+.book-toolbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.new-pile {
+  display: flex;
+  gap: 6px;
+}
+
+.new-pile input {
+  min-height: 44px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  padding: 0 14px;
+  background: #fff;
+  font: inherit;
+  width: 200px;
+}
+
+.pile {
+  margin: 0 0 26px;
+}
+
+.pile-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.pile-head h3 {
+  margin: 0;
+  font-family: "Iowan Old Style", Georgia, serif;
+  font-size: 21px;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.pile-head h3 small {
+  font-family: inherit;
+  font-size: 13px;
+  color: var(--ink-soft);
+  font-weight: 400;
+}
+
+.paperclip {
+  align-self: center;
+  width: 10px;
+  height: 22px;
+  border: 2.5px solid #8b8f94;
+  border-radius: 6px;
+  transform: rotate(18deg);
+}
+
+.book-cards {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 16px;
+}
+
+.book-card {
+  position: relative;
+  background: #fff;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  box-shadow: 3px 3px 0 var(--ink);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.book-card.dragging {
+  opacity: 0.6;
+  transform: rotate(-2deg) scale(1.03);
+}
+
+.book-card.chosen {
+  outline: 3px solid var(--tomato);
+  outline-offset: 2px;
+}
+
+/* The punched hole for the binder ring. */
+.punch {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 1;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  pointer-events: none;
+}
+
+.book-chip {
+  display: block;
+  position: relative;
+  width: 100%;
+  height: 120px;
+  border: 0;
+  border-radius: 8px 8px 0 0;
+  box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.12);
+  cursor: pointer;
+  padding: 0;
+}
+
+.book-chip:focus-visible,
+.book-chip:focus-within {
+  outline: 3px solid var(--tomato);
+  outline-offset: -6px;
+}
+
+.book-chip input {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 24px;
+  height: 24px;
+  accent-color: var(--tomato);
+}
+
+.chosen-badge {
+  position: absolute;
+  bottom: 8px;
+  left: 8px;
+  background: var(--tomato);
+  color: #fff;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  padding: 1px 9px;
+  font-size: 12px;
+}
+
+.book-label {
+  padding: 8px 10px 4px;
+  min-width: 0;
+}
+
+.book-label strong {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--name-lines);
+  line-clamp: var(--name-lines);
+  overflow: hidden;
+  line-height: var(--name-lh);
+  min-height: calc(var(--name-lines) * var(--name-lh) * 1em);
+  font-size: 14px;
+}
+
+.book-label span {
+  display: block;
+  font-size: 12px;
+  color: var(--ink-soft);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.book-tools {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 4px 8px 8px;
+}
+
+.book-tools .drag-handle,
+.card-menu-button {
+  width: 34px;
+  height: 34px;
+  min-height: 34px;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--ink);
+  padding: 0;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  line-height: 1;
+  cursor: grab;
+}
+
+.card-menu-button {
+  cursor: pointer;
+  font-size: 18px;
+}
+
+.book-tools .drag-handle {
+  touch-action: none;
+}
+
+.card-menu {
+  position: relative;
+}
+
+.card-menu-list {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 200;
+  min-width: 210px;
+  display: flex;
+  flex-direction: column;
+  background: var(--card);
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  box-shadow: 4px 4px 0 var(--ink);
+  padding: 6px;
+}
+
+.card-menu-list [role="menuitem"] {
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+  padding: 9px 12px;
+  min-height: 40px;
+  font: inherit;
+  font-weight: 600;
+  box-shadow: none;
+  white-space: nowrap;
+}
+
+.card-menu-list [role="menuitem"]:hover,
+.card-menu-list [role="menuitem"]:focus-visible {
+  background: var(--butter);
+}
+
+.card-menu-list [role="menuitem"]:disabled {
+  color: #a59c90;
+  background: transparent;
+}
+
+.book-card:has(.card-menu-list),
+.pile-head:has(.card-menu-list) {
+  z-index: 50;
+}
+
+/* Wide screens: each pile fans out like a deck of sample cards; hovering lifts a card. */
+@media (min-width: 900px) {
+  .swatch-book:not(.selecting) .book-cards {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 22px 0;
+    padding-left: 30px;
+  }
+
+  .swatch-book:not(.selecting) .book-card {
+    width: 158px;
+    margin-left: -30px;
+    transform: rotate(calc((var(--i) - (var(--n) - 1) / 2) * 1.2deg));
+    transform-origin: 50% 120%;
+  }
+
+  .swatch-book:not(.selecting) .book-card:hover,
+  .swatch-book:not(.selecting) .book-card:focus-within {
+    z-index: 20;
+    transform: translateY(-12px) rotate(0deg);
+    box-shadow: 6px 8px 0 var(--ink);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .swatch,
+  .book-card {
+    transition: none;
+  }
+
+  .topbar .my-paint-link.bump {
+    animation: none;
+  }
+}
+
+/* Empty swatch book */
+.book-empty {
+  text-align: center;
+  padding: 26px 16px 34px;
+  border: 2px dashed var(--line);
+  border-radius: 18px;
+}
+
+.book-empty-cards {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 16px;
+}
+
+.book-empty-cards i {
+  width: 54px;
+  height: 72px;
+  border: 2px solid var(--ink);
+  border-bottom-width: 14px;
+  border-radius: 6px;
+  background: var(--sage);
+  margin: 0 -8px;
+  box-shadow: 2px 2px 0 var(--ink);
+}
+
+.book-empty-cards i:nth-child(1) { transform: rotate(-10deg); background: var(--peach); }
+.book-empty-cards i:nth-child(3) { transform: rotate(10deg); background: var(--butter); }
+
+@media (max-width: 600px) {
+  .book-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .book-chip {
+    height: 96px;
+  }
+
+  .new-pile input {
+    width: 100%;
+  }
+
+  .new-pile {
+    width: 100%;
+  }
+
+  .book-toolbar-actions {
+    width: 100%;
+  }
+}
+
+/* ---------- Wallet: saved schemes as clipped chip stacks in a card holder ---------- */
+.wallet-slots {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 18px 16px 6px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 20px;
+  background: repeating-linear-gradient(180deg, transparent 0 calc(100% - 3px), rgba(43, 38, 34, 0.06) calc(100% - 3px) 100%), #efe6d6;
+  border: 2px solid var(--ink);
+  border-radius: 20px;
+  box-shadow: inset 0 4px 0 rgba(43, 38, 34, 0.08);
+}
+
+.scheme-card {
+  position: relative;
+  background: var(--card);
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+  box-shadow: 3px 4px 0 var(--ink);
+  padding: 14px 14px 10px;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto auto;
+  gap: 4px 14px;
+  min-width: 0;
+  transform: rotate(calc((var(--i) - 1) * 0.6deg));
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.scheme-card:nth-child(even) {
+  transform: rotate(0.5deg);
+}
+
+.scheme-card:hover,
+.scheme-card:focus-within {
+  transform: translateY(-4px);
+  box-shadow: 4px 8px 0 var(--ink);
+  z-index: 5;
+}
+
+.scheme-card.dragging {
+  opacity: 0.6;
+}
+
+.scheme-card.active {
+  outline: 3px solid var(--tomato);
+  outline-offset: 3px;
+}
+
+.scheme-card-open {
+  grid-row: 1 / span 2;
+  border: 0;
+  background: transparent;
+  padding: 6px 6px 0 0;
+  box-shadow: none;
+  cursor: pointer;
+  min-height: 0;
+}
+
+.scheme-card-open:focus-visible {
+  outline: 3px solid var(--tomato);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+.chip-stack {
+  position: relative;
+  display: block;
+  width: 96px;
+  height: 112px;
+}
+
+.chip-stack i {
+  position: absolute;
+  left: calc(var(--j) * 9px);
+  top: calc(var(--j) * 4px);
+  width: 56px;
+  height: 80px;
+  border: 2px solid var(--ink);
+  border-bottom-width: 14px;
+  border-bottom-color: #fff;
+  border-radius: 6px;
+  box-shadow: 0 0 0 0 var(--ink), 2px 2px 0 var(--ink);
+  transform: rotate(calc((var(--j) - (var(--k) - 1) / 2) * 5deg));
+  transform-origin: 50% 100%;
+}
+
+.bulldog-clip {
+  position: absolute;
+  left: 18px;
+  top: -6px;
+  width: 30px;
+  height: 14px;
+  background: linear-gradient(#a7acb1, #6e7378);
+  border: 2px solid var(--ink);
+  border-radius: 4px 4px 2px 2px;
+  z-index: 2;
+}
+
+.scheme-card-label {
+  min-width: 0;
+}
+
+.name-tag {
+  display: inline-block;
+  margin: 2px 0 6px;
+  padding: 3px 12px 3px 16px;
+  background: var(--butter);
+  border: 2px solid var(--ink);
+  border-radius: 4px 999px 999px 4px;
+  font-family: "Iowan Old Style", Georgia, serif;
+  font-size: 17px;
+  line-height: 1.25;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  position: relative;
+}
+
+.name-tag::before {
+  content: "";
+  position: absolute;
+  left: 5px;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  margin-top: -3px;
+  border-radius: 50%;
+  background: var(--paper);
+  border: 1.5px solid var(--ink);
+}
+
+.scheme-card .saved-meta {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+.saved-colours {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  color: var(--ink-soft);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+
+.scheme-card-tools {
+  grid-column: 2;
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  align-items: center;
+}
+
+.scheme-card-tools .drag-handle {
+  width: 34px;
+  height: 34px;
+  min-height: 34px;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--ink);
+  padding: 0;
+  display: grid;
+  place-items: center;
+  cursor: grab;
+  touch-action: none;
+}
+
+.scheme-card:has(.card-menu-list) {
+  z-index: 50;
+}
+
+.scheme-card .rename-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.scheme-card .rename-form input {
+  min-height: 40px;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  padding: 0 10px;
+  font: inherit;
+  width: 100%;
+}
+
+.wallet-empty-holder {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.wallet-empty-holder i {
+  width: 120px;
+  height: 22px;
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  background: #efe6d6;
+}
+
+@media (max-width: 600px) {
+  .wallet-slots {
+    grid-template-columns: 1fr;
+    padding: 14px 10px 4px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scheme-card {
+    transition: none;
+  }
+}
+
+/* ---------- Stage 1 polish ---------- */
+.book-toolbar button,
+.new-pile button {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.book-toolbar button.primary {
+  background: var(--ink);
+  color: #fff;
+}
+
+.book-toolbar button:disabled,
+.new-pile button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* Wide screens: a gentler fan, so every card's tools stay visible. */
+@media (min-width: 900px) {
+  .swatch-book:not(.selecting) .book-cards {
+    gap: 22px 0;
+    padding-left: 8px;
+  }
+
+  .swatch-book:not(.selecting) .book-card {
+    margin-left: -8px;
+    transform: rotate(calc((var(--i) - (var(--n) - 1) / 2) * 1.6deg));
+  }
+}
+
+/* Wallet name tags: smaller, so names wrap less. */
+.name-tag {
+  font-size: 15px;
+}
+
+.scheme-card {
+  grid-template-columns: 104px 1fr;
+}
+
+.wallet-slots {
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+}
+
+/* Phones: About colour lives in the footer, so the top bar keeps My paint and Settings in view. */
+@media (max-width: 600px) {
+  .topbar .about-link {
+    display: none;
+  }
+
+  .wallet-slots {
+    grid-template-columns: 1fr;
+  }
+}

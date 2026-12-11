@@ -108,13 +108,26 @@ describe('finding a colour', () => {
     expect(screen.getByText(`${blues} colours`)).toBeInTheDocument()
   })
 
-  test('Save marks the paint as saved and shows a toast', async () => {
+  test('Take a card puts the paint in the swatch book, tags the chip and counts it in the menu', async () => {
     const { user } = renderApp()
     await user.type(screen.getByLabelText('Search by name or number'), 'Hague')
-    await user.click(screen.getByRole('button', { name: 'Save' }))
-    expect(screen.getByRole('status')).toHaveTextContent('Hague Blue saved')
-    expect(screen.getByRole('button', { name: 'Saved' })).toBeInTheDocument()
-    expect(JSON.parse(localStorage.getItem('pc-favourites'))).toContain('farrow-ball-hague-blue')
+    await user.click(screen.getByRole('button', { name: 'Take a card of Hague Blue' }))
+    expect(screen.getByRole('status')).toHaveTextContent('Hague Blue is in your swatch book')
+    expect(screen.getByRole('button', { name: 'Put back Hague Blue' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByText('In your swatch book')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'My paint (1)' })).toBeInTheDocument()
+    expect(JSON.parse(localStorage.getItem('pc-swatchbook')).cards).toEqual([{ id: 'farrow-ball-hague-blue', pile: null }])
+  })
+
+  test('Put back removes the card, and Undo puts it back', async () => {
+    const { user } = renderApp()
+    await user.type(screen.getByLabelText('Search by name or number'), 'Hague')
+    await user.click(screen.getByRole('button', { name: 'Take a card of Hague Blue' }))
+    await user.click(screen.getByRole('button', { name: 'Put back Hague Blue' }))
+    expect(screen.getByRole('status')).toHaveTextContent('Hague Blue put back')
+    expect(JSON.parse(localStorage.getItem('pc-swatchbook')).cards).toEqual([])
+    await user.click(within(screen.getByRole('status')).getByRole('button', { name: 'Undo' }))
+    expect(screen.getByRole('button', { name: 'Put back Hague Blue' })).toBeInTheDocument()
   })
 })
 
@@ -507,71 +520,90 @@ describe('example brand mode', () => {
 })
 
 
-describe('saved schemes', () => {
-  const cards = () => screen.queryAllByRole('listitem').filter(li => li.classList.contains('saved-card'))
-  const goSettings = (user) => user.click(within(screen.getByRole('navigation', { name: 'Main navigation' })).getByRole('button', { name: 'Settings' }))
+describe('wallet (saved schemes)', () => {
+  const cards = () => screen.queryAllByRole('listitem').filter(li => li.classList.contains('scheme-card'))
+  const names = () => cards().map(c => within(c).getByRole('heading').textContent)
+  const goWallet = (user) => user.click(within(screen.getByRole('navigation', { name: 'Main navigation' })).getByRole('button', { name: /^My paint/ }))
+  const menu = async (user, name, item) => {
+    await user.click(screen.getByRole('button', { name: `Options for ${name}` }))
+    await user.click(screen.getByRole('menuitem', { name: item }))
+  }
 
-  test('create from the settings page, with a preview of every section', async () => {
-    const { user } = renderApp({ hash: '#settings', mainId: 'farrow-ball-hague-blue' })
-    expect(screen.getByText('No saved schemes yet.')).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'New scheme from current' }))
-    expect(cards()).toHaveLength(1)
-    const preview = within(cards()[0]).getByRole('img', { name: /^Preview: Walls 60% Hague Blue/ })
-    expect(preview.querySelectorAll('i')).toHaveLength(7)
-    expect(within(cards()[0]).getByRole('heading', { name: 'Scheme 1' })).toBeInTheDocument()
+  test('empty wallet points you at building a scheme', async () => {
+    const { user } = renderApp({ hash: '#saved', mainId: 'farrow-ball-hague-blue' })
+    expect(screen.getByRole('tab', { name: /Wallet/ })).toHaveAttribute('aria-selected', 'true')
+    expect(screen.getByText('No schemes yet.')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Build a scheme' }))
+    expect(heading('Your scheme')).toBeInTheDocument()
   })
 
-  test('Save scheme on the scheme page adds a new saved scheme each time', async () => {
+  test('Save scheme names it after the room and colour, and View opens the wallet', async () => {
+    localStorage.setItem('pc-roomtype', 'Living room')
     const { user } = renderApp({ hash: '#scheme', mainId: 'farrow-ball-hague-blue' })
     await user.click(screen.getByRole('button', { name: 'Save scheme' }))
-    expect(screen.getByRole('status')).toHaveTextContent('Saved as Scheme 1')
-    await user.click(screen.getByRole('button', { name: 'Save scheme' }))
-    await goSettings(user)
-    expect(cards().map(c => c.getAttribute('aria-label'))).toEqual(['Scheme 1', 'Scheme 2'])
+    expect(screen.getByRole('status')).toHaveTextContent('Saved to your wallet as Living room – Hague Blue')
+    await user.click(within(screen.getByRole('status')).getByRole('button', { name: 'View' }))
+    expect(heading('My paint')).toBeInTheDocument()
+    expect(names()).toEqual(['Living room – Hague Blue'])
+    expect(cards()[0]).toHaveTextContent('Living room')
+    expect(within(cards()[0]).getByRole('button', { name: /^Open Living room – Hague Blue: Walls 60% Hague Blue/ })).toBeInTheDocument()
+    expect(cards()[0].querySelectorAll('.chip-stack i')).toHaveLength(5)
   })
 
-  test('rename with Enter, and Cancel keeps the old name', async () => {
-    const { user } = renderApp({ hash: '#settings', mainId: 'farrow-ball-hague-blue' })
-    await user.click(screen.getByRole('button', { name: 'New scheme from current' }))
-    await user.click(screen.getByRole('button', { name: 'Rename' }))
-    const input = screen.getByLabelText('Scheme name')
-    await user.clear(input)
-    await user.type(input, 'Living room blues{Enter}')
-    expect(screen.getByRole('heading', { name: 'Living room blues' })).toBeInTheDocument()
+  test('once saved, the scheme page offers Update saved scheme and Save as new', async () => {
+    const { user } = renderApp({ hash: '#scheme', mainId: 'farrow-ball-hague-blue' })
+    await user.click(screen.getByRole('button', { name: 'Save scheme' }))
+    expect(screen.queryByRole('button', { name: 'Save scheme' })).toBeNull()
+    await user.click(screen.getAllByRole('button', { name: 'Remove fabrics' })[0])
+    await user.click(screen.getByRole('button', { name: 'Update saved scheme' }))
+    expect(JSON.parse(localStorage.getItem('pc-saved'))).toHaveLength(1)
+    expect(JSON.parse(localStorage.getItem('pc-saved'))[0].sections).toHaveLength(6)
+    await user.click(screen.getByRole('button', { name: 'Save as new' }))
+    const saved = JSON.parse(localStorage.getItem('pc-saved'))
+    expect(saved.map(x => x.name)).toEqual(['My room – Hague Blue', 'My room – Hague Blue 2'])
+  })
 
-    await user.click(screen.getByRole('button', { name: 'Rename' }))
+  test('Undo after Update saved scheme restores the old colours', async () => {
+    const { user } = renderApp({ hash: '#scheme', mainId: 'farrow-ball-hague-blue' })
+    await user.click(screen.getByRole('button', { name: 'Save scheme' }))
+    await user.click(screen.getAllByRole('button', { name: 'Remove fabrics' })[0])
+    await user.click(screen.getByRole('button', { name: 'Update saved scheme' }))
+    await user.click(within(screen.getByRole('status')).getByRole('button', { name: 'Undo' }))
+    expect(JSON.parse(localStorage.getItem('pc-saved'))[0].sections).toHaveLength(7)
+  })
+
+  test('rename with Enter, Cancel keeps the old name, blank names are ignored', async () => {
+    const { user } = renderApp({ hash: '#scheme', mainId: 'farrow-ball-hague-blue' })
+    await user.click(screen.getByRole('button', { name: 'Save scheme' }))
+    await goWallet(user)
+    await menu(user, 'My room – Hague Blue', 'Rename')
+    await user.clear(screen.getByLabelText('Scheme name'))
+    await user.type(screen.getByLabelText('Scheme name'), 'Living room blues{Enter}')
+    expect(names()).toEqual(['Living room blues'])
+
+    await menu(user, 'Living room blues', 'Rename')
     await user.clear(screen.getByLabelText('Scheme name'))
     await user.type(screen.getByLabelText('Scheme name'), 'Nope')
     await user.click(screen.getByRole('button', { name: 'Cancel' }))
-    expect(screen.getByRole('heading', { name: 'Living room blues' })).toBeInTheDocument()
-  })
+    expect(names()).toEqual(['Living room blues'])
 
-  test('blank names are ignored', async () => {
-    const { user } = renderApp({ hash: '#settings', mainId: 'farrow-ball-hague-blue' })
-    await user.click(screen.getByRole('button', { name: 'New scheme from current' }))
-    await user.click(screen.getByRole('button', { name: 'Rename' }))
+    await menu(user, 'Living room blues', 'Rename')
     await user.clear(screen.getByLabelText('Scheme name'))
     await user.click(screen.getByRole('button', { name: 'Save name' }))
-    expect(screen.getByRole('heading', { name: 'Scheme 1' })).toBeInTheDocument()
+    expect(names()).toEqual(['Living room blues'])
   })
 
   test('saved in the browser and still there after reload', async () => {
-    const { user, unmount } = renderApp({ hash: '#settings', mainId: 'farrow-ball-hague-blue' })
-    await user.click(screen.getByRole('button', { name: 'New scheme from current' }))
-    await user.click(screen.getByRole('button', { name: 'Rename' }))
-    await user.clear(screen.getByLabelText('Scheme name'))
-    await user.type(screen.getByLabelText('Scheme name'), 'Hallway{Enter}')
-    const stored = JSON.parse(localStorage.getItem('pc-saved'))
-    expect(stored).toHaveLength(1)
-    expect(stored[0]).toMatchObject({ name: 'Hallway', mainId: 'farrow-ball-hague-blue' })
+    const { user, unmount } = renderApp({ hash: '#scheme', mainId: 'farrow-ball-hague-blue' })
+    await user.click(screen.getByRole('button', { name: 'Save scheme' }))
+    expect(JSON.parse(localStorage.getItem('pc-saved'))[0]).toMatchObject({ name: 'My room – Hague Blue', mainId: 'farrow-ball-hague-blue' })
     unmount()
-
-    history.replaceState(null, '', '/#settings')
+    history.replaceState(null, '', '/#saved')
     render(<App />)
-    expect(screen.getByRole('heading', { name: 'Hallway' })).toBeInTheDocument()
+    expect(names()).toEqual(['My room – Hague Blue'])
   })
 
-  test('Open restores the saved scheme, including removed sections and swaps', async () => {
+  test('opening a scheme restores it, including removed sections and swaps', async () => {
     const { user, container } = renderApp({ hash: '#scheme', mainId: 'farrow-ball-hague-blue' })
     await user.click(screen.getAllByRole('button', { name: 'Remove windows' })[0])
     await user.click(screen.getByRole('button', { name: /Floor: .*Swap colour/ }))
@@ -579,47 +611,151 @@ describe('saved schemes', () => {
     await user.click(screen.getByRole('button', { name: 'Save scheme' }))
     const savedNames = [...container.querySelectorAll('.scheme-bar .tile-main strong')].map(s => s.textContent)
 
-    // Change the live scheme, then reopen the saved one.
     await user.click(screen.getByRole('button', { name: 'Add windows back' }))
-    await goSettings(user)
-    await user.click(screen.getByRole('button', { name: 'Open' }))
-
+    await goWallet(user)
+    await user.click(screen.getByRole('button', { name: /^Open My room – Hague Blue/ }))
     expect(heading('Your scheme')).toBeInTheDocument()
     expect([...container.querySelectorAll('.scheme-bar .tile-main strong')].map(s => s.textContent)).toEqual(savedNames)
     expect(savedNames).toContain('Walnut')
+    expect(screen.getByRole('button', { name: 'Update saved scheme' })).toBeInTheDocument()
   })
 
-  test('Update with current overwrites the saved colours', async () => {
-    const { user } = renderApp({ hash: '#settings', mainId: 'farrow-ball-hague-blue' })
-    await user.click(screen.getByRole('button', { name: 'New scheme from current' }))
-    await user.click(within(progress()).getByRole('button', { name: /Scheme/ }))
-    await user.click(screen.getAllByRole('button', { name: 'Remove fabrics' })[0])
-    await goSettings(user)
-    await user.click(screen.getByRole('button', { name: 'Update with current' }))
-    expect(within(cards()[0]).getByRole('img').querySelectorAll('i')).toHaveLength(6)
-  })
+  test('duplicate, reorder and delete with Undo', async () => {
+    const { user } = renderApp({ hash: '#scheme', mainId: 'farrow-ball-hague-blue' })
+    await user.click(screen.getByRole('button', { name: 'Save scheme' }))
+    await goWallet(user)
+    await menu(user, 'My room – Hague Blue', 'Duplicate')
+    expect(names()).toEqual(['My room – Hague Blue', 'My room – Hague Blue copy'])
 
-  test('delete removes a scheme', async () => {
-    const { user } = renderApp({ hash: '#settings', mainId: 'farrow-ball-hague-blue' })
-    await user.click(screen.getByRole('button', { name: 'New scheme from current' }))
-    await user.click(screen.getByRole('button', { name: 'New scheme from current' }))
-    await user.click(screen.getByRole('button', { name: 'Delete Scheme 1' }))
-    expect(cards().map(c => c.getAttribute('aria-label'))).toEqual(['Scheme 2'])
+    await menu(user, 'My room – Hague Blue copy', 'Move up')
+    expect(names()).toEqual(['My room – Hague Blue copy', 'My room – Hague Blue'])
+    screen.getByRole('button', { name: 'Move My room – Hague Blue copy' }).focus()
+    await user.keyboard('{ArrowDown}')
+    expect(names()).toEqual(['My room – Hague Blue', 'My room – Hague Blue copy'])
+
+    await menu(user, 'My room – Hague Blue', 'Delete')
+    expect(names()).toEqual(['My room – Hague Blue copy'])
     expect(JSON.parse(localStorage.getItem('pc-saved'))).toHaveLength(1)
+    await user.click(within(screen.getByRole('status')).getByRole('button', { name: 'Undo' }))
+    expect(names()).toEqual(['My room – Hague Blue', 'My room – Hague Blue copy'])
   })
 
-  test('new names never clash after a delete', async () => {
-    const { user } = renderApp({ hash: '#settings', mainId: 'farrow-ball-hague-blue' })
-    for (let i = 0; i < 2; i++) await user.click(screen.getByRole('button', { name: 'New scheme from current' }))
-    await user.click(screen.getByRole('button', { name: 'Delete Scheme 1' }))
-    await user.click(screen.getByRole('button', { name: 'New scheme from current' }))
-    const names = cards().map(c => c.getAttribute('aria-label'))
-    expect(new Set(names).size).toBe(names.length)
+  test('Settings no longer has a saved schemes section', () => {
+    renderApp({ hash: '#settings', mainId: 'farrow-ball-hague-blue' })
+    expect(screen.queryByRole('heading', { name: 'Saved schemes' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'New scheme from current' })).toBeNull()
+  })
+})
+
+describe('swatch book', () => {
+  const take = async (user, query, name) => {
+    await user.clear(screen.getByLabelText('Search by name or number'))
+    await user.type(screen.getByLabelText('Search by name or number'), query)
+    await user.click(screen.getByRole('button', { name: `Take a card of ${name}` }))
+  }
+  const openBook = async (user) => {
+    await user.click(within(screen.getByRole('navigation', { name: 'Main navigation' })).getByRole('button', { name: /^My paint/ }))
+    await user.click(screen.getByRole('tab', { name: /Swatch book/ }))
+  }
+  const bookNames = (container) => [...container.querySelectorAll('.book-card .book-label strong')].map(s => s.textContent)
+  const menu = async (user, name, item) => {
+    await user.click(screen.getByRole('button', { name: `Options for ${name}` }))
+    await user.click(screen.getByRole('menuitem', { name: item }))
+  }
+
+  test('empty swatch book invites you to pick up cards', async () => {
+    const { user } = renderApp({ hash: '#saved' })
+    await user.click(screen.getByRole('tab', { name: /Swatch book/ }))
+    expect(screen.getByText(/Your swatch book's empty/)).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Browse colours' }))
+    expect(heading('A colour you like')).toBeInTheDocument()
   })
 
-  test('cannot create a scheme without a paint', () => {
-    renderApp({ hash: '#settings' })
-    expect(screen.getByRole('button', { name: 'New scheme from current' })).toBeDisabled()
+  test('colours saved with the old Save button move in as loose cards', async () => {
+    localStorage.setItem('pc-favourites', JSON.stringify(['farrow-ball-hague-blue', 'farrow-ball-pigeon']))
+    const { user, container } = renderApp({ hash: '#saved' })
+    await user.click(screen.getByRole('tab', { name: /Swatch book/ }))
+    expect(bookNames(container)).toEqual(['Hague Blue', 'Pigeon'])
+    expect(screen.getByRole('button', { name: 'My paint (2)' })).toBeInTheDocument()
+  })
+
+  test('cards show their brand, open details, and can be shown full screen', async () => {
+    const { user, container } = renderApp()
+    await take(user, 'Hague', 'Hague Blue')
+    await openBook(user)
+    expect(container.querySelector('.book-card')).toHaveTextContent('Farrow & Ball')
+    await user.click(screen.getByRole('button', { name: 'Details for Hague Blue, Farrow & Ball' }))
+    expect(screen.getByRole('dialog', { name: 'Colour inspector' })).toHaveTextContent('Hague Blue')
+    await user.click(screen.getByRole('button', { name: 'Close' }))
+    await menu(user, 'Hague Blue', 'Show full screen')
+    expect(container.querySelector('.fullscreen')).toBeInTheDocument()
+  })
+
+  test('piles: add, move cards in, rename, and delete keeps the cards', async () => {
+    const { user, container } = renderApp()
+    await take(user, 'Hague', 'Hague Blue')
+    await take(user, 'Pigeon', 'Pigeon')
+    await openBook(user)
+    await user.type(screen.getByLabelText('New pile name'), 'Bedroom')
+    await user.click(screen.getByRole('button', { name: 'Add pile' }))
+    const bedroom = () => screen.getByRole('region', { name: /^Bedroom/ })
+    expect(within(bedroom()).getByText(/No cards in this pile yet/)).toBeInTheDocument()
+    await menu(user, 'Pigeon', 'Move to Bedroom')
+    expect(within(bedroom()).getByText('Pigeon')).toBeInTheDocument()
+    expect(within(screen.getByRole('region', { name: /^Loose cards/ })).getByText('Hague Blue')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Pile options for Bedroom' }))
+    await user.click(screen.getByRole('menuitem', { name: 'Rename pile' }))
+    await user.clear(screen.getByLabelText('Pile name'))
+    await user.type(screen.getByLabelText('Pile name'), 'Main bedroom{Enter}')
+    expect(screen.getByRole('region', { name: /^Main bedroom/ })).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Pile options for Main bedroom' }))
+    await user.click(screen.getByRole('menuitem', { name: 'Delete pile' }))
+    expect(screen.queryByRole('region', { name: /^Main bedroom/ })).toBeNull()
+    expect(bookNames(container)).toEqual(['Hague Blue', 'Pigeon'])
+  })
+
+  test('reorder with the menu and the arrow keys; remove with Undo', async () => {
+    const { user, container } = renderApp()
+    await take(user, 'Hague', 'Hague Blue')
+    await take(user, 'Pigeon', 'Pigeon')
+    await openBook(user)
+    await menu(user, 'Pigeon', 'Move up')
+    expect(bookNames(container)).toEqual(['Pigeon', 'Hague Blue'])
+    screen.getByRole('button', { name: 'Move Pigeon' }).focus()
+    await user.keyboard('{ArrowRight}')
+    expect(bookNames(container)).toEqual(['Hague Blue', 'Pigeon'])
+    await menu(user, 'Hague Blue', 'Remove from swatch book')
+    expect(bookNames(container)).toEqual(['Pigeon'])
+    await user.click(within(screen.getByRole('status')).getByRole('button', { name: 'Undo' }))
+    expect(bookNames(container)).toEqual(['Hague Blue', 'Pigeon'])
+  })
+
+  test('lay out a scheme from chosen cards: first is the main walls, the rest are locked in', async () => {
+    const { user } = renderApp()
+    await take(user, 'Hague', 'Hague Blue')
+    await take(user, 'Pigeon', 'Pigeon')
+    await take(user, 'Setting Plaster', 'Setting Plaster')
+    await openBook(user)
+    await user.click(screen.getByRole('button', { name: 'Lay out a scheme from these cards' }))
+    expect(screen.getByRole('button', { name: 'Lay out scheme' })).toBeDisabled()
+    await user.click(screen.getByRole('checkbox', { name: 'Choose Pigeon, Farrow & Ball' }))
+    await user.click(screen.getByRole('checkbox', { name: 'Choose Setting Plaster, Farrow & Ball' }))
+    await user.click(screen.getByRole('button', { name: 'Lay out scheme (2)' }))
+    expect(heading('Your scheme')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /^Walls 60%: Pigeon/ })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /^Other walls 30%: Setting Plaster/ })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Unlock other walls 30%' })).toHaveAttribute('aria-pressed', 'true')
+  })
+
+  test('Take a card from the colour details panel', async () => {
+    const { user } = renderApp()
+    await user.type(screen.getByLabelText('Search by name or number'), 'Hague')
+    await user.click(screen.getByRole('button', { name: HAGUE }))
+    const dialog = screen.getByRole('dialog', { name: 'Colour inspector' })
+    await user.click(within(dialog).getByRole('button', { name: 'Take a card' }))
+    expect(within(dialog).getByRole('button', { name: 'Put back' })).toHaveAttribute('aria-pressed', 'true')
   })
 })
 
@@ -827,7 +963,7 @@ describe('inspector', () => {
     const { user, container } = renderApp()
     await user.type(screen.getByLabelText('Search by name or number'), 'Hague')
     await user.click(screen.getByRole('button', { name: HAGUE }))
-    await user.click(screen.getByRole('button', { name: 'Full screen' }))
+    await user.click(screen.getByRole('button', { name: 'Show full screen' }))
     expect(container.querySelector('.fullscreen')).toBeInTheDocument()
 
     await user.keyboard('{Escape}')
@@ -1097,13 +1233,13 @@ describe('Instagram real rooms', () => {
 })
 
 describe('review fixes', () => {
-  test('Undo on the toast really undoes saving a paint', async () => {
+  test('Undo on the toast really undoes taking a card', async () => {
     const { user } = renderApp()
     await user.type(screen.getByLabelText('Search by name or number'), 'Hague')
-    await user.click(screen.getByRole('button', { name: 'Save' }))
-    expect(JSON.parse(localStorage.getItem('pc-favourites'))).toContain('farrow-ball-hague-blue')
+    await user.click(screen.getByRole('button', { name: 'Take a card of Hague Blue' }))
+    expect(JSON.parse(localStorage.getItem('pc-swatchbook')).cards).toHaveLength(1)
     await user.click(within(screen.getByRole('status')).getByRole('button', { name: 'Undo' }))
-    expect(JSON.parse(localStorage.getItem('pc-favourites'))).not.toContain('farrow-ball-hague-blue')
+    expect(JSON.parse(localStorage.getItem('pc-swatchbook')).cards).toHaveLength(0)
     expect(screen.getByRole('status')).toBeEmptyDOMElement()
   })
 
@@ -1122,8 +1258,8 @@ describe('review fixes', () => {
     render(<App />)
     await user.click(screen.getByRole('button', { name: 'Start' }))
     await user.type(screen.getByLabelText('Search by name or number'), 'Hague')
-    await user.click(screen.getByRole('button', { name: 'Save' }))
-    expect(screen.getByRole('status')).toHaveTextContent('Hague Blue saved')
+    await user.click(screen.getByRole('button', { name: 'Take a card of Hague Blue' }))
+    expect(screen.getByRole('status')).toHaveTextContent('Hague Blue is in your swatch book')
   })
 
   test('the colour details panel takes focus, keeps Tab inside and gives focus back', async () => {
