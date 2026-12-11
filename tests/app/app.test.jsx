@@ -521,9 +521,11 @@ describe('share on WhatsApp', () => {
     delete navigator.share
   })
 
-  test('button is styled to show on phones only', () => {
+  test('the scheme ends with a one-sentence summary, then Save and Share', () => {
     renderApp({ hash: '#scheme', mainId: 'farrow-ball-hague-blue' })
-    expect(screen.getByRole('button', { name: 'Share on WhatsApp' })).toHaveClass('whatsApp')
+    expect(screen.getByText(/^Hague Blue walls, with .+ on the other walls and an? .+ accent/)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Save scheme' })).toHaveClass('primary')
+    expect(screen.getByRole('button', { name: 'Share on WhatsApp' })).toBeInTheDocument()
   })
 })
 

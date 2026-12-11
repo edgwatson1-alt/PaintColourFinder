@@ -4,6 +4,7 @@ import { LIGHT } from '../../domain/colour/scheme.js'
 import { COMPASS_POINTS, orientationName } from '../../domain/room.js'
 import { moveKeyTo, neighbourKey, SCHEME_ROLES, usedPaintIds, visibleRoles } from '../../domain/scheme/roles.js'
 import * as Session from '../../domain/scheme/session.js'
+import { schemeSummary } from '../../domain/scheme/summary.js'
 import { roomPreviewPrompt } from '../../share/roomPreview.js'
 import { shareSchemeToWhatsApp } from '../../share/schemeImage.js'
 import { usePersistentState } from '../../state/usePersistentState.js'
@@ -18,7 +19,6 @@ import { schemeSaver } from './saveScheme.js'
 import { SchemeStrip } from './SchemeStrip.jsx'
 import { SchemeTile } from './SchemeTile.jsx'
 import { useChangedColours } from './useChangedColours.js'
-import { cx } from '../../ui/cx.js'
 import styles from './SchemePage.module.css'
 
 function ExampleControls({ sameBrand, setSameBrand, onAnother }) {
@@ -62,7 +62,9 @@ function RemovedRoles({ removed, onRestore }) {
   return <p className={styles.removed}>Removed: {SCHEME_ROLES.filter(r => removed.includes(r.key)).map(r => <button key={r.key} className="pill" onClick={() => onRestore(r.key)}>Add {r.bar.toLowerCase()} back</button>)}</p>
 }
 
-function SchemeActions({ title, scheme, roles, saver, onExplore }) {
+// The end of the scheme: one sentence that sums it up, big Save and Share buttons,
+// then the smaller ways on (explore more colours, print).
+function SchemeActions({ title, scheme, roles, session, saver, onExplore }) {
   const share = () => shareSchemeToWhatsApp({
     title,
     subtitle: `Built around ${scheme.main.name} (${scheme.main.brandName})`,
@@ -70,12 +72,18 @@ function SchemeActions({ title, scheme, roles, saver, onExplore }) {
   })
   return (
     <div className={styles.actions}>
-      <button className={cx('pill', styles.whatsApp)} onClick={share}>Share on WhatsApp</button>
-      <button className="primary" onClick={onExplore}>Explore more colours</button>
-      {saver.active
-        ? <><button className="pill" onClick={saver.updateActive}>Update saved scheme</button><button className="pill" onClick={saver.saveNew}>Save as new</button></>
-        : <button className="pill" onClick={saver.saveNew}>Save scheme</button>}
-      <button className="text-link" onClick={() => window.print()}>Print / Save as PDF</button>
+      <p className={styles.summary}>{schemeSummary(scheme, session)}</p>
+      <div className={styles.bigActions}>
+        {saver.active
+          ? <button className="primary" onClick={saver.updateActive}>Update saved scheme</button>
+          : <button className="primary" onClick={saver.saveNew}>Save scheme</button>}
+        <button className="pill" onClick={share}>Share on WhatsApp</button>
+      </div>
+      <div className={styles.moreActions}>
+        <button className="pill" onClick={onExplore}>Explore more colours</button>
+        {saver.active && <button className="text-link" onClick={saver.saveNew}>Save as new</button>}
+        <button className="text-link" onClick={() => window.print()}>Print / Save as PDF</button>
+      </div>
     </div>
   )
 }
@@ -141,7 +149,7 @@ function SchemeBoard({ scheme, session, update, roles, setOrder, savedSchemes, s
       roles: roles.map(r => ({ key: r.key, paint: scheme[r.key], kept: scheme.why[r.key]?.method === 'Keeping list' })),
       roomType: session.roomType, orientation: session.orientation, drench,
     })} />}
-    <SchemeActions title={title} scheme={scheme} roles={roles} saver={saver} onExplore={actions.explore} />
+    <SchemeActions title={title} scheme={scheme} roles={roles} session={session} saver={saver} onExplore={actions.explore} />
     <PrintSheet title={title} scheme={scheme} roles={roles} roomType={session.roomType} orientation={session.orientation} />
   </>
 }

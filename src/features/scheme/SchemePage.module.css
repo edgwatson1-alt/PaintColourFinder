@@ -72,14 +72,21 @@
 
 .removed button { min-height: 36px; padding: 0 18px; border-style: dashed; }
 
+/* The end of the scheme: a summary sentence, big Save and Share, then smaller actions. */
 .actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin: 18px 0 16px;
+  display: grid;
+  gap: 14px;
+  margin: 24px 0 16px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
 }
 
-.whatsApp { display: none; }
+.summary { max-width: 60ch; margin: 0; font-family: var(--display); font-size: 20px; line-height: 1.35; }
+
+.bigActions { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 260px)); gap: 12px; }
+.bigActions button { min-height: 56px; }
+
+.moreActions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
 
 /* Wide screens: the page breaks out of the 960px column so seven cards fit. */
 @media (min-width: 1001px) {
@@ -118,7 +125,8 @@
   }
 
   .removed { margin-top: 10px; }
-  .whatsApp { display: inline-flex; align-items: center; justify-content: center; }
+  .actions { padding: 18px 12px 0; }
+  .bigActions { grid-template-columns: 1fr; }
 }
 
 @media (prefers-reduced-motion: reduce) {
