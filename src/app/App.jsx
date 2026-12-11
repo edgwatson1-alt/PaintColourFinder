@@ -6,6 +6,7 @@ import { todaysColour } from '../domain/swatchBook/todaysColour.js'
 import * as Session from '../domain/scheme/session.js'
 import { useBrandChoice } from '../state/useBrandChoice.js'
 import { useHashRoute } from '../state/useHashRoute.js'
+import { useInstallNudge } from '../state/useInstallNudge.js'
 import { useOverlays } from '../state/useOverlays.js'
 import { usePersistentState } from '../state/usePersistentState.js'
 import { useSchemeSession } from '../state/useSchemeSession.js'
@@ -26,6 +27,7 @@ import { SettingsPage } from '../features/settings/SettingsPage.jsx'
 import { SwatchBookPage } from '../features/swatchBook/SwatchBookPage.jsx'
 import { WallPage } from '../features/wall/WallPage.jsx'
 import { BackToTop, CompareTray, FullScreenColour, NotFound, SiteFooter, ThumbBar, Toast } from './Overlays.jsx'
+import { InstallPrompt } from './InstallPrompt.jsx'
 import { Primer } from './Primer.jsx'
 import { ProgressSteps } from './ProgressSteps.jsx'
 import { TopBar } from './TopBar.jsx'
@@ -47,6 +49,7 @@ export default function App() {
   const overlays = useOverlays()
   const tips = useTips()
   const isMobile = useIsMobile()
+  const installNudge = useInstallNudge()
   const [compare, setCompare] = useState([]) // for this visit only; the swatch book is where colours are kept
   const [expert, setExpert] = useState(false)
   const [primer, setPrimer] = useState(() => readText(KEYS.primer) !== 'done')
@@ -72,6 +75,7 @@ export default function App() {
   const viewSchemes = () => { setBookTab('schemes'); navigate('saved') }
   const layOut = (paints) => { update(Session.layOut, paints, LAYOUT_ROLES); navigate('scheme') }
   const openSaved = (saved) => { update(Session.openSaved, saved); navigate('scheme') }
+  const showInstallSteps = () => { navigate('about'); requestAnimationFrame(() => document.getElementById('install')?.scrollIntoView()) }
   const finishPrimer = () => { setPrimer(false); writeText(KEYS.primer, 'done') }
 
   const initialRoute = location.hash.slice(1)
@@ -115,6 +119,7 @@ export default function App() {
       {tuner && <ColourTuner {...tuner} paints={brands.browsedPaints} onClose={() => overlays.setTuner(null)} />}
       {fullScreen && <FullScreenColour paint={fullScreen} onClose={() => overlays.setFullScreen(null)} />}
       <Toast toast={toast} onDismiss={dismiss} />
+      <InstallPrompt nudge={installNudge} onHowTo={showInstallSteps} />
       {thumbBar && <ThumbBar label={route === 'scheme' ? 'Explore More Colours' : 'Choose this colour'} onClick={route === 'scheme' ? explore : () => navigate('colour')} />}
       <SiteFooter navigate={navigate} />
     </div>

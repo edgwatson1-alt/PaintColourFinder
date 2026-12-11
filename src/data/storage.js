@@ -39,7 +39,7 @@ export const KEYS = {
   removedRoles: 'pc-removed', activeScheme: 'pc-active-scheme', tileOrder: 'pc-order',
   brandFilter: 'pc-brands', myBrands: 'pc-my-brands',
   swatchBook: 'pc-swatchbook', savedSchemes: 'pc-saved',
-  colourView: 'pc-view', primer: 'pc-primer', tip: (id) => `pc-tip-${id}`,
+  colourView: 'pc-view', primer: 'pc-primer', installAsked: 'pc-install-asked', tip: (id) => `pc-tip-${id}`,
 }
 
 // Keys from features that have been removed: recently viewed, the remembered compare tray,

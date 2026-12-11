@@ -1,3 +1,4 @@
+import { INSTALL_STEPS } from '../../domain/install.js'
 import { FINISHES } from './finishes.js'
 import styles from './AboutPage.module.css'
 
@@ -20,6 +21,13 @@ export function AboutPage() {
         ))}
       </dl>
       <p>A popular trick is one colour in two finishes: matt on the walls and eggshell or satin on the woodwork. The colour stays the same but the sheen gives a quiet contrast.</p>
+      <h2 id="install">Install as an app</h2>
+      <p>You can keep Paint Colour Finder on your home screen like an app. It opens full screen and works without a signal.</p>
+      <ul>
+        <li><strong>Android phone:</strong> {INSTALL_STEPS.android}</li>
+        <li><strong>iPhone or iPad:</strong> {INSTALL_STEPS.iphone}</li>
+        <li><strong>Computer:</strong> {INSTALL_STEPS.computer}</li>
+      </ul>
       <h2>Limits of this tool</h2>
       <p>Painted colours vary with pigment, sheen, substrate and the light in the room. Hex values, camera pixels and on-screen matches are indicators only. Compare physical samples side by side.</p>
       <p><a href="https://en.wikipedia.org/wiki/CIELAB_color_space" target="_blank" rel="noreferrer">Read about CIELAB</a></p>

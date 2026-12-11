@@ -1,0 +1,19 @@
+/* A small card above everything at the foot of the screen. */
+.prompt {
+  position: fixed;
+  z-index: 45;
+  left: 50%;
+  bottom: calc(80px + var(--safe-bottom));
+  transform: translateX(-50%);
+  width: min(420px, calc(100vw - 24px));
+  padding: 14px 16px;
+  border: 1px solid var(--ink);
+  border-radius: 4px;
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: 0 6px 24px rgb(0 0 0 / 0.18);
+}
+
+.prompt p { margin: 0 0 12px; line-height: 1.45; }
+.buttons { display: flex; align-items: center; gap: 16px; }
+.later { padding: 0; border: 0; background: none; color: var(--ink); text-decoration: underline; }
