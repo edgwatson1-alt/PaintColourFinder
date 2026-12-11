@@ -69,7 +69,7 @@
   .nav { flex: none; align-items: center; gap: 2px; }
   .nav button { padding: 8px 5px; font-size: 14px; white-space: nowrap; }
   .about, .text { display: none; }
-  .icon { display: inline; font-size: 20px; line-height: 1; }
+  .icon { display: grid; place-items: center; }
 }
 
 @media (max-width: 370px) {
