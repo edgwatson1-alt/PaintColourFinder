@@ -144,7 +144,6 @@ function SchemeBoard({ scheme, session, update, roles, setOrder, savedSchemes, s
         oldHex={changed[r.key]} expert={expert} on={handlers(r)} />)}
     </div>
     <RemovedRoles removed={session.removedRoles} onRestore={key => update(Session.restoreRole, key)} />
-    <p className="tip">This is a 60-30-10 proportion guide. It is a convention, not an empirical rule.</p>
     {isMobile && <RoomPreview mainName={scheme.main.name} promptFor={(drench) => roomPreviewPrompt({
       roles: roles.map(r => ({ key: r.key, paint: scheme[r.key], kept: scheme.why[r.key]?.method === 'Keeping list' })),
       roomType: session.roomType, orientation: session.orientation, drench,
