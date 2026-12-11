@@ -126,18 +126,20 @@ function Compass({ value, onChange }) {
 }
 
 const MOBILE_QUERY = '(pointer: coarse) and (max-width: 900px)'
-function useIsMobile() {
-  const query = () => typeof window.matchMedia === 'function' && window.matchMedia(MOBILE_QUERY).matches
-  const [mobile, setMobile] = useState(query)
+const PHONE_WIDTH_QUERY = '(max-width: 600px)'
+function useMediaQuery(q) {
+  const query = () => typeof window.matchMedia === 'function' && window.matchMedia(q).matches
+  const [matches, setMatches] = useState(query)
   useEffect(() => {
     if (typeof window.matchMedia !== 'function') return
-    const mq = window.matchMedia(MOBILE_QUERY)
-    const onChange = () => setMobile(mq.matches)
+    const mq = window.matchMedia(q)
+    const onChange = () => setMatches(mq.matches)
     mq.addEventListener?.('change', onChange)
     return () => mq.removeEventListener?.('change', onChange)
-  }, [])
-  return mobile
+  }, [q])
+  return matches
 }
+const useIsMobile = () => useMediaQuery(MOBILE_QUERY)
 
 // Take a photo of the room and send it, with a prompt listing the scheme's paints,
 // to the user's AI tool to get an idea of how the room would look.
@@ -175,6 +177,16 @@ function RoomPreview({ prompt }) {
       <details className="room-preview-prompt"><summary>See the prompt</summary><pre>{prompt}</pre></details>
       <p className="screen-note">Your photo only leaves your phone when you send it, and goes to the app you choose. AI images are a rough idea, not an exact colour match.</p>
     </section>
+  )
+}
+
+// A one-off tip shown on first use. It points down at what comes after it.
+function Tip({ children, onDone }) {
+  return (
+    <div className="first-tip" role="note" aria-label="Tip">
+      <p><strong>Tip:</strong> {children}</p>
+      <button type="button" onClick={onDone}>Got it</button>
+    </div>
   )
 }
 
@@ -285,6 +297,8 @@ function App() {
   const [compare, setCompare] = useState([])
   const [expert, setExpert] = useState(false)
   const [confirmReset, setConfirmReset] = useState(false)
+  // Phones show the Rework button above the colours.
+  const narrow = useMediaQuery(PHONE_WIDTH_QUERY)
   const resetAllData = () => {
     removeAllAppData()
     window.location.hash = ''
@@ -314,8 +328,12 @@ function App() {
   const [filtersOpen, setFiltersOpen] = useState(false)
   const [colourView, setColourView] = useState(() => readText('pc-view') === 'fan' ? 'fan' : 'search')
   // First visit: point new users at the Filters button, once.
-  const [filtersTip, setFiltersTip] = useState(() => readText('pc-tip-filters') !== 'seen')
-  const dismissFiltersTip = () => { setFiltersTip(false); writeText('pc-tip-filters', 'seen') }
+  // First-use tips: each shows once, one at a time per page, until "Got it" (stored as pc-tip-<id>).
+  const [seenTips, setSeenTips] = useState(() => new Set(['filters', 'take', 'fan', 'swap', 'lock', 'rework', 'layout'].filter(id => readText(`pc-tip-${id}`) === 'seen')))
+  const doneTip = (id) => { setSeenTips(old => new Set(old).add(id)); writeText(`pc-tip-${id}`, 'seen') }
+  const firstTip = (ids) => ids.find(id => !seenTips.has(id))
+  const filtersTip = !seenTips.has('filters')
+  const dismissFiltersTip = () => doneTip('filters')
   const isMobile = useIsMobile()
   const [lightUnsure, setLightUnsure] = useState(false)
   const questionHeading = useRef(null)
@@ -656,7 +674,7 @@ function App() {
           <button ref={myPaintRef} className={`my-paint-link${route === 'saved' ? ' current' : ''}`} onClick={() => navigate('saved')} aria-current={route === 'saved' ? 'page' : undefined}>
             {myPaintCount ? `Swatch book (${myPaintCount})` : 'Swatch book'}
           </button>
-          <button className="about-link" onClick={() => navigate('about')}>About colour</button>
+          <button className="about-link" onClick={() => navigate('about')}>About</button>
           <button onClick={() => navigate('settings')}>Settings</button>
         </nav>
       </header>
@@ -725,6 +743,12 @@ function App() {
               <button className="next-button" onClick={() => navigate('room')}>Next: your room <span aria-hidden="true">→</span></button>
             </div>}
             {colourView === 'fan' && <div className="fan-brands">{brandChips}{brands.length > 0 && brands.length < BRANDS.length && <button onClick={() => setBrands(BRANDS.map(b => b.id))}>All brands</button>}</div>}
+            {(() => {
+              const t = firstTip(['filters', colourView === 'fan' ? 'fan' : 'take'])
+              if (t === 'take') return <Tip onDone={() => doneTip('take')}>like a colour? Tap <strong>Take a card</strong> to keep it in your swatch book. Tap the colour itself for its details.</Tip>
+              if (t === 'fan') return <Tip onDone={() => doneTip('fan')}>tap any card in the fan to see the paints behind it, with their brands. Use <strong>+</strong> to zoom in.</Tip>
+              return null
+            })()}
             {colourView === 'fan'
               ? <FanDeck paints={fanPaints} currentId={mainId} chooseLabel="See" onChoose={openInspector} />
               : searchResults.length ? <div className="paint-grid">{searchResults.map(p => <Swatch key={p.id} paint={p} selected={p.id === mainId} onOpen={openInspector} onCompare={toggleCompare} onTake={toggleCard} taken={hasCard(book, p.id)} />)}</div> : <div className="empty-state"><p>No colours match these filters.</p><button onClick={() => { setQuery(''); setFamily('all'); setBrands(BRANDS.map(b => b.id)) }}>Clear filters</button></div>}
@@ -814,7 +838,15 @@ function App() {
               </div>
             </div>}
             {!scheme && <p>Choose a paint first. <button onClick={() => navigate('colour')}>Choose a colour</button></p>}
-            {scheme && <>
+            {scheme && (() => { const reworkBar = <div className={`rework-bar${narrow ? ' rework-top' : ''}`}>
+                    <button className="rework" onClick={rework}><span aria-hidden="true">↻ </span>{scheme.reworked ? 'Try another method' : 'Rework unlocked colours'}</button>
+                    {scheme.reworked && <button onClick={undoRework}>Undo rework</button>}
+                    {scheme.reworked
+                      ? <p className="rework-note" role="note">Reworked with <strong>{scheme.method}</strong>{scheme.anchors.length ? `, blended towards ${scheme.anchors.map(a => a.matchName ? `${a.name} (${a.matchName})` : a.name).join(', ')}` : ''}. Locked colours stay as they are.</p>
+                      : <span className="rework-hint">Lock the colours you want to keep, then rework the rest using the colour-wheel methods from Explore.</span>}
+                  </div>
+              return <>
+              {narrow && reworkBar}
               <div className="scheme-top">
                 <Compass value={orientation} onChange={setOrientation} />
                 <div className="scheme-light">
@@ -823,15 +855,16 @@ function App() {
                     ? <p role="note" className="light-note"><strong>{ORIENTATIONS[orientation][0]}-facing.</strong> {LIGHT[orientation].note}</p>
                     : <p className="light-note">Click the compass to say which way the main window faces. Unlocked colours adjust to suit the light.</p>}
                   {roomType && <p className="room-type-note"><strong>Room:</strong> {roomType}</p>}
-                  <div className="rework-bar">
-                    <button className="rework" onClick={rework}>{scheme.reworked ? 'Try another method' : 'Rework unlocked colours'}</button>
-                    {scheme.reworked && <button onClick={undoRework}>Undo rework</button>}
-                    {scheme.reworked
-                      ? <p className="rework-note" role="note">Reworked with <strong>{scheme.method}</strong>{scheme.anchors.length ? `, blended towards ${scheme.anchors.map(a => a.matchName ? `${a.name} (${a.matchName})` : a.name).join(', ')}` : ''}. Locked colours stay as they are.</p>
-                      : <span className="rework-hint">Lock the colours you want to keep, then rework the rest using the colour-wheel methods from Explore.</span>}
-                  </div>
+                  {!narrow && reworkBar}
                 </div>
               </div>
+              {(() => {
+                const t = firstTip(['swap', 'lock', 'rework'])
+                if (t === 'swap') return <Tip onDone={() => doneTip('swap')}>tap a colour to swap it for another paint.</Tip>
+                if (t === 'lock') return <Tip onDone={() => doneTip('lock')}>tap the <strong>padlock</strong> on a colour to lock it, so it stays put. Tap it again to unlock. Locked padlocks are red.</Tip>
+                if (t === 'rework') return <Tip onDone={() => doneTip('rework')}><strong>Rework unlocked colours</strong> finds new suggestions for every unlocked colour. Locked colours stay as they are.</Tip>
+                return null
+              })()}
               <div className="scheme-bar" aria-label="60-30-10 scheme">
                 {visibleRoles.map(r => {
                   const paint = scheme[r.key], why = scheme.why[r.key] || {}
@@ -867,7 +900,7 @@ function App() {
               })}>Share on WhatsApp</button><button className="primary" onClick={() => { setShowExplore(true); navigate('explore') }}>Explore More Colours</button>{activeScheme
                 ? <><button onClick={updateSavedScheme}>Update saved scheme</button><button onClick={saveNewScheme}>Save as new</button></>
                 : <button onClick={saveNewScheme}>Save scheme</button>}<button onClick={() => window.print()}>Print / Save as PDF</button></div>
-            </>}
+            </> })()}
           </section>
         )}
 
@@ -888,7 +921,7 @@ function App() {
 
 
         {route === 'about' && (
-          <section className="longform"><p className="eyebrow">Learn</p><h1>About colour</h1><h2>What a colour is</h2><p>Hue describes position around a colour wheel. Lightness describes how pale or dark a colour appears. Chroma describes how strong or muted it is. CIELAB expresses these ideas numerically for comparison.</p><h2>Light in a room</h2><p>North-facing windows receive more diffuse cool light. South-facing windows receive longer direct sun. East and west rooms change noticeably through the day.</p><h2>Limits of this tool</h2><p>Painted colours vary with pigment, sheen, substrate and the light in the room. Hex values, camera pixels and on-screen matches are indicators only. Compare physical samples side by side.</p><p><a href="https://en.wikipedia.org/wiki/CIELAB_color_space" target="_blank" rel="noreferrer">Read about CIELAB</a></p><h2>About this site</h2><p>This is a free, non-commercial website. It was built to test what AI software development tools can do. It isn't linked to, or paid by, any paint brand.</p><p>Questions or feedback? Email <a href="mailto:edgwatson1@gmail.com">edgwatson1@gmail.com</a>.</p></section>
+          <section className="longform"><p className="eyebrow">Learn</p><h1>About</h1><h2>What a colour is</h2><p>Hue describes position around a colour wheel. Lightness describes how pale or dark a colour appears. Chroma describes how strong or muted it is. CIELAB expresses these ideas numerically for comparison.</p><h2>Light in a room</h2><p>North-facing windows receive more diffuse cool light. South-facing windows receive longer direct sun. East and west rooms change noticeably through the day.</p><h2>Limits of this tool</h2><p>Painted colours vary with pigment, sheen, substrate and the light in the room. Hex values, camera pixels and on-screen matches are indicators only. Compare physical samples side by side.</p><p><a href="https://en.wikipedia.org/wiki/CIELAB_color_space" target="_blank" rel="noreferrer">Read about CIELAB</a></p><h2>About this site</h2><p>This is a free, non-commercial website. It was built to test what AI software development tools can do. It isn't linked to, or paid by, any paint brand.</p><p>Questions or feedback? Email <a href="mailto:edgwatson1@gmail.com">edgwatson1@gmail.com</a>.</p></section>
         )}
 
         {route === 'settings' && (
@@ -918,7 +951,8 @@ function App() {
             {paintTab === 'cards' && <div role="tabpanel" id="panel-cards" aria-labelledby="tab-cards">
               <SwatchBook book={book} setBook={setBook} paintsById={paintsById} compare={compare} notify={notify}
                 onOpen={openInspector} onFullScreen={setFullScreen} onStartScheme={choosePaint} onCompare={toggleCompare}
-                onLayOut={layOutScheme} onBrowse={() => navigate('colour')} />
+                onLayOut={layOutScheme} onBrowse={() => navigate('colour')}
+                tip={firstTip(['layout']) && <Tip onDone={() => doneTip('layout')}>choose <strong>Lay out a scheme</strong> to turn 2 to 5 of your cards into a room scheme. Drag cards to reorder them; on a phone, press and hold first.</Tip>} />
             </div>}
           </section>
         )}
@@ -945,7 +979,7 @@ function App() {
 
       {main && ['scheme', 'explore', 'wall'].includes(route) && <div className="thumb-bar"><button onClick={() => { if (route === 'scheme') { setShowExplore(true); navigate('explore') } else navigate('colour') }}>{route === 'scheme' ? 'Explore More Colours' : 'Choose this colour'}</button></div>}
 
-      <footer><button onClick={() => navigate('about')}>About colour</button><span>Data notice: screen colours are indicative. This website was developed using AI software development tools.</span><span>Version 1.8</span></footer>
+      <footer><button onClick={() => navigate('about')}>About</button><span>Data notice: screen colours are indicative. This website was developed using AI software development tools.</span><span>Version 1.8</span></footer>
     </div>
   )
 }

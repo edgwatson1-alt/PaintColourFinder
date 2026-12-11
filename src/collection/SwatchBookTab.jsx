@@ -11,7 +11,7 @@ function DragIcon() {
 }
 
 // The Cards tab of the swatch book: the paint cards the user has taken, in piles or loose.
-export function SwatchBook({ book, setBook, paintsById, compare, notify, onOpen, onFullScreen, onStartScheme, onCompare, onLayOut, onBrowse }) {
+export function SwatchBook({ book, setBook, paintsById, compare, notify, onOpen, onFullScreen, onStartScheme, onCompare, onLayOut, onBrowse, tip }) {
   const [selecting, setSelecting] = useState(false)
   const [chosen, setChosen] = useState([]) // paint ids, in the order chosen
   const [newPile, setNewPile] = useState('')
@@ -97,6 +97,7 @@ export function SwatchBook({ book, setBook, paintsById, compare, notify, onOpen,
 
   return (
     <div className={`swatch-book${selecting ? ' selecting' : ''}`}>
+      {!selecting && tip}
       <div className="book-toolbar">
         {selecting ? <>
           <p className="book-hint" role="status">Choose 2 to 5 cards. The first one you choose becomes the main walls. <strong>{chosen.length} chosen.</strong></p>

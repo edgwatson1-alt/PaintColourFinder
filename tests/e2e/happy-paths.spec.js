@@ -79,8 +79,8 @@ test('colour wall, removed house page, about and settings pages', async ({ page 
   await page.goto('/#house')
   await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible()
 
-  await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('button', { name: 'About colour' }).click()
-  await expect(page.getByRole('heading', { name: 'About colour' })).toBeVisible()
+  await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('button', { name: 'About' }).click()
+  await expect(page.getByRole('heading', { name: 'About' })).toBeVisible()
 
   await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('button', { name: 'Settings' }).click()
   await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible()

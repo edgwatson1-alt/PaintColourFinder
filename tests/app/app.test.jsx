@@ -82,9 +82,11 @@ describe('finding a colour', () => {
     expect(screen.queryByRole('button', { name: HAGUE })).not.toBeInTheDocument()
   })
 
-  test('a first-visit tip points at Filters until dismissed', async () => {
+  test('first-visit tips show one at a time, once each', async () => {
     const { user, unmount } = renderApp()
     expect(screen.getByRole('note', { name: 'Tip' })).toHaveTextContent('filter by brand')
+    await user.click(screen.getByRole('button', { name: 'Got it' }))
+    expect(screen.getByRole('note', { name: 'Tip' })).toHaveTextContent('Take a card to keep it in your swatch book')
     await user.click(screen.getByRole('button', { name: 'Got it' }))
     expect(screen.queryByRole('note', { name: 'Tip' })).toBeNull()
     unmount()
@@ -92,10 +94,22 @@ describe('finding a colour', () => {
     expect(screen.queryByRole('note', { name: 'Tip' })).toBeNull()
   })
 
-  test('opening Filters also dismisses the tip', async () => {
+  test('opening Filters also dismisses the Filters tip', async () => {
     const { user } = renderApp()
     await user.click(screen.getByRole('button', { name: /^Filters/ }))
     await user.click(screen.getByRole('button', { name: /^Filters/ }))
+    expect(screen.queryByText(/filter by brand/)).toBeNull()
+  })
+
+  test('the scheme page explains swapping, then locking, then rework', async () => {
+    const { user } = renderApp({ hash: '#scheme', mainId: 'farrow-ball-hague-blue' })
+    const tip = () => screen.getByRole('note', { name: 'Tip' })
+    expect(tip()).toHaveTextContent('tap a colour to swap it')
+    await user.click(screen.getByRole('button', { name: 'Got it' }))
+    expect(tip()).toHaveTextContent('padlock')
+    await user.click(screen.getByRole('button', { name: 'Got it' }))
+    expect(tip()).toHaveTextContent('Locked colours stay as they are')
+    await user.click(screen.getByRole('button', { name: 'Got it' }))
     expect(screen.queryByRole('note', { name: 'Tip' })).toBeNull()
   })
 

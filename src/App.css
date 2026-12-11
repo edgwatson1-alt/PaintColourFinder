@@ -4945,3 +4945,110 @@ footer button {
   fill: var(--ink);
   pointer-events: none;
 }
+
+/* Phones: the Rework button sits above the colours and is the obvious next move. */
+@media (max-width: 600px) {
+  .scheme-page > .rework-bar.rework-top {
+    order: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0 0 10px;
+    padding: 0;
+    background: none;
+    border: 0;
+  }
+
+  .scheme-page .rework-top .rework {
+    flex: 1 1 100%;
+    min-height: 50px;
+    font-size: 18px;
+    font-weight: 800;
+    background: var(--tomato);
+    color: #fff;
+    border: 2px solid var(--ink);
+    border-radius: 999px;
+    box-shadow: 4px 4px 0 var(--ink);
+  }
+
+  /* The lock tip explains this on first use, so the hint goes to keep every colour on screen. */
+  .scheme-page .rework-top .rework-hint { display: none; }
+  /* The progress bar already links back to the Room step. */
+  .scheme-page > .back-button { display: none; }
+
+  .scheme-page .rework-top .rework-note {
+    flex: 1 1 100%;
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.35;
+  }
+}
+
+/* First-use tips: a dark bubble pointing down at what it explains. Each shows once. */
+.first-tip {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 6px 0 16px;
+  padding: 10px 12px 10px 14px;
+  background: var(--ink);
+  color: #fff;
+  border-radius: 14px;
+  box-shadow: 3px 3px 0 var(--tomato);
+  animation: coach-in 0.25s ease-out;
+}
+
+.first-tip::after {
+  content: "";
+  position: absolute;
+  bottom: -8px;
+  left: 28px;
+  border: 8px solid transparent;
+  border-bottom: 0;
+  border-top-color: var(--ink);
+}
+
+.first-tip p {
+  flex: 1;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.first-tip strong { color: var(--butter); }
+.first-tip p > strong:first-child { color: #fff; }
+
+.first-tip button {
+  flex: none;
+  min-height: 36px;
+  padding: 4px 12px;
+  border: 2px solid #fff;
+  border-radius: 999px;
+  background: var(--butter);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  box-shadow: none;
+}
+
+@media (max-width: 600px) {
+  .scheme-page > .first-tip { order: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .first-tip { animation: none; }
+}
+
+/* Text for screen readers only. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
