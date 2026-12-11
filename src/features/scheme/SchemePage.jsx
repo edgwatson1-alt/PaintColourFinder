@@ -15,6 +15,7 @@ import { PrintSheet } from './PrintSheet.jsx'
 import { ReworkPanel } from './ReworkPanel.jsx'
 import { RoomPreview } from './RoomPreview.jsx'
 import { schemeSaver } from './saveScheme.js'
+import { SchemeStrip } from './SchemeStrip.jsx'
 import { SchemeTile } from './SchemeTile.jsx'
 import { useChangedColours } from './useChangedColours.js'
 import { cx } from '../../ui/cx.js'
@@ -121,6 +122,7 @@ function SchemeBoard({ scheme, session, update, roles, setOrder, savedSchemes, s
     <LightPanel orientation={session.orientation} roomType={session.roomType} onOrientation={v => update(Session.answerRoom, { orientation: v })} />
     <SchemeTip tips={tips} />
     <ReworkPanel className={styles.rework} scheme={scheme} roles={roles} orientation={session.orientation} onRework={() => update(Session.rework)} onUndo={() => update(Session.undoRework)} />
+    <SchemeStrip className={styles.strip} scheme={scheme} roles={roles} onPreview={actions.openInspector} />
     <div className={styles.bar} aria-label="60-30-10 scheme">
       {roles.map(r => <SchemeTile key={r.key} role={r} paint={scheme[r.key]} why={scheme.why[r.key] || {}} dragging={drag.dragging === r.key}
         oldHex={changed[r.key]} expert={expert} on={handlers(r)} />)}

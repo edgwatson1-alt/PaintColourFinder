@@ -109,7 +109,7 @@
 @media (max-width: 600px) {
   .page { display: flex; flex-direction: column; margin: 0 -12px; padding-bottom: 72px; }
   .page > * { order: 3; }
-  .page > :is(h1, .example, .rework) { order: 0; }
+  .page > :is(h1, .example, .rework, .strip) { order: 0; }
   .page > :is(.bar, .firstTip) { order: 1; }
   .page > .light { order: 2; margin-top: 14px; }
   .page > :is(:global(.eyebrow), :global(.back-button)) { display: none; }

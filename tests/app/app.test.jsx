@@ -921,6 +921,14 @@ describe('rework around what you are keeping', () => {
     expect(screen.getByRole('dialog')).toHaveTextContent('Hague Blue')
   })
 
+  test('the scheme strip shows every colour, and tapping one opens its details', async () => {
+    const { user, container } = renderApp({ hash: '#scheme', mainId: 'farrow-ball-hague-blue' })
+    const strip = screen.getByRole('group', { name: 'Your scheme at a glance' })
+    expect(within(strip).getAllByRole('button')).toHaveLength(container.querySelectorAll('[data-role]').length)
+    await user.click(within(strip).getByRole('button', { name: 'Hague Blue, walls 60%' }))
+    expect(screen.getByRole('dialog')).toHaveTextContent('Hague Blue')
+  })
+
   test('swapping the main colour keeps locked colours', async () => {
     const { user } = renderApp({ hash: '#scheme', mainId: 'farrow-ball-hague-blue' })
     await user.click(screen.getByRole('button', { name: 'Lock woodwork' }))
