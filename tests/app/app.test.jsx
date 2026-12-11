@@ -22,7 +22,7 @@ const goStep = (user, name) => user.click(within(progress()).getByRole('button',
 // Room questions are asked one at a time; click Next until the wanted one shows.
 async function toQuestion(user, heading) {
   for (let i = 0; i < 3 && !screen.queryByRole('heading', { name: heading }); i++) {
-    await user.click(screen.getByRole('button', { name: /^Next/ }))
+    await user.click(screen.getByRole('button', { name: /^(Next|Skip)/ }))
   }
 }
 const toKeeping = (user) => toQuestion(user, /Are you keeping anything/)
@@ -164,7 +164,7 @@ describe('full journey', () => {
 
     expect(heading('Your room')).toBeInTheDocument()
     expect(screen.getByText('Question 1 of 3')).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Next: window faces' }))
+    await user.click(screen.getByRole('button', { name: 'Skip this question' }))
     expect(screen.getByRole('heading', { name: 'Which way does the main window face?' })).toHaveFocus()
     await user.click(screen.getByRole('radio', { name: 'North-facing' }))
     // Answering moves straight on; the daylight advice stays on the answer's summary line.
@@ -1180,14 +1180,15 @@ describe('other pages', () => {
 })
 
 describe('your room: liked colour and keeping question', () => {
-  test('asks one question at a time, in a bordered card, with clear Next and Back', async () => {
+  test('asks one question at a time, in a bordered card, with an obvious Skip, then Next and Back', async () => {
     const { user } = renderApp({ hash: '#room', mainId: 'farrow-ball-hague-blue' })
     const card = () => screen.getByText(/^Question \d of 3$/).closest('section')
     expect(within(card()).getByRole('heading', { name: 'Which room is it?' })).toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: /main window face/ })).toBeNull()
     expect(screen.queryByRole('heading', { name: /Are you keeping anything/ })).toBeNull()
 
-    expect(screen.getByRole('button', { name: 'Next: window faces' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Skip this question' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^Next/ })).toBeNull()
     await user.click(within(screen.getByRole('group', { name: 'Room type' })).getByRole('button', { name: 'Bedroom' }))
     expect(screen.getByText('Question 2 of 3')).toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: 'Which room is it?' })).toBeNull()

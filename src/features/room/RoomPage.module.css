@@ -106,6 +106,9 @@
 
 .nav .link { min-height: 44px; }
 
+/* Skip: as big as Next, outlined, so it is easy to find. */
+.skip { min-height: 52px; padding: 0 24px; }
+
 @media (max-width: 640px) {
   .card { padding: 16px; }
   .nav :global(.next-button) { flex: 1 1 100%; }

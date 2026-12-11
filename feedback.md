@@ -31,5 +31,5 @@ Each is done one at a time, then committed and pushed. Ticked items are done, wi
    12. [x] **Plain colour cards** (6.5, 7.2). Square swatches in a tight grid, name and number underneath, no card frame; tap the colour to open it; Tune, Compare and Take a card move into the details panel.
    13. [x] **Scheme tiles: tap for a short choice** (7.3). Tapping a tile offers Change colour / Lighter or darker / Keep this one. Preview and Tune stay to the right of the colour, as asked earlier.
    14. [x] **One starting question** (7.1). "What colour are you thinking of?" with a big search box and colour-family tiles; today's colour, the fan deck, filters and sort go under "More options".
-   15. [ ] **One room question per screen, with an obvious Skip** (7.6).
+   15. [x] **One room question per screen, with an obvious Skip** (7.6).
    16. [ ] **Room photographs** (6.8). For the welcome screen and scheme previews. Needs photos with the right licence: ask where they should come from before doing this.

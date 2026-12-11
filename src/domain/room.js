@@ -40,6 +40,13 @@ export const ROOM_QUESTIONS = [
   { key: 'keeping', short: 'Keeping' },
 ]
 
+// Whether a room question has an answer yet (so the page offers Next rather than Skip).
+export function isAnswered(key, { roomType, orientation, lightUnsure, hasKeeping } = {}) {
+  if (key === 'type') return !!roomType
+  if (key === 'light') return !!orientation || !!lightUnsure
+  return !!hasKeeping
+}
+
 // Something the user is keeping, matched to its closest paint colour.
 export const keptItem = (kind, paint) => ({
   name: kind.label, kind: kind.kind, hex: paint.hex, lab: paint.lab, matchName: `${paint.name} (${paint.brandName})`,

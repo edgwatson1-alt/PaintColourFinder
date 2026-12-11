@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
-import { KEEPING_KINDS, ROOM_QUESTIONS, ROOM_TYPES, keptItem, roomAnswerNotes, roomAnswers } from '../../domain/room.js'
+import { KEEPING_KINDS, ROOM_QUESTIONS, ROOM_TYPES, isAnswered, keptItem, roomAnswerNotes, roomAnswers } from '../../domain/room.js'
 import { addKept, answerRoom, changeMain, removeKept } from '../../domain/scheme/session.js'
 import { Compass } from '../../ui/Compass.jsx'
 import { ToggleButton } from '../../ui/ToggleButton.jsx'
+import { cx } from '../../ui/cx.js'
 import styles from './RoomPage.module.css'
 
 // The colour the scheme is built around, or a prompt to choose one.
@@ -85,6 +86,20 @@ function Question({ questionKey, headingProps, session, update, next, onAddKept 
   </>
 }
 
+// Back, then the way on: Next once the question is answered, an obvious Skip until then,
+// and See my scheme on the last question.
+function QuestionNav({ question, answered, goTo, navigate }) {
+  const last = question === ROOM_QUESTIONS.length - 1
+  const back = question > 0
+    ? <button className={styles.link} onClick={() => goTo(question - 1)}><span aria-hidden="true">← </span>Back</button>
+    : <button className={styles.link} onClick={() => navigate('colour')}><span aria-hidden="true">← </span>Back to colours</button>
+  let onward
+  if (last) onward = <button className="next-button" onClick={() => navigate('scheme')}>See my scheme <span aria-hidden="true">→</span></button>
+  else if (answered) onward = <button className="next-button" onClick={() => goTo(question + 1)}>Next: {ROOM_QUESTIONS[question + 1].short.toLowerCase()} <span aria-hidden="true">→</span></button>
+  else onward = <button className={cx('pill', styles.skip)} onClick={() => goTo(question + 1)}>Skip this question</button>
+  return <div className={styles.nav}>{back}{onward}</div>
+}
+
 // Step 2: questions about the room. pickColour(title, onPick) opens the colour picker.
 export function RoomPage({ main, session, update, pickColour, navigate }) {
   const [question, setQuestion] = useState(0)
@@ -94,7 +109,6 @@ export function RoomPage({ main, session, update, pickColour, navigate }) {
   const goTo = (i) => { moved.current = true; setQuestion(i) }
   useEffect(() => { if (moved.current) { moved.current = false; heading.current?.focus() } }, [question])
 
-  const last = question === ROOM_QUESTIONS.length - 1
   const chooseLikedColour = () => pickColour('Choose a colour you like', paint => update(changeMain, paint.id))
   const chooseKeptColour = (kind) => pickColour(`Closest colour for your ${kind.label.toLowerCase()}`,
     paint => update(addKept, keptItem(kind, paint)))
@@ -110,14 +124,7 @@ export function RoomPage({ main, session, update, pickColour, navigate }) {
           <div className={styles.progress} aria-hidden="true">{ROOM_QUESTIONS.map((item, i) => <i key={item.key} className={i <= question ? styles.on : undefined} />)}</div>
           <Question questionKey={ROOM_QUESTIONS[question].key} headingProps={{ ref: heading, tabIndex: -1 }}
             session={session} update={update} next={() => goTo(question + 1)} onAddKept={chooseKeptColour} />
-          <div className={styles.nav}>
-            {question > 0
-              ? <button className={styles.link} onClick={() => goTo(question - 1)}><span aria-hidden="true">← </span>Back</button>
-              : <button className={styles.link} onClick={() => navigate('colour')}><span aria-hidden="true">← </span>Back to colours</button>}
-            {last
-              ? <button className="next-button" onClick={() => navigate('scheme')}>See my scheme <span aria-hidden="true">→</span></button>
-              : <button className="next-button" onClick={() => goTo(question + 1)}>Next: {ROOM_QUESTIONS[question + 1].short.toLowerCase()} <span aria-hidden="true">→</span></button>}
-          </div>
+          <QuestionNav question={question} answered={isAnswered(ROOM_QUESTIONS[question].key, session)} goTo={goTo} navigate={navigate} />
         </section>
       </>}
     </section>

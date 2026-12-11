@@ -255,3 +255,13 @@ describe('saved schemes list', () => {
     expect(Saved.restoreScheme(list, list[1], 1)).toBe(list)
   })
 })
+
+describe('isAnswered', () => {
+  test('a room question counts as answered once it has an answer', async () => {
+    const { isAnswered } = await import('../../src/domain/room.js')
+    expect(isAnswered('type', {})).toBe(false)
+    expect(isAnswered('type', { roomType: 'Kitchen' })).toBe(true)
+    expect(isAnswered('light', { lightUnsure: true })).toBe(true)
+    expect(isAnswered('keeping', { hasKeeping: 'no' })).toBe(true)
+  })
+})
