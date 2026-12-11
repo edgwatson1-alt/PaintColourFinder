@@ -152,8 +152,8 @@ test('scheme compass, lock, rework and method tooltips', async ({ page }) => {
   const before = await secondary.getAttribute('aria-label')
   await page.getByRole('button', { name: 'Lock other walls 30%' }).click()
   await page.getByRole('button', { name: 'Rework unlocked colours' }).click()
-  await expect(page.getByText('Reworked with', { exact: false })).toBeVisible()
-  await page.getByRole('button', { name: 'Try another method' }).click()
+  await expect(page.getByText('Method 1 of 6', { exact: false })).toBeVisible()
+  await page.getByRole('button', { name: /Try the next method/ }).click()
   await expect(secondary).toHaveAttribute('aria-label', before)
 
   const tip = page.getByRole('button', { name: 'About how accent 10% was chosen' })

@@ -833,11 +833,14 @@ describe('rework around what you are keeping', () => {
     const before = paintNames(container)
     const seen = []
     for (let i = 0; i < 3; i++) {
-      await user.click(screen.getByRole('button', { name: i ? 'Try another method' : 'Rework unlocked colours' }))
-      seen.push(screen.getAllByRole('note').find(n => /Reworked with/.test(n.textContent)).querySelector('strong').textContent)
+      await user.click(screen.getByRole('button', { name: i ? `Try the next method (${i + 1} of 6)` : 'Rework unlocked colours' }))
+      seen.push(screen.getAllByRole('note').find(n => /Method \d of 6/.test(n.textContent)).querySelector('strong').textContent)
       expect(paintNames(container)[0]).toBe('Hague Blue')
     }
-    expect(seen).toEqual(['Monochromatic', 'Analogous', 'Complementary'])
+    expect(seen).toEqual(['Method 1 of 6: Monochromatic.', 'Method 2 of 6: Analogous.', 'Method 3 of 6: Complementary.'])
+    const note = screen.getAllByRole('note').find(n => /Method 3 of 6/.test(n.textContent))
+    expect(note).toHaveTextContent(/Other walls 30%:/)
+    expect(note).toHaveTextContent(/Locked, so unchanged|Nothing is locked/)
     await user.click(screen.getByRole('button', { name: 'Undo rework' }))
     expect(paintNames(container)).toEqual(before)
   })
@@ -847,7 +850,7 @@ describe('rework around what you are keeping', () => {
     const before = paintNames(container)
     await user.click(screen.getByRole('button', { name: 'Lock other walls 30%' }))
     expect(screen.getByRole('button', { name: 'Unlock other walls 30%' })).toHaveAttribute('aria-pressed', 'true')
-    for (let i = 0; i < 3; i++) await user.click(screen.getByRole('button', { name: /Rework unlocked colours|Try another method/ }))
+    for (let i = 0; i < 3; i++) await user.click(screen.getByRole('button', { name: /Rework unlocked colours|Try the next method/ }))
     const after = paintNames(container)
     expect(after[1]).toBe(before[1])
     expect(after.slice(2, 4)).not.toEqual(before.slice(2, 4))
@@ -919,7 +922,7 @@ describe('rework around what you are keeping', () => {
     expect(after[2]).not.toBe(before[2])           // accent now echoes the terracotta sofa
     expect(after.slice(1, 4)).not.toEqual(before.slice(1, 4))
     expect(new Set([...container.querySelectorAll('.scheme-tile')].map(t => t.style.background)).size).toBe(7)
-    expect(screen.getAllByRole('note').find(n => /Reworked with/.test(n.textContent))).toHaveTextContent('Sofa (Terracotta Dream (Dulux))')
+    expect(screen.getAllByRole('note').find(n => /Method \d of 6/.test(n.textContent))).toHaveTextContent('Sofa (Terracotta Dream (Dulux))')
 
     await user.click(screen.getByRole('button', { name: 'Undo rework' }))
     expect(paintNames(container)).toEqual(before)

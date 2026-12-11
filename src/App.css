@@ -5322,3 +5322,41 @@ footer button {
   .swatch .shade-steps { grid-template-columns: 1fr; gap: 5px; padding: 0 8px 8px; }
   .shade-steps button { min-width: 0; }
 }
+
+/* Rework sits right above the swatches; after a rework it explains what changed and why. */
+.scheme-page > .rework-bar.rework-top {
+  margin: 4px 0 14px;
+}
+
+.scheme-page .rework-bar .rework-hint {
+  flex: 1 1 320px;
+  margin: 0;
+}
+
+.scheme-page .rework-bar .rework-note {
+  flex: 1 1 100%;
+  margin: 4px 0 0;
+  padding: 12px 14px;
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.rework-note p { margin: 0; }
+
+.rework-roles {
+  margin: 8px 0;
+  padding-left: 18px;
+}
+
+.rework-roles li { margin: 2px 0; }
+
+.rework-locked { color: #555; }
+
+@media (max-width: 600px) {
+  .rework-roles { display: none; }
+}
+.rework-light { margin: 0 0 4px !important; }

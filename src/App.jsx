@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom'
 import './App.css'
 import { BRANDS, PAINTS } from './data/paints'
 import { WOOD_COLOURS } from './data/woods'
-import { nearest, labelDelta, relatedColours } from './colour/engine'
+import { nearest, labelDelta, relatedColours, RELATIONSHIPS } from './colour/engine'
 import { nextShade } from './colour/shades'
 import { buildScheme, LIGHT } from './colour/scheme'
 import { shareSchemeToWhatsApp } from './share/schemeImage'
@@ -128,7 +128,6 @@ function Compass({ value, onChange }) {
 }
 
 const MOBILE_QUERY = '(pointer: coarse) and (max-width: 900px)'
-const PHONE_WIDTH_QUERY = '(max-width: 600px)'
 function useMediaQuery(q) {
   const query = () => typeof window.matchMedia === 'function' && window.matchMedia(q).matches
   const [matches, setMatches] = useState(query)
@@ -276,6 +275,22 @@ function ColourPicker({ title, paints, extra, excludeIds = [], currentId, onPick
   )
 }
 
+// How a rework found each colour, from the method's colour-wheel targets (see RELATIONSHIPS).
+function wheelStep({ dh = 0, dL = 0 }, from) {
+  const hue = dh === 0 ? `the same hue as ${from}` : Math.abs(dh) === 180 ? `the opposite hue to ${from}` : `${Math.abs(dh)}° ${dh > 0 ? 'clockwise' : 'anticlockwise'} round the colour wheel from ${from}`
+  const light = dL > 0 ? ', lighter' : dL < 0 ? ', darker' : ''
+  return hue + light
+}
+function reworkHow(key, method, from) {
+  const [t0, t1, t2] = method.targets
+  if (key === 'secondary') return `Closest paint to ${wheelStep(t0, from)}.`
+  if (key === 'accent') return `Closest paint to ${wheelStep(t1, from)}.`
+  if (key === 'textile') return `Closest paint to ${wheelStep(t2, from)}, softened for fabrics.`
+  if (key === 'cabinets') return `Closest paint to ${wheelStep(t0, from)}, deepened for cabinets.`
+  if (key === 'trim') return 'A light neutral, leaning warm or cool to match what you are keeping, for woodwork and ceilings.'
+  return ''
+}
+
 const FAMILY_ORDER = ['white', 'neutral', 'grey', 'blue', 'green', 'yellow', 'red', 'pink', 'dark']
 
 function Swatch({ paint, selected = false, onOpen, size = 'medium', onCompare, onTake, onShade, compareLabel = 'Compare', taken = false }) {
@@ -329,8 +344,6 @@ function App() {
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
-  // Phones show the Rework button above the colours.
-  const narrow = useMediaQuery(PHONE_WIDTH_QUERY)
   const resetAllData = () => {
     removeAllAppData()
     window.location.hash = ''
@@ -887,15 +900,25 @@ function App() {
               </div>
             </div>}
             {!scheme && <p>Choose a paint first. <button onClick={() => navigate('colour')}>Choose a colour</button></p>}
-            {scheme && (() => { const reworkBar = <div className={`rework-bar${narrow ? ' rework-top' : ''}`}>
-                    <button className="rework" onClick={rework}><span aria-hidden="true">↻ </span>{scheme.reworked ? 'Try another method' : 'Rework unlocked colours'}</button>
-                    {scheme.reworked && <button onClick={undoRework}>Undo rework</button>}
-                    {scheme.reworked
-                      ? <p className="rework-note" role="note">Reworked with <strong>{scheme.method}</strong>{scheme.anchors.length ? `, blended towards ${scheme.anchors.map(a => a.matchName ? `${a.name} (${a.matchName})` : a.name).join(', ')}` : ''}. Locked colours stay as they are.</p>
-                      : <span className="rework-hint">Lock the colours you want to keep, then rework the rest using the colour-wheel methods from Explore.</span>}
+            {scheme && (() => {
+              // What Rework did, in plain words: which colour-wheel method, which colours it changed, and how.
+              const methodIndex = RELATIONSHIPS.findIndex(r => r.name === scheme.method)
+              const method = RELATIONSHIPS[methodIndex]
+              const changedRoles = visibleRoles.filter(r => r.key !== 'main' && !scheme.why[r.key]?.locked && scheme.why[r.key]?.method !== 'Keeping list' && scheme.why[r.key]?.method !== 'Typical choice')
+              const lockedRoles = visibleRoles.filter(r => scheme.why[r.key]?.locked)
+              const reworkBar = <div className="rework-bar rework-top">
+                <button className="rework" onClick={rework}><span aria-hidden="true">↻ </span>{scheme.reworked ? `Try the next method (${(methodIndex + 1) % RELATIONSHIPS.length + 1} of ${RELATIONSHIPS.length})` : 'Rework unlocked colours'}</button>
+                {scheme.reworked && <button onClick={undoRework}>Undo rework</button>}
+                {scheme.reworked && method
+                  ? <div className="rework-note" role="note">
+                    <p><strong>Method {methodIndex + 1} of {RELATIONSHIPS.length}: {method.name}.</strong> {method.note} Built from {scheme.main.name}{scheme.anchors.length ? `, blended towards ${scheme.anchors.map(a => a.matchName ? `${a.name} (${a.matchName})` : a.name).join(', ')}` : ''}.</p>
+                    {changedRoles.length > 0 && <ul className="rework-roles">{changedRoles.map(r => <li key={r.key}><strong>{r.bar}:</strong> {scheme[r.key].name}. {reworkHow(r.key, method, scheme.main.name) || (scheme.why[r.key]?.reason || '').replace(`${method.name}: ${method.note} `, '').replace(/ [A-Z][a-z-]*-facing: .*$/, '')}</li>)}</ul>}
+                    {orientation && <p className="rework-light"><strong>{ORIENTATIONS[orientation][0]}-facing room:</strong> {LIGHT[orientation].note.split('. ').slice(-1)[0]}</p>}
+                    <p className="rework-locked">{lockedRoles.length ? `Locked, so unchanged: ${lockedRoles.map(r => r.bar).join(', ')}.` : 'Nothing is locked, so every colour except your main walls can change.'}</p>
                   </div>
+                  : <p className="rework-hint">Each press tries the next colour-wheel method on your <strong>unlocked</strong> colours: {RELATIONSHIPS.map(r => r.name).join(' → ')}. Locked colours never change.</p>}
+              </div>
               return <>
-              {narrow && reworkBar}
               <div className="scheme-top">
                 <Compass value={orientation} onChange={setOrientation} />
                 <div className="scheme-light">
@@ -904,7 +927,6 @@ function App() {
                     ? <p role="note" className="light-note"><strong>{ORIENTATIONS[orientation][0]}-facing.</strong> {LIGHT[orientation].note}</p>
                     : <p className="light-note">Click the compass to say which way the main window faces. Unlocked colours adjust to suit the light.</p>}
                   {roomType && <p className="room-type-note"><strong>Room:</strong> {roomType}</p>}
-                  {!narrow && reworkBar}
                 </div>
               </div>
               {(() => {
@@ -914,6 +936,7 @@ function App() {
                 if (t === 'rework') return <Tip onDone={() => doneTip('rework')}><strong>Rework unlocked colours</strong> finds new suggestions for every unlocked colour. Locked colours stay as they are.</Tip>
                 return null
               })()}
+              {reworkBar}
               <div className="scheme-bar" aria-label="60-30-10 scheme">
                 {visibleRoles.map(r => {
                   const paint = scheme[r.key], why = scheme.why[r.key] || {}
