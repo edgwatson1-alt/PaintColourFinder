@@ -34,7 +34,7 @@ const mainWall = () => schemeBar().querySelector('[aria-label$="Swap colour"]')
 describe('primer', () => {
   test('first visit shows the primer and Start opens colour search', async () => {
     const { user } = renderApp({ primerDone: false })
-    expect(heading('Choose a colour, then build a room scheme')).toBeInTheDocument()
+    expect(screen.getByText('Find a colour scheme that feels like home')).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Start' }))
     expect(heading('A colour you like')).toBeInTheDocument()

@@ -7,7 +7,7 @@ async function resetApp(page) {
 }
 
 async function dismissPrimer(page) {
-  await expect(page.getByRole('heading', { name: 'Choose a colour, then build a room scheme' })).toBeVisible()
+  await expect(page.getByText('Find a colour scheme that feels like home')).toBeVisible()
   await page.getByRole('button', { name: 'Start', exact: true }).click()
 }
 
