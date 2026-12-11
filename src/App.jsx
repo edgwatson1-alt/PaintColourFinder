@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import './App.css'
 import { BRANDS, PAINTS } from './data/paints'
 import { WOOD_COLOURS } from './data/woods'
@@ -181,12 +182,27 @@ function RoomPreview({ prompt }) {
 }
 
 // A one-off tip shown on first use. It points down at what comes after it.
-function Tip({ children, onDone }) {
+function Tip({ children, onDone, arrow = 'left' }) {
   return (
-    <div className="first-tip" role="note" aria-label="Tip">
+    <div className={`first-tip arrow-${arrow}`} role="note" aria-label="Tip">
       <p><strong>Tip:</strong> {children}</p>
       <button type="button" onClick={onDone}>Got it</button>
     </div>
+  )
+}
+
+// The logo: a happy tester pot.
+function LogoIcon() {
+  return (
+    <svg className="logo-icon" width="30" height="30" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+      <g stroke="#2b2622" strokeWidth="5" strokeLinejoin="round" strokeLinecap="round">
+        <rect x="22" y="38" width="56" height="50" rx="13" fill="#f2b8a8" />
+        <path d="M64 40 v14 a4 4 0 0 0 8 0 v-14" fill="#e0583e" />
+        <rect x="17" y="24" width="66" height="18" rx="8" fill="#e0583e" />
+        <path d="M40 70 q9 8 18 0" fill="none" />
+      </g>
+      <circle cx="40" cy="60" r="4" fill="#2b2622" /><circle cx="58" cy="60" r="4" fill="#2b2622" />
+    </svg>
   )
 }
 
@@ -284,6 +300,8 @@ function App() {
   const [mainId, setMainId] = useState(() => readText('pc-main'))
   const [orientation, setOrientation] = useState(() => readText('pc-orientation'))
   const [brands, setBrands] = useState(() => readJSON('pc-brands', BRANDS.map(b => b.id)))
+  // Your brands (Settings): the only brands shown anywhere. The filters above choose within these.
+  const [myBrands, setMyBrands] = useState(() => readJSON('pc-my-brands', BRANDS.map(b => b.id)))
   const [kept, setKept] = useState(() => readJSON('pc-kept', []))
   const [query, setQuery] = useState('')
   const [family, setFamily] = useState('all')
@@ -343,7 +361,14 @@ function App() {
 
   const brandsWithNames = useMemo(() => PAINTS.map(p => ({ ...p, brandName: BRANDS.find(b => b.id === p.brand)?.name || p.brand })), [])
   const main = brandsWithNames.find(p => p.id === mainId)
-  const effectiveBrands = brands.length ? brands : BRANDS.map(b => b.id)
+  // Brand lists are rebuilt from string keys so they keep the same identity between renders.
+  const shopKey = (BRANDS.some(b => myBrands.includes(b.id)) ? BRANDS.filter(b => myBrands.includes(b.id)) : BRANDS).map(b => b.id).join('|')
+  const shopIds = useMemo(() => shopKey.split('|'), [shopKey])
+  const shopBrands = useMemo(() => BRANDS.filter(b => shopIds.includes(b.id)), [shopIds])
+  const chosenKey = brands.filter(id => shopIds.includes(id)).join('|')
+  const chosenBrands = useMemo(() => chosenKey ? chosenKey.split('|') : [], [chosenKey])
+  const effectiveBrands = chosenBrands.length ? chosenBrands : shopIds
+  const shopPaints = useMemo(() => brandsWithNames.filter(p => shopIds.includes(p.brand)), [brandsWithNames, shopIds])
 
   useEffect(() => {
     const onHash = () => setRoute(location.hash.slice(1) || 'colour')
@@ -356,8 +381,9 @@ function App() {
     writeText('pc-main', mainId)
     writeText('pc-orientation', orientation)
     writeJSON('pc-brands', brands)
+    writeJSON('pc-my-brands', myBrands)
     writeJSON('pc-kept', kept)
-  }, [mainId, orientation, brands, kept])
+  }, [mainId, orientation, brands, myBrands, kept])
   // Clear data from removed features: recently viewed, the remembered compare tray, pasted
   // Instagram links, and the old saved-colours list (now in the swatch book).
   useEffect(() => { removeKeys(['pc-recent', 'pc-compare', 'pc-insta', 'pc-favourites']) }, [])
@@ -458,14 +484,14 @@ function App() {
   const scheme = useMemo(() => {
     if (!main) return null
     const scope = brandsWithNames.filter(p => example && exampleSameBrand ? p.brand === main.brand : effectiveBrands.includes(p.brand))
-    const pool = scope.some(p => p.id !== main.id) ? scope : brandsWithNames
+    const pool = scope.some(p => p.id !== main.id) ? scope : shopPaints.length > 1 ? shopPaints : brandsWithNames
     const mine = swaps.mainId === main.id
     const pins = mine ? Object.fromEntries(Object.entries(swaps).filter(([k, v]) => k !== 'mainId' && k !== 'unlocked' && v)) : {}
     const unlocked = mine ? swaps.unlocked || {} : {}
     const step = reworkFor === main.id ? reworkStep : 0
     const built = buildScheme({ main, pool, kept: activeKept, pins, unlocked, roomType, orientation, reworkStep: step })
     return { ...built.roles, why: built.why, method: built.method, anchors: built.anchors, reworked: step > 0 }
-  }, [main, effectiveBrands, activeKept, brandsWithNames, example, exampleSameBrand, swaps, roomType, reworkFor, reworkStep, orientation])
+  }, [main, effectiveBrands, activeKept, brandsWithNames, shopPaints, example, exampleSameBrand, swaps, roomType, reworkFor, reworkStep, orientation])
 
   useEffect(() => { writeJSON('pc-removed', removedRoles) }, [removedRoles])
 
@@ -604,10 +630,10 @@ function App() {
   })
 
   const paintsById = useMemo(() => new Map(brandsWithNames.map(p => [p.id, p])), [brandsWithNames])
-  const today = useMemo(() => todaysColour(brandsWithNames), [brandsWithNames])
+  const today = useMemo(() => todaysColour(shopPaints), [shopPaints])
   // The fan deck shows every paint from the chosen brands (search words and families apply to the search view).
   const brandKey = effectiveBrands.join('|')
-  const brandChips = <fieldset className="brand-chips"><legend>Brands</legend>{BRANDS.map(b => <label key={b.id} className={effectiveBrands.includes(b.id) ? 'checked' : ''}><input type="checkbox" checked={brands.includes(b.id)} onChange={() => setBrands(old => old.includes(b.id) ? old.filter(x => x !== b.id) : [...old, b.id])} />{b.name}</label>)}</fieldset>
+  const brandChips = <fieldset className="brand-chips"><legend>Brands</legend>{shopBrands.map(b => <label key={b.id} className={effectiveBrands.includes(b.id) ? 'checked' : ''}><input type="checkbox" checked={brands.includes(b.id)} onChange={() => setBrands(old => old.includes(b.id) ? old.filter(x => x !== b.id) : [...old, b.id])} />{b.name}</label>)}</fieldset>
   const fanPaints = useMemo(() => brandsWithNames.filter(p => brandKey.split('|').includes(p.brand)), [brandsWithNames, brandKey])
   const myPaintCount = book.cards.filter(c => paintsById.has(c.id)).length + savedSchemes.length
   // Lay out a scheme from swatch-book cards: the first is the main walls, the rest are locked into the next roles.
@@ -637,7 +663,7 @@ function App() {
 
   const anotherExample = () => {
     const pool = brandsWithNames.filter(p => effectiveBrands.includes(p.brand) && p.id !== mainId)
-    const candidates = pool.length ? pool : brandsWithNames.filter(p => p.id !== mainId)
+    const candidates = pool.length ? pool : shopPaints.filter(p => p.id !== mainId)
     const pick = candidates[Math.floor(Math.random() * candidates.length)]
     const directions = Object.keys(ORIENTATIONS)
     setExample(true)
@@ -649,7 +675,7 @@ function App() {
   if (primer && (!initialHash || initialHash === 'colour')) {
     return (
       <div className="app-shell">
-        <header className="topbar"><button className="brand" onClick={() => navigate('colour')}>Paint Colour Finder</button></header>
+        <header className="topbar"><button className="brand" onClick={() => navigate('colour')}><LogoIcon /><span>Paint Colour Finder</span></button></header>
         <main className="primer">
           <p className="eyebrow">Before you begin</p>
           <h1>Choose a colour, then build a room scheme</h1>
@@ -669,13 +695,14 @@ function App() {
   return (
     <div className="app-shell">
       <header className="topbar">
-        <button className="brand" onClick={() => navigate('colour')}>Paint Colour Finder</button>
+        <button className="brand" onClick={() => navigate('colour')}><LogoIcon /><span>Paint Colour Finder</span></button>
         <nav aria-label="Main navigation">
-          <button ref={myPaintRef} className={`my-paint-link${route === 'saved' ? ' current' : ''}`} onClick={() => navigate('saved')} aria-current={route === 'saved' ? 'page' : undefined}>
-            {myPaintCount ? `Swatch book (${myPaintCount})` : 'Swatch book'}
+          <button ref={myPaintRef} className={`my-paint-link${route === 'saved' ? ' current' : ''}`} onClick={() => navigate('saved')} aria-current={route === 'saved' ? 'page' : undefined}
+            aria-label={myPaintCount ? `Swatch book (${myPaintCount})` : 'Swatch book'}>
+            Swatch book{myPaintCount > 0 && <span className="nav-count" aria-hidden="true">{myPaintCount}</span>}
           </button>
           <button className="about-link" onClick={() => navigate('about')}>About</button>
-          <button onClick={() => navigate('settings')}>Settings</button>
+          <button className="settings-link" onClick={() => navigate('settings')} aria-label="Settings"><span className="nav-text">Settings</span><span className="nav-icon" aria-hidden="true">⚙</span></button>
         </nav>
       </header>
 
@@ -715,7 +742,7 @@ function App() {
             </>}
             {(() => {
               // Brands, sort and the colour wall are used less often, so they sit behind one Filters button.
-              const active = (brands.length && brands.length < BRANDS.length ? 1 : 0) + (sort !== 'family' ? 1 : 0)
+              const active = (chosenBrands.length && chosenBrands.length < shopIds.length ? 1 : 0) + (sort !== 'family' ? 1 : 0)
               return <div className="grid-tools">
                 <span>{colourView === 'fan' ? fanPaints.length : searchResults.length} colours</span>
                 <button className="filters-toggle" aria-expanded={filtersOpen} aria-controls="more-filters" onClick={() => { setFiltersOpen(o => !o); if (filtersTip) dismissFiltersTip() }}>
@@ -730,7 +757,7 @@ function App() {
             {filtersOpen && <div className="more-filters" id="more-filters">
               <div className="filter-row">
                 {colourView !== 'fan' && brandChips}
-                <button onClick={() => setBrands(BRANDS.map(b => b.id))}>All brands</button>
+                <button onClick={() => setBrands(shopIds)}>All brands</button>
                 {main && <button onClick={() => setBrands([main.brand])}>Same brand only</button>}
               </div>
               <div className="filter-row">
@@ -742,7 +769,7 @@ function App() {
               <span><i className="bezel" style={{ '--swatch': main.hex }} aria-hidden="true" /><span><small>Your colour</small><strong>{main.name}</strong><small>{main.brandName}</small></span></span>
               <button className="next-button" onClick={() => navigate('room')}>Next: your room <span aria-hidden="true">→</span></button>
             </div>}
-            {colourView === 'fan' && <div className="fan-brands">{brandChips}{brands.length > 0 && brands.length < BRANDS.length && <button onClick={() => setBrands(BRANDS.map(b => b.id))}>All brands</button>}</div>}
+            {colourView === 'fan' && <div className="fan-brands">{brandChips}{chosenBrands.length > 0 && chosenBrands.length < shopIds.length && <button onClick={() => setBrands(shopIds)}>All brands</button>}</div>}
             {(() => {
               const t = firstTip(['filters', colourView === 'fan' ? 'fan' : 'take'])
               if (t === 'take') return <Tip onDone={() => doneTip('take')}>like a colour? Tap <strong>Take a card</strong> to keep it in your swatch book. Tap the colour itself for its details.</Tip>
@@ -861,7 +888,7 @@ function App() {
               {(() => {
                 const t = firstTip(['swap', 'lock', 'rework'])
                 if (t === 'swap') return <Tip onDone={() => doneTip('swap')}>tap a colour to swap it for another paint.</Tip>
-                if (t === 'lock') return <Tip onDone={() => doneTip('lock')}>tap the <strong>padlock</strong> on a colour to lock it, so it stays put. Tap it again to unlock. Locked padlocks are red.</Tip>
+                if (t === 'lock') return <Tip arrow="right" onDone={() => doneTip('lock')}>tap the <strong>padlock</strong> on a colour to lock it, so it stays put. Tap it again to unlock. Locked padlocks are red.</Tip>
                 if (t === 'rework') return <Tip onDone={() => doneTip('rework')}><strong>Rework unlocked colours</strong> finds new suggestions for every unlocked colour. Locked colours stay as they are.</Tip>
                 return null
               })()}
@@ -900,6 +927,13 @@ function App() {
               })}>Share on WhatsApp</button><button className="primary" onClick={() => { setShowExplore(true); navigate('explore') }}>Explore More Colours</button>{activeScheme
                 ? <><button onClick={updateSavedScheme}>Update saved scheme</button><button onClick={saveNewScheme}>Save as new</button></>
                 : <button onClick={saveNewScheme}>Save scheme</button>}<button onClick={() => window.print()}>Print / Save as PDF</button></div>
+              {createPortal(<div className="print-sheet" aria-hidden="true">
+                <header><h1>{example ? 'Example paint scheme' : 'My paint scheme'}</h1>
+                  <p>{[roomType, orientation ? `${ORIENTATIONS[orientation][0]}-facing` : '', `built around ${scheme.main.name} (${scheme.main.brandName})`].filter(Boolean).join(' · ')}</p></header>
+                <ol>{visibleRoles.map(r => { const p = scheme[r.key]; return <li key={r.key}>
+                  <i style={{ background: p.hex }} /><span><small>{r.bar}</small><strong>{p.name}</strong><em>{[p.brandName, p.code].filter(Boolean).join(' ') || 'Keeping'}</em></span></li> })}</ol>
+                <p className="print-foot">edwardwatson.com/PaintColours · Screen and printed colours are indicative. Check real paint samples in the room before painting.</p>
+              </div>, document.body)}
             </> })()}
           </section>
         )}
@@ -926,6 +960,13 @@ function App() {
 
         {route === 'settings' && (
           <section><p className="eyebrow">Settings</p><h1>Settings</h1><label className="setting"><input type="checkbox" checked={expert} onChange={() => setExpert(v => !v)} /> Expert mode</label><fieldset className="surround"><legend>Swatch surround</legend>{['White', 'Mid-grey', 'Dark'].map(s => <label key={s}><input type="radio" name="surround" /> {s}</label>)}</fieldset>
+            <fieldset className="my-brands"><legend>Your brands</legend>
+              <p>Only the brands you tick appear anywhere: search, the fan deck, schemes and suggestions. Untick any you don't want to see.</p>
+              <div className="brand-chips">{BRANDS.map(b => { const on = shopIds.includes(b.id); return <label key={b.id} className={on ? 'checked' : ''}>
+                <input type="checkbox" checked={on} disabled={on && shopIds.length === 1}
+                  onChange={() => { const next = on ? shopIds.filter(id => id !== b.id) : [...shopIds, b.id]; setMyBrands(BRANDS.map(x => x.id).filter(id => next.includes(id))); if (!on) setBrands(old => old.includes(b.id) ? old : [...old, b.id]) }} />{b.name}</label> })}</div>
+              {shopIds.length < BRANDS.length && <button onClick={() => setMyBrands(BRANDS.map(b => b.id))}>Show all brands</button>}
+            </fieldset>
             <section className="reset-data" aria-labelledby="reset-heading"><h2 id="reset-heading">Reset all data</h2>
               <p>Clear everything this site has saved in this browser and start again.</p>
               {!confirmReset
@@ -970,7 +1011,7 @@ function App() {
 
       {inspector && <aside className="inspector" ref={inspectorRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Colour inspector"><button className="close" onClick={() => setInspector(null)}>Close</button><h2>{inspector.name}</h2><p>{inspector.brandName || inspector.brand} {inspector.code}</p><div className="inspector-swatch" style={{ background: inspector.hex }}><button onClick={() => setFullScreen(inspector)}>Show full screen</button></div><dl><div><dt>Family</dt><dd>{inspector.family}</dd></div><div><dt>Undertone</dt><dd>{inspector.undertone?.family.replaceAll('-', ' ')}</dd></div><div><dt>Light level</dt><dd>{inspector.lab[0] >= 70 ? 'Light' : inspector.lab[0] >= 40 ? 'Mid' : 'Dark'}, L* {inspector.lab[0].toFixed(0)}</dd></div></dl><div className="inspector-actions"><button onClick={() => choosePaint(inspector)}>Use in scheme</button><button className="take-card" aria-pressed={hasCard(book, inspector.id)} onClick={e => toggleCard(inspector, e.currentTarget.closest('.inspector')?.querySelector('.inspector-swatch'))}>{hasCard(book, inspector.id) ? 'Put back' : 'Take a card'}</button><button onClick={() => setInspector({ ...inspector, similar: { same: nearest(brandsWithNames.filter(p => p.brand === inspector.brand && p.id !== inspector.id), inspector.lab, 4), other: nearest(brandsWithNames.filter(p => p.brand !== inspector.brand), inspector.lab, 4) } })}>Find similar</button><button onClick={() => navigator.clipboard?.writeText(`${inspector.name} (${inspector.brandName || inspector.brand}, ${inspector.code})`)}>Copy name</button></div>{inspector.similar && <div className="similar"><h3>Find similar</h3>{[['same', `From ${inspector.brandName || inspector.brand}`], ['other', 'From other brands']].map(([k, title]) => <section key={k} className="similar-group" aria-label={title}><h4>{title}</h4>{inspector.similar[k].length ? inspector.similar[k].map(p => <button key={p.id} onClick={() => openInspector(p)}><i className="bezel" style={{ '--swatch': p.hex }} />{p.name}<small>{p.brandName} · {labelDelta(p.delta)}</small></button>) : <p className="empty-small">No other colours.</p>}</section>)}</div>}<p className="screen-note">Similar on screen. Paints differ in pigment, depth and finish. Compare physical samples side by side.</p></aside>}
 
-      {picker && <ColourPicker title={picker.title} paints={brandsWithNames} extra={picker.extra} excludeIds={picker.excludeIds} currentId={picker.currentId} onPick={picker.onPick} onClose={() => setPicker(null)} view={colourView} setView={setColourView} />}
+      {picker && <ColourPicker title={picker.title} paints={shopPaints} extra={picker.extra} excludeIds={picker.excludeIds} currentId={picker.currentId} onPick={picker.onPick} onClose={() => setPicker(null)} view={colourView} setView={setColourView} />}
       {fullScreen && <div className="fullscreen" style={{ background: fullScreen.hex }} onClick={() => setFullScreen(null)}><button>{fullScreen.name} — {fullScreen.brandName || fullScreen.brand}</button></div>}
       <div className="toast-region" role="status">{toast && <div className="toast" key={toast.at}><span>{toast.message}</span>
         {toast.undo && <button onClick={() => { toast.undo(); setToast(null) }}>Undo</button>}

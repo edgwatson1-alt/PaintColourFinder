@@ -1455,3 +1455,39 @@ describe('settings and about', () => {
     expect(screen.getByRole('link', { name: 'edgwatson1@gmail.com' })).toHaveAttribute('href', 'mailto:edgwatson1@gmail.com')
   })
 })
+
+describe('your brands (settings)', () => {
+  test('unticked brands disappear from the filters and the colour list', async () => {
+    const { user, unmount } = renderApp({ hash: '#settings' })
+    const yours = within(screen.getByRole('group', { name: 'Your brands' }))
+    await user.click(yours.getByRole('checkbox', { name: 'Dulux' }))
+    await user.click(yours.getByRole('checkbox', { name: 'Crown' }))
+    expect(JSON.parse(localStorage.getItem('pc-my-brands'))).not.toContain('dulux')
+    unmount()
+    const { user: u2 } = renderApp({ hash: '#colour' })
+    await u2.click(screen.getByRole('button', { name: /^Filters/ }))
+    expect(screen.queryByRole('checkbox', { name: 'Dulux' })).toBeNull()
+    expect(screen.getByRole('checkbox', { name: 'Little Greene' })).toBeInTheDocument()
+    const shown = PAINTS.filter(p => p.brand !== 'dulux' && p.brand !== 'crown').length
+    expect(screen.getByText(`${shown} colours`)).toBeInTheDocument()
+  })
+
+  test('the last brand cannot be unticked, and Show all brands brings them back', async () => {
+    localStorage.setItem('pc-my-brands', JSON.stringify(['lick']))
+    const { user } = renderApp({ hash: '#settings' })
+    const yours = within(screen.getByRole('group', { name: 'Your brands' }))
+    expect(yours.getByRole('checkbox', { name: 'Lick' })).toBeDisabled()
+    await user.click(yours.getByRole('button', { name: 'Show all brands' }))
+    expect(yours.getByRole('checkbox', { name: 'Dulux' })).toBeChecked()
+  })
+})
+
+describe('printing', () => {
+  test('the scheme page adds a one-page print sheet listing every colour', () => {
+    renderApp({ hash: '#scheme', mainId: 'farrow-ball-hague-blue' })
+    const sheet = document.body.querySelector(':scope > .print-sheet')
+    expect(sheet).not.toBeNull()
+    expect(sheet.querySelectorAll('li').length).toBe(document.querySelectorAll('.scheme-bar .scheme-tile').length)
+    expect(sheet).toHaveTextContent('Hague Blue')
+  })
+})
