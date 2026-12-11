@@ -143,11 +143,6 @@
   }
 }
 
-/* On the scheme page the button takes a deep shade of the main colour, like the page's own buttons. */
-@supports (color: oklch(from red l c h)) {
-  .thumbBar button { background: oklch(from var(--tint, var(--ink)) min(l, 0.34) min(c, 0.08) h); }
-}
-
 @media print {
   .tray, .toast, .backToTop, .thumbBar, .footer { display: none !important; }
 }
