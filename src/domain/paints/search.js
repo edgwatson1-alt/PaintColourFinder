@@ -1,7 +1,7 @@
 // Searching and sorting the paint list. Pure functions, no React.
 
 // Colour families in the order a paint shop would show them.
-export const FAMILY_ORDER = ['white', 'neutral', 'grey', 'blue', 'green', 'yellow', 'red', 'pink', 'dark']
+export const FAMILY_ORDER = ['white', 'neutral', 'grey', 'blue', 'green', 'yellow', 'red', 'pink', 'purple', 'dark']
 export const FAMILY_FILTERS = ['all', ...FAMILY_ORDER]
 export const familyLabel = (f) => f === 'all' ? 'All' : f[0].toUpperCase() + f.slice(1)
 

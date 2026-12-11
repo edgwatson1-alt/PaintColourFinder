@@ -1,4 +1,5 @@
 import { hexToLab, hexToLabExact, labToLch } from '../domain/colour/engine.js'
+import { paintFamily } from '../domain/paints/family.js'
 import { LICK_ROWS } from './brands/lick.js'
 import { FARROW_BALL_ROWS } from './brands/farrow-ball.js'
 import { LITTLE_GREENE_ROWS } from './brands/little-greene.js'
@@ -39,10 +40,13 @@ function undertoneFamily(word) {
   return 'true-neutral'
 }
 
-// One row per paint: brand|name|code|hex|family|undertone|published LRV (optional).
+// One row per paint: brand|name|code|hex|source band|undertone|published LRV (optional).
+// The source band is the colour group the source website used; it's kept for reference only,
+// because sites disagree. The family is worked out from the colour (see domain/paints/family.js).
 function paintFromRow(line) {
-  const [brand, name, code, hex, family, undertone, publishedLrv] = line.trim().split('|')
+  const [brand, name, code, hex, , undertone, publishedLrv] = line.trim().split('|')
   const lab = hexToLab(hex)
+  const family = paintFamily({ brand, name, lab })
   // Light reflectance value: the published figure, or an estimate from lightness.
   const lrv = publishedLrv ? Number(publishedLrv) : Math.round(lab[0] * 0.92)
   const isNeutral = labToLch(hexToLabExact(hex))[1] < 12
