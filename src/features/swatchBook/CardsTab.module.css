@@ -41,7 +41,7 @@
   align-items: baseline;
   gap: 8px;
   margin: 0;
-  font-family: "Iowan Old Style", Georgia, serif;
+  font-family: var(--display);
   font-size: 21px;
 }
 

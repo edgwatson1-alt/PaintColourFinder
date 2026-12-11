@@ -71,7 +71,7 @@ function SchemeActions({ title, scheme, roles, saver, onExplore }) {
   return (
     <div className={styles.actions}>
       <button className={cx('pill', styles.whatsApp)} onClick={share}>Share on WhatsApp</button>
-      <button className="primary" onClick={onExplore}>Explore More Colours</button>
+      <button className="primary" onClick={onExplore}>Explore more colours</button>
       {saver.active
         ? <><button className="pill" onClick={saver.updateActive}>Update saved scheme</button><button className="pill" onClick={saver.saveNew}>Save as new</button></>
         : <button className="pill" onClick={saver.saveNew}>Save scheme</button>}

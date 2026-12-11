@@ -54,7 +54,7 @@
     padding: 0 5mm;
   }
 
-  .sheet small { color: #555; font-size: 9pt; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+  .sheet small { color: #555; font-size: 9pt; font-weight: 700; }
   .sheet strong { font-size: 14pt; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .sheet em { color: #444; font-size: 10pt; font-style: normal; }
   .foot { margin: 4mm 0 0; color: #555; font-size: 9pt; }

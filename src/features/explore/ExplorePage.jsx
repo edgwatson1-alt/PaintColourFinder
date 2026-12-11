@@ -7,7 +7,7 @@ import styles from './ExplorePage.module.css'
 // actions: openInspector, toggleCompare, openTuner, navigate.
 export function ExplorePage({ main, paints, example, book, actions }) {
   if (!main) return (
-    <section><h1>Choose a colour first</h1><p>Explore More Colours opens from a complete scheme.</p><button className="pill" onClick={() => actions.navigate('colour')}>Choose a colour</button></section>
+    <section><h1>Choose a colour first</h1><p>Explore more colours opens from a complete scheme.</p><button className="pill" onClick={() => actions.navigate('colour')}>Choose a colour</button></section>
   )
   return (
     <section>

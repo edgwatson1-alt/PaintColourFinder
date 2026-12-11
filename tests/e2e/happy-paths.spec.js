@@ -15,7 +15,7 @@ test.beforeEach(async ({ page }) => {
   await resetApp(page)
 })
 
-test('primer, search, room, scheme and Explore More Colours happy path', async ({ page }) => {
+test('primer, search, room, scheme and Explore more colours happy path', async ({ page }) => {
   await dismissPrimer(page)
   await expect(page.getByRole('heading', { name: 'A colour you like' })).toBeVisible()
 
@@ -39,7 +39,7 @@ test('primer, search, room, scheme and Explore More Colours happy path', async (
 
   await expect(page.getByRole('heading', { name: 'Your scheme' })).toBeVisible()
   await expect(page.getByLabel('60-30-10 scheme')).toBeVisible()
-  await page.getByRole('button', { name: 'Explore More Colours', exact: true }).first().click()
+  await page.getByRole('button', { name: 'Explore more colours', exact: true }).first().click()
 
   await expect(page.getByRole('heading', { name: 'Explore more colours' })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Monochromatic' })).toBeVisible()
@@ -126,7 +126,7 @@ test('mobile: room questions lead to the scheme, thumb bar offers Explore', asyn
   await page.getByRole('button', { name: /South\s*S/ }).click()
   await page.getByRole('button', { name: 'See my scheme' }).click()
   await expect(page.getByRole('heading', { name: 'Your scheme' })).toBeVisible()
-  await page.getByTestId('thumb-bar').getByRole('button', { name: 'Explore More Colours' }).click()
+  await page.getByTestId('thumb-bar').getByRole('button', { name: 'Explore more colours' }).click()
   await expect(page.getByRole('heading', { name: 'Explore more colours' })).toBeVisible()
 })
 

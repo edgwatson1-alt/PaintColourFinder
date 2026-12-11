@@ -173,7 +173,7 @@ describe('full journey', () => {
     expect(mainWall()).toHaveTextContent('Hague Blue')
     expect(screen.queryByRole('button', { name: 'Get another example' })).not.toBeInTheDocument()
 
-    await user.click(screen.getAllByRole('button', { name: 'Explore More Colours' })[0])
+    await user.click(screen.getAllByRole('button', { name: 'Explore more colours' })[0])
     expect(heading('Explore more colours')).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Monochromatic' })).toBeInTheDocument()
     expect(location.hash).toBe('#explore')
@@ -494,7 +494,7 @@ describe('explore more colours', () => {
   test('Back button says example scheme in example mode', async () => {
     const { user } = renderApp()
     await user.click(screen.getByRole('button', { name: 'See an example' }))
-    await user.click(screen.getAllByRole('button', { name: 'Explore More Colours' })[0])
+    await user.click(screen.getAllByRole('button', { name: 'Explore more colours' })[0])
     await user.click(screen.getByRole('button', { name: 'Back to example scheme' }))
     expect(heading('Example room scheme')).toBeInTheDocument()
   })

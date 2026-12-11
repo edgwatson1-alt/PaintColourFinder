@@ -4,7 +4,7 @@
 }
 
 .page h1 { font-size: clamp(30px, 4.5vw, 44px); }
-.page h2 { font-family: "Iowan Old Style", Georgia, serif; font-size: 20px; }
+.page h2 { font-family: var(--display); font-size: 20px; }
 .page button:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 .page > :global(.tip) { margin-top: 18px; font-size: 14px; }
 

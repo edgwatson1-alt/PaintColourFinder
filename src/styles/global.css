@@ -14,7 +14,7 @@
   --done: #d2d2d2;      /* taken, ticked, finished */
   --accent: var(--ink); /* selected, locked, chosen */
   --shadow: #a6a6a6;    /* the offset shadow that lifts main actions and tips */
-  --display: "Cooper Black", "Cooper Std", "Iowan Old Style", Georgia, serif;
+  --display: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
   /* The longest paint name ("Pure Brilliant White 00") wraps to at most two lines on the narrowest card. */
   --name-lines: 2;
   --name-lh: 1.25;
@@ -44,8 +44,8 @@
   button { cursor: pointer; }
   :is(button, input, select, a):focus-visible { outline: 2px solid #111; outline-offset: 2px; }
 
-  h1 { margin: 4px 0 16px; font: 700 32px/1.15 var(--display); letter-spacing: -0.01em; }
-  h2 { margin: 24px 0 8px; font-size: 20px; font-weight: 500; line-height: 118%; letter-spacing: -0.24px; }
+  h1 { margin: 4px 0 16px; font: 600 32px/1.15 var(--display); }
+  h2 { margin: 24px 0 8px; font: 600 20px/118% var(--display); }
 
   @media (max-width: 600px) {
     h1 { font-size: 30px; }
