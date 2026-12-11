@@ -4212,7 +4212,7 @@ footer button {
    Stage 3: the scheme page as a mood board, and Today's colour
    ===================================================================== */
 
-/* Chips laid out on a board, slightly overlapping and tilted, like cards held up together. */
+/* Chips laid out on a board, straight and evenly spaced. */
 .scheme-page .scheme-bar {
   background: #efe6d6;
 }
@@ -4220,23 +4220,14 @@ footer button {
 .scheme-page .scheme-bar .scheme-tile,
 .scheme-page .scheme-bar .scheme-tile:first-child,
 .scheme-page .scheme-bar .scheme-tile:last-child {
-  --tilt: -1.2deg;
   border-radius: 12px;
-  transform: rotate(var(--tilt));
-}
-
-.scheme-page .scheme-bar .scheme-tile:nth-child(2n) { --tilt: 1deg; }
-.scheme-page .scheme-bar .scheme-tile:nth-child(3n) { --tilt: -0.4deg; }
-.scheme-page .scheme-bar .scheme-tile:nth-child(5n) { --tilt: 1.6deg; }
-
-.scheme-page .scheme-bar .scheme-tile + .scheme-tile {
-  margin-left: -10px;
+  transform: none;
 }
 
 .scheme-page .scheme-bar .scheme-tile:hover,
 .scheme-page .scheme-bar .scheme-tile:focus-within {
-  transform: translateY(-6px) rotate(0deg);
-  box-shadow: 4px 10px 0 var(--ink);
+  transform: translateY(-4px);
+  box-shadow: 4px 8px 0 var(--ink);
 }
 
 .scheme-page .scheme-bar .tile-main {
@@ -4256,7 +4247,7 @@ footer button {
 
 @keyframes card-leave {
   0% { transform: none; opacity: 1; }
-  100% { transform: translate(60%, -30%) rotate(14deg); opacity: 0; }
+  100% { transform: translateX(70%); opacity: 0; }
 }
 
 .scheme-page .scheme-bar .scheme-tile.just-dropped {
@@ -4264,29 +4255,8 @@ footer button {
 }
 
 @keyframes card-drop {
-  0% { transform: translateY(-18px) rotate(-4deg); }
-  100% { transform: rotate(var(--tilt)); }
-}
-
-@media (max-width: 600px) {
-  .scheme-page .scheme-bar .scheme-tile + .scheme-tile {
-    margin-left: 0;
-    margin-top: -6px;
-  }
-
-  .scheme-page .scheme-bar .scheme-tile,
-  .scheme-page .scheme-bar .scheme-tile:first-child,
-  .scheme-page .scheme-bar .scheme-tile:last-child {
-    --tilt: -0.5deg;
-  }
-
-  .scheme-page .scheme-bar .scheme-tile:nth-child(2n) { --tilt: 0.5deg; }
-}
-
-@media (min-width: 601px) and (max-width: 1000px) {
-  .scheme-page .scheme-bar .scheme-tile + .scheme-tile {
-    margin-left: 0;
-  }
+  0% { transform: translateY(-14px); opacity: 0.6; }
+  100% { transform: none; opacity: 1; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -4693,4 +4663,188 @@ footer button {
 
 .picker-body .picker-grid {
   overflow: visible;
+}
+
+/* =====================================================================
+   Phones: the whole scheme fits on one screen.
+   Colours come first as compact rows (swatch | name | tools), then the light panel.
+   ===================================================================== */
+@media (max-width: 600px) {
+  .scheme-page {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .scheme-page > * { order: 3; }
+  .scheme-page > .back-button,
+  .scheme-page > .eyebrow,
+  .scheme-page > h1,
+  .scheme-page > .example-controls { order: 0; }
+  .scheme-page > .scheme-bar { order: 1; }
+  .scheme-page > .scheme-top { order: 2; margin-top: 14px; }
+
+  /* The progress bar already says Step 3, so the header stays short and the colours fit on one screen. */
+  .scheme-page > .eyebrow { display: none; }
+  .scheme-page > .back-button { align-self: flex-start; min-height: 36px; padding: 4px 14px; font-size: 15px; }
+  .scheme-page > h1 { margin: 8px 0 8px; font-size: 27px; }
+
+  .scheme-page .scheme-bar {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 7px;
+    min-height: 0;
+    border-radius: 18px;
+  }
+
+  .scheme-page .scheme-bar .scheme-tile,
+  .scheme-page .scheme-bar .scheme-tile:first-child,
+  .scheme-page .scheme-bar .scheme-tile:last-child {
+    position: relative;
+    min-height: 58px;
+    height: 58px;
+    border-radius: 12px;
+    box-shadow: 2px 2px 0 var(--ink);
+    overflow: visible;
+  }
+
+  .scheme-page .scheme-bar .scheme-tile:hover,
+  .scheme-page .scheme-bar .scheme-tile:focus-within {
+    transform: none;
+    box-shadow: 2px 2px 0 var(--ink);
+  }
+
+  /* The label strip fills the row to the right of a 64px swatch. */
+  .scheme-page .scheme-bar .tile-main {
+    position: absolute;
+    inset: 0 0 0 64px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: stretch;
+    gap: 0;
+    padding: 4px 108px 4px 12px;
+    background: var(--card);
+    border-left: 2px solid var(--ink);
+    border-radius: 0 10px 10px 0;
+    overflow: hidden;
+    text-align: left;
+  }
+
+  .scheme-page .scheme-bar .scheme-tile:has(> .bin) .tile-main {
+    padding-right: 140px;
+  }
+
+  .scheme-page .scheme-bar .tile-main::after {
+    display: none;
+  }
+
+  .scheme-page .scheme-bar .swap-label {
+    display: none;
+  }
+
+  .scheme-page .scheme-bar .tile-main span,
+  .scheme-page .scheme-bar .tile-main strong,
+  .scheme-page .scheme-bar .tile-main .tile-brand {
+    border: 0;
+    padding: 0;
+    margin: 0;
+    background: transparent;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .scheme-page .scheme-bar .tile-main span {
+    font-size: 10px;
+    line-height: 1.3;
+  }
+
+  .scheme-page .scheme-bar .tile-main strong {
+    display: block;
+    -webkit-line-clamp: unset;
+    line-clamp: unset;
+    min-height: 0;
+    font-size: 15px;
+    line-height: 1.25;
+  }
+
+  .scheme-page .scheme-bar .tile-main .tile-brand {
+    font-size: 11px;
+    line-height: 1.3;
+  }
+
+  /* Preview sits on the swatch. */
+  .scheme-page .scheme-bar .scheme-tile > .tile-preview {
+    top: auto;
+    bottom: 6px;
+    left: 5px;
+    min-height: 0;
+    padding: 1px 6px;
+    font-size: 10px;
+    box-shadow: 1px 1px 0 var(--ink);
+  }
+
+  /* Tools on the right of the row; the bin (optional sections) at the far right. */
+  .scheme-page .scheme-bar .tile-tools {
+    position: absolute;
+    top: 50%;
+    bottom: auto;
+    left: auto;
+    right: 8px;
+    transform: translateY(-50%);
+    max-width: none;
+    gap: 6px;
+    z-index: 2;
+  }
+
+  .scheme-page .scheme-bar .scheme-tile:has(> .bin) .tile-tools {
+    right: 42px;
+  }
+
+  .scheme-page .scheme-bar .tile-tools .drag-handle {
+    display: none; /* reordering is for larger screens; on phones the rows stay in scheme order */
+  }
+
+  .scheme-page .scheme-bar .tile-tools .lock,
+  .scheme-page .scheme-bar .tile-tools .infotip-button {
+    width: 32px;
+    height: 32px;
+  }
+
+  .scheme-page .scheme-bar .scheme-tile > .bin {
+    top: 50%;
+    right: 6px;
+    left: auto;
+    transform: translateY(-50%);
+    width: 30px;
+    height: 30px;
+    z-index: 2;
+  }
+
+  .scheme-page .scheme-bar .scheme-tile > .bin:active {
+    transform: translateY(-50%);
+  }
+
+  .scheme-page .scheme-bar .infotip-text {
+    left: auto;
+    right: 0;
+    width: min(280px, 80vw);
+  }
+
+  .card-leave {
+    inset: 0 auto 0 0;
+    width: 64px;
+    height: auto;
+    border-radius: 10px 0 0 10px;
+  }
+
+  /* The light panel comes after the colours and is more compact. */
+  .scheme-page .scheme-top {
+    padding: 14px;
+  }
+
+  .scheme-page .removed-roles {
+    margin-top: 10px;
+  }
 }

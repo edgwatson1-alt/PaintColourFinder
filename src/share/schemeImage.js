@@ -2,6 +2,7 @@
 
 const W = 1080
 const H = 1350
+export const SITE_URL = 'edwardwatson.com/PaintColours'
 
 function textColourFor(hex) {
   const n = parseInt(hex.slice(1), 16)
@@ -38,9 +39,16 @@ export function drawSchemeImage(canvas, { title, subtitle, rows }) {
   ctx.fillText(fitText(ctx, subtitle, W - 120), 60, 160)
 
   const top = 210
-  const bottom = H - 90
+  const bottom = H - 140
   const gap = 12
   const bandH = (bottom - top - gap * (rows.length - 1)) / rows.length
+  // Fonts shrink for short bands so the lines never collide.
+  const scale = Math.max(0.6, Math.min(1, bandH / 130))
+  const nameSize = Math.round(40 * scale)
+  const roleSize = Math.round(24 * scale)
+  const detailSize = Math.round(26 * scale)
+  const lineGap = Math.round(12 * scale)
+  const showDetail = bandH >= nameSize + lineGap + detailSize + 28
 
   rows.forEach((row, i) => {
     const y = top + i * (bandH + gap)
@@ -52,19 +60,29 @@ export function drawSchemeImage(canvas, { title, subtitle, rows }) {
 
     const ink = textColourFor(row.hex)
     ctx.fillStyle = ink
-    ctx.font = `600 28px ${font}`
-    ctx.fillText(row.role.toUpperCase(), 90, y + 44)
-    ctx.font = `700 40px ${font}`
-    ctx.fillText(fitText(ctx, row.name, W - 200), 90, y + Math.min(bandH - 20, 96))
-    if (row.detail && bandH > 120) {
-      ctx.font = `400 28px ${font}`
-      ctx.fillText(fitText(ctx, row.detail, W - 200), 90, y + Math.min(bandH - 14, 136))
+    // The role sits on the right of the name's line; the name and detail stack, centred in the band.
+    const hasDetail = showDetail && row.detail
+    const blockH = nameSize + (hasDetail ? lineGap + detailSize : 0)
+    const nameBase = y + (bandH - blockH) / 2 + nameSize * 0.8
+    ctx.font = `600 ${roleSize}px ${font}`
+    const role = row.role.toUpperCase()
+    const roleW = ctx.measureText(role).width
+    ctx.textAlign = 'right'
+    ctx.fillText(role, W - 90, nameBase)
+    ctx.textAlign = 'left'
+    ctx.font = `700 ${nameSize}px ${font}`
+    ctx.fillText(fitText(ctx, row.name, W - 180 - roleW - 30), 90, nameBase)
+    if (hasDetail) {
+      ctx.font = `400 ${detailSize}px ${font}`
+      ctx.fillText(fitText(ctx, row.detail, W - 180), 90, nameBase + lineGap + detailSize)
     }
   })
 
   ctx.fillStyle = '#555555'
   ctx.font = `400 26px ${font}`
-  ctx.fillText('UK Paint Colour Finder · screen colours are indicative', 60, H - 40)
+  ctx.fillText(fitText(ctx, `${SITE_URL} · screen colours are indicative`, W - 120), 60, H - 80)
+  ctx.font = `400 22px ${font}`
+  ctx.fillText(fitText(ctx, 'This website was developed using AI software development tools.', W - 120), 60, H - 44)
   return canvas
 }
 

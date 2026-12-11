@@ -1,4 +1,25 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+
+const EDGE = 8
+
+// Nudges an open menu so the whole of it stays inside the window: sideways first, then above the button if
+// there's no room below.
+function keepOnScreen(list, button) {
+  list.style.translate = ''
+  const r = list.getBoundingClientRect()
+  const vw = document.documentElement.clientWidth || window.innerWidth
+  const vh = window.innerHeight
+  let dx = 0
+  if (r.right > vw - EDGE) dx = vw - EDGE - r.right
+  if (r.left + dx < EDGE) dx = EDGE - r.left
+  let dy = 0
+  if (r.bottom > vh - EDGE) {
+    const b = button.getBoundingClientRect()
+    const above = b.top - 6 - r.height
+    dy = above >= EDGE ? above - r.top : Math.max(EDGE - r.top, vh - EDGE - r.bottom)
+  }
+  if (dx || dy) list.style.translate = `${Math.round(dx)}px ${Math.round(dy)}px`
+}
 
 // A small "⋯" menu of actions for a card. Closes on Escape, on picking an item or on clicking elsewhere.
 // items: [{ label, onSelect, disabled? }]
@@ -12,6 +33,15 @@ export function CardMenu({ label, items }) {
     document.addEventListener('pointerdown', onDown)
     ref.current?.querySelector('[role=menuitem]:not(:disabled)')?.focus()
     return () => document.removeEventListener('pointerdown', onDown)
+  }, [open])
+  useLayoutEffect(() => {
+    if (!open) return
+    const list = ref.current?.querySelector('.card-menu-list')
+    if (!list) return
+    const place = () => keepOnScreen(list, buttonRef.current)
+    place()
+    window.addEventListener('resize', place)
+    return () => window.removeEventListener('resize', place)
   }, [open])
   const onKeyDown = (e) => {
     if (e.key === 'Escape' && open) { e.stopPropagation(); setOpen(false); buttonRef.current?.focus() }
