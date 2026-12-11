@@ -16,4 +16,20 @@ Each is done one at a time, then committed and pushed. Ticked items are done, wi
 ## Carried over from earlier requests
 
 8. [x] **Colour data: Dulux, Crown, Johnstone's, Valspar.** Done: Crown checked against Crown's own site (1 colour added); Dulux and Johnstone's cross-checked; published LRVs added for every brand except Valspar (no second UK source found). See scripts/colour-data/README.md.
-9. [ ] **Agreed design suggestions (lists 6 and 7).** Except font size increases and renaming beyond item 3. One commit per suggestion. Room photos need a source: ask first.
+9. [ ] **Agreed design suggestions (lists 6 and 7).** Except font size increases and renaming beyond item 3. One commit per suggestion, smallest first:
+   1. [x] **"Settings" next to the cog on phones** (7.8). Show the word, not just the icon.
+   2. [ ] **Plain British copy** (6.10). No "Got it", fewer exclamation marks, plain wording in tips, toasts and buttons.
+   3. [ ] **The bottom bar never covers content** (7.5). On the scheme page it hides the compass; add room underneath so nothing sits behind it.
+   4. [ ] **No pill badges** (6.4). "STEP 1", "SAVED IN THIS BROWSER" and the like become small grey labels.
+   5. [ ] **Hairline borders, no hard offset shadows** (6.1). 1px lines; drop the 3px solid shadows.
+   6. [ ] **Rectangular buttons** (6.2). 2–4px corners; secondary actions as underlined text links.
+   7. [ ] **A classic book serif for headings** (6.3). Sentence case, replacing Cooper Black.
+   8. [ ] **No glyph icons; a wordmark logo** (6.9). Drop ⌕ ◔ ↻ ▲ from buttons; the logo becomes the name with a small drip mark.
+   9. [ ] **One tip at a time, as a line of help text** (6.6, 7.4). Tip bubbles become one plain line under the heading.
+   10. [ ] **Classic text nav and a footer with columns** (6.7). Footer: About, Finishes, Privacy, Contact.
+   11. [ ] **A one-sentence scheme summary, with big Save and Share** (7.7). Keep the existing button names (e.g. "Share on WhatsApp").
+   12. [ ] **Plain colour cards** (6.5, 7.2). Square swatches in a tight grid, name and number underneath, no card frame; tap the colour to open it; Tune, Compare and Take a card move into the details panel.
+   13. [ ] **Scheme tiles: tap for a short choice** (7.3). Tapping a tile offers Change colour / Lighter or darker / Keep this one. Preview and Tune stay to the right of the colour, as asked earlier.
+   14. [ ] **One starting question** (7.1). "What colour are you thinking of?" with a big search box and colour-family tiles; today's colour, the fan deck, filters and sort go under "More options".
+   15. [ ] **One room question per screen, with an obvious Skip** (7.6).
+   16. [ ] **Room photographs** (6.8). For the welcome screen and scheme previews. Needs photos with the right licence: ask where they should come from before doing this.
