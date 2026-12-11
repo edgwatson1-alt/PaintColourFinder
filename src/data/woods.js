@@ -1,4 +1,4 @@
-import { hexToLab } from '../colour/engine.js'
+import { hexToLab } from '../domain/colour/engine.js'
 
 // Typical on-screen tones for common wood floor finishes. Indicative only.
 const rows = `

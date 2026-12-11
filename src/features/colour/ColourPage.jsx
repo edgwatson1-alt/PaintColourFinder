@@ -1,0 +1,77 @@
+import { useState } from 'react'
+import { FAMILY_FILTERS, familyLabel } from '../../domain/paints/search.js'
+import { ShowMore } from '../../ui/ShowMore.jsx'
+import { usePaged } from '../../ui/usePaged.js'
+import { Swatch } from '../../ui/Swatch.jsx'
+import { Tip } from '../../ui/Tip.jsx'
+import { ViewToggle } from '../../ui/ViewToggle.jsx'
+import { BrandChips } from './BrandChips.jsx'
+import { FiltersBar, MoreFilters } from './ColourFilters.jsx'
+import { FanDeck } from '../../ui/FanDeck.jsx'
+import { TodaysColour } from './TodaysColour.jsx'
+
+// The chosen colour, with the way on to step 2.
+function NextBar({ main, isStatic, onNext }) {
+  return (
+    <div className={`next-bar${isStatic ? ' static' : ''}`} role="region" aria-label="Next step">
+      <span><i className="bezel" style={{ '--swatch': main.hex }} aria-hidden="true" /><span><small>Your colour</small><strong>{main.name}</strong><small>{main.brandName}</small></span></span>
+      <button className="next-button" onClick={onNext}>Next: your room <span aria-hidden="true">→</span></button>
+    </div>
+  )
+}
+
+function PaintGrid({ search, mainId, book, actions }) {
+  const paged = usePaged(search.listKey)
+  const { results } = search
+  return <>
+    <div className="paint-grid">{results.slice(0, paged.limit).map(p =>
+      <Swatch key={p.id} paint={p} selected={p.id === mainId} onOpen={actions.openInspector} onCompare={actions.toggleCompare}
+        onTake={book.toggleCard} onShade={actions.stepShade} taken={book.has(p.id)} />)}</div>
+    <ShowMore total={results.length} paged={paged} />
+  </>
+}
+
+function NoMatches({ onClear }) {
+  return <div className="empty-state"><p>No colours match these filters.</p><button onClick={onClear}>Clear filters</button></div>
+}
+
+// The tip for this view, until the user has seen it: taking a card (search) or using the fan.
+function ColourTip({ tips, view }) {
+  const tip = tips.first(['filters', view === 'fan' ? 'fan' : 'take'])
+  if (tip === 'take') return <Tip onDone={() => tips.done('take')}>like a colour? Tap <strong>Take a card</strong> to keep it in your swatch book. Tap the colour itself for its details.</Tip>
+  if (tip === 'fan') return <Tip onDone={() => tips.done('fan')}>tap any card in the fan to see the paints behind it, with their brands. Use <strong>+</strong> to zoom in.</Tip>
+  return null
+}
+
+// Step 1: find a colour you like, by searching or from the fan deck.
+// actions: openInspector, toggleCompare, stepShade, choosePaint, startExample, navigate.
+export function ColourPage({ brands, search, view, setView, main, today, book, tips, actions }) {
+  const [filtersOpen, setFiltersOpen] = useState(false)
+  const fan = view === 'fan'
+  const activeFilters = (brands.isFiltered ? 1 : 0) + (search.sort !== 'family' ? 1 : 0)
+  const clearFilters = () => { search.clear(); brands.resetFilter() }
+
+  return (
+    <section>
+      <div className="step-heading"><div><p className="eyebrow">Step 1</p><h1>A colour you like</h1></div><button onClick={actions.startExample}>See an example</button></div>
+      {today && <TodaysColour paint={today} taken={book.has(today.id)} onOpen={actions.openInspector} onTake={book.toggleCard} onStart={actions.choosePaint} />}
+      <ViewToggle view={view} setView={setView} />
+      {!fan && <>
+        <label className="search-label" htmlFor="paint-search">Search by name or number</label>
+        <input id="paint-search" className="search" value={search.query} onChange={e => search.setQuery(e.target.value)} placeholder="Try Hague, Red 03 or No. 30" />
+        <div className="family-row" aria-label="Colour families">
+          {FAMILY_FILTERS.map(f => <button key={f} className={search.family === f ? 'active' : ''} onClick={() => search.setFamily(f)}>{familyLabel(f)}</button>)}
+        </div>
+      </>}
+      <FiltersBar count={fan ? brands.browsedPaints.length : search.results.length} open={filtersOpen} setOpen={setFiltersOpen} activeCount={activeFilters}
+        showTip={!tips.isSeen('filters')} onTipDone={() => tips.done('filters')} />
+      {filtersOpen && <MoreFilters brands={brands} search={search} showBrandChips={!fan} main={main} onOpenWall={() => actions.navigate('wall')} />}
+      {main && <NextBar main={main} isStatic={filtersOpen} onNext={() => actions.navigate('room')} />}
+      {fan && <div className="fan-brands"><BrandChips brands={brands} />{brands.isFiltered && <button onClick={brands.showAllBrands}>All brands</button>}</div>}
+      <ColourTip tips={tips} view={view} />
+      {fan
+        ? <FanDeck paints={brands.browsedPaints} currentId={main?.id} chooseLabel="See" onChoose={actions.openInspector} />
+        : search.results.length ? <PaintGrid search={search} mainId={main?.id} book={book} actions={actions} /> : <NoMatches onClear={clearFilters} />}
+    </section>
+  )
+}

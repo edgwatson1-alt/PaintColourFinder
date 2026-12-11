@@ -1,6 +1,6 @@
 import { test } from 'vitest'
 import assert from 'node:assert/strict'
-import { hexToRgb, labToLch, deltaE00, nearest, labelDelta, hexToLab, lchToLab, relatedColours, RELATIONSHIPS, reworkTargets } from '../../src/colour/engine.js'
+import { hexToRgb, labToLch, deltaE00, nearest, labelDelta, hexToLab, lchToLab, relatedColours, RELATIONSHIPS, reworkTargets } from '../../src/domain/colour/engine.js'
 import { WOOD_COLOURS } from '../../src/data/woods.js'
 import { schemeText, shareSchemeToWhatsApp } from '../../src/share/schemeImage.js'
 import { vi } from 'vitest'

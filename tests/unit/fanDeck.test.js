@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import { PAINTS } from '../../src/data/paints.js'
-import { buildFanDeck, cardHolding, describeCard, lch, RINGS, SECTORS } from '../../src/colour/fanDeck.js'
+import { buildFanDeck, cardHolding, describeCard, lch, RINGS, SECTORS } from '../../src/domain/colour/fanDeck.js'
 
 describe('fan deck', () => {
   const deck = buildFanDeck(PAINTS)

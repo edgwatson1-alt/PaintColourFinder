@@ -1,0 +1,124 @@
+import { useEffect, useRef, useState } from 'react'
+import { KEEPING_KINDS, ROOM_QUESTIONS, ROOM_TYPES, keptItem, roomAnswerNotes, roomAnswers } from '../../domain/room.js'
+import { addKept, answerRoom, changeMain, removeKept } from '../../domain/scheme/session.js'
+import { Compass } from '../../ui/Compass.jsx'
+import { ToggleButton } from '../../ui/ToggleButton.jsx'
+
+// The colour the scheme is built around, or a prompt to choose one.
+function LikedColour({ main, onChange }) {
+  return (
+    <div className="liked-colour">
+      {main
+        ? <div className="liked-row">
+          <span className="bezel" style={{ '--swatch': main.hex }} aria-hidden="true" />
+          <div><small>Your colour</small><strong>{main.name}</strong><small>{main.brandName} {main.code}</small></div>
+          <button onClick={onChange}>Change colour</button>
+        </div>
+        : <div className="question-card">
+          <h2>First, choose a colour you like</h2>
+          <p className="tip">Everything else in your scheme is chosen to go with it.</p>
+          <button className="next-button" onClick={onChange}>Choose a colour you like</button>
+        </div>}
+    </div>
+  )
+}
+
+// The questions already answered, each with a Change button.
+function AnsweredQuestions({ upTo, answers, notes, onChange }) {
+  return (
+    <ol className="question-list">
+      {ROOM_QUESTIONS.map((item, i) => i < upTo && <li key={item.key} className="answered">
+        <span>
+          <span className="tick" aria-hidden="true">✓</span> {item.short}: <strong>{answers[item.key]}</strong>
+          {notes[item.key] && <small className="answer-note">{notes[item.key]}</small>}
+        </span>
+        <button onClick={() => onChange(i)} aria-label={`Change ${item.short.toLowerCase()}`}>Change</button>
+      </li>)}
+    </ol>
+  )
+}
+
+function KeepingPanel({ kept, onRemove, onAdd }) {
+  return (
+    <section className="keeping-panel" aria-labelledby="keeping-heading">
+      <h3 id="keeping-heading">Things you're keeping</h3>
+      <p>Add each item, then pick its closest colour.</p>
+      <div className="keeping-list">
+        {kept.map((item, i) => <div key={i}>
+          <span><i className="kept-chip bezel" style={{ '--swatch': item.hex }} />{item.name}{item.matchName && <small> · {item.matchName}</small>}</span>
+          <button onClick={() => onRemove(i)} aria-label={`Remove ${item.name}`}>Remove</button>
+        </div>)}
+        {!kept.length && <p className="empty-small">Nothing kept yet.</p>}
+      </div>
+      <div className="keeping-actions" aria-label="Add something you're keeping">
+        {KEEPING_KINDS.map(k => <button key={k.kind} onClick={() => onAdd(k)}>Add {k.label.toLowerCase()}</button>)}
+      </div>
+    </section>
+  )
+}
+
+// One question at a time. Answering moves straight on to the next.
+function Question({ questionKey, headingProps, session, update, next, onAddKept }) {
+  const { roomType, orientation, lightUnsure, hasKeeping, kept } = session
+  const set = (answers) => update(answerRoom, answers)
+  if (questionKey === 'type') return <>
+    <h2 id="room-question" {...headingProps}>Which room is it?</h2>
+    <div className="room-types" role="group" aria-label="Room type">
+      {ROOM_TYPES.map(t => <ToggleButton key={t} on={roomType === t} onClick={() => { set({ roomType: t }); next() }}>{t}</ToggleButton>)}
+    </div>
+  </>
+  if (questionKey === 'light') return <>
+    <h2 id="room-question" {...headingProps}>Which way does the main window face?</h2>
+    <p className="tip">Daylight changes how paint looks, so the scheme adjusts to suit it.</p>
+    <Compass value={orientation} onChange={v => { set({ orientation: v || orientation, lightUnsure: false }); next() }} />
+    <ToggleButton className="not-sure" on={lightUnsure && !orientation} onClick={() => { set({ orientation: '', lightUnsure: true }); next() }}>Not sure</ToggleButton>
+  </>
+  return <>
+    <h2 id="room-question" {...headingProps}>Are you keeping anything in the room that the colours should suit?</h2>
+    <p className="tip">For example a floor, sofa or window frames.</p>
+    <div className="yes-no" role="group" aria-labelledby="room-question">
+      <ToggleButton on={hasKeeping === 'yes'} onClick={() => set({ hasKeeping: 'yes' })}>Yes</ToggleButton>
+      <ToggleButton on={hasKeeping === 'no'} onClick={() => set({ hasKeeping: 'no' })}>No</ToggleButton>
+    </div>
+    {hasKeeping === 'yes' && <KeepingPanel kept={kept} onAdd={onAddKept} onRemove={i => update(removeKept, i)} />}
+  </>
+}
+
+// Step 2: questions about the room. pickColour(title, onPick) opens the colour picker.
+export function RoomPage({ main, session, update, pickColour, navigate }) {
+  const [question, setQuestion] = useState(0)
+  // Moving between questions takes keyboard and screen-reader focus to the new question.
+  const heading = useRef(null)
+  const moved = useRef(false)
+  const goTo = (i) => { moved.current = true; setQuestion(i) }
+  useEffect(() => { if (moved.current) { moved.current = false; heading.current?.focus() } }, [question])
+
+  const last = question === ROOM_QUESTIONS.length - 1
+  const chooseLikedColour = () => pickColour('Choose a colour you like', paint => update(changeMain, paint.id))
+  const chooseKeptColour = (kind) => pickColour(`Closest colour for your ${kind.label.toLowerCase()}`,
+    paint => update(addKept, keptItem(kind, paint)))
+
+  return (
+    <section className="room-wizard">
+      <p className="eyebrow">Step 2</p><h1>Your room</h1>
+      <LikedColour main={main} onChange={chooseLikedColour} />
+      {main && <>
+        <AnsweredQuestions upTo={question} answers={roomAnswers(session)} notes={roomAnswerNotes(session)} onChange={goTo} />
+        <section className="question-card" aria-labelledby="room-question">
+          <p className="question-count">Question {question + 1} of {ROOM_QUESTIONS.length}</p>
+          <div className="question-progress" aria-hidden="true">{ROOM_QUESTIONS.map((item, i) => <i key={item.key} className={i <= question ? 'on' : ''} />)}</div>
+          <Question questionKey={ROOM_QUESTIONS[question].key} headingProps={{ ref: heading, tabIndex: -1 }}
+            session={session} update={update} next={() => goTo(question + 1)} onAddKept={chooseKeptColour} />
+          <div className="question-nav">
+            {question > 0
+              ? <button className="back-step" onClick={() => goTo(question - 1)}><span aria-hidden="true">← </span>Back</button>
+              : <button className="back-step" onClick={() => navigate('colour')}><span aria-hidden="true">← </span>Back to colours</button>}
+            {last
+              ? <button className="next-button" onClick={() => navigate('scheme')}>See my scheme <span aria-hidden="true">→</span></button>
+              : <button className="next-button" onClick={() => goTo(question + 1)}>Next: {ROOM_QUESTIONS[question + 1].short.toLowerCase()} <span aria-hidden="true">→</span></button>}
+          </div>
+        </section>
+      </>}
+    </section>
+  )
+}

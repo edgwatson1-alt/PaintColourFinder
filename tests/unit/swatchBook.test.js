@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest'
 import {
   EMPTY_BOOK, normaliseBook, takeCard, returnCard, restoreCard, moveCard, moveCardTo,
   setCardPile, addPile, renamePile, deletePile, hasCard, cardsInPile,
-} from '../../src/collection/swatchBook.js'
+} from '../../src/domain/swatchBook/swatchBook.js'
 
 const ids = book => book.cards.map(c => c.id)
 
@@ -62,7 +62,7 @@ describe('swatch book', () => {
 })
 
 describe("today's colour", async () => {
-  const { todaysColour } = await import('../../src/collection/todaysColour.js')
+  const { todaysColour } = await import('../../src/domain/swatchBook/todaysColour.js')
   const { PAINTS } = await import('../../src/data/paints.js')
   const chroma = (p) => Math.hypot(p.lab[1], p.lab[2])
   const days = Array.from({ length: 120 }, (_, d) => new Date(2026, 0, 1 + d))

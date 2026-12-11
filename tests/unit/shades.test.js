@@ -1,5 +1,5 @@
 import { describe, test, expect } from 'vitest'
-import { nextShade } from '../../src/colour/shades.js'
+import { nextShade } from '../../src/domain/colour/shades.js'
 import { PAINTS } from '../../src/data/paints.js'
 
 const lch = (p) => { const [L, a, b] = p.lab; return { L, C: Math.hypot(a, b), h: (Math.atan2(b, a) * 180 / Math.PI + 360) % 360 } }

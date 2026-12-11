@@ -1,7 +1,7 @@
 import { describe, test, expect, vi } from 'vitest'
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import App from '../../src/App.jsx'
+import App from '../../src/app/App.jsx'
 import { PAINTS } from '../../src/data/paints.js'
 
 
@@ -1541,5 +1541,15 @@ describe('shades and sorting', () => {
     const L = names.map(n => blues.find(p => p.name === n)?.lab[0]).filter(v => v !== undefined)
     expect(L.length).toBeGreaterThan(3)
     for (let i = 1; i < L.length; i++) expect(L[i]).toBeLessThanOrEqual(L[i - 1])
+  })
+})
+
+describe('addresses', () => {
+  test('an address that names a built-in object property is not a page', () => {
+    localStorage.setItem('pc-primer', 'done')
+    window.location.hash = '#toString'
+    render(<App />)
+    expect(screen.getByRole('heading', { name: 'Page not found' })).toBeInTheDocument()
+    window.location.hash = ''
   })
 })
