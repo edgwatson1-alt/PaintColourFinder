@@ -5,8 +5,6 @@
   min-height: 44px;
 }
 
-.surround { margin-top: 16px; }
-.surround label { display: inline-block; margin-right: 16px; }
 
 /* Each group of settings is a card. */
 .card {

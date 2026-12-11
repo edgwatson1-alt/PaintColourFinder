@@ -44,7 +44,6 @@ export function SettingsPage({ expert, setExpert, brands }) {
   return (
     <section><p className="eyebrow">Settings</p><h1>Settings</h1>
       <label className={styles.setting}><input type="checkbox" checked={expert} onChange={() => setExpert(v => !v)} /> Expert mode</label>
-      <fieldset className={styles.surround}><legend>Swatch surround</legend>{['White', 'Mid-grey', 'Dark'].map(s => <label key={s}><input type="radio" name="surround" /> {s}</label>)}</fieldset>
       <YourBrands brands={brands} />
       <ResetData />
     </section>
