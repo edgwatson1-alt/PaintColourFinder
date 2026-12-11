@@ -30,7 +30,7 @@ function SimilarPaints({ paint, onOpen }) {
   )
 }
 
-// Details of one paint, in a side panel (a sheet on phones). Tune, Compare and Take a card are here,
+// Details of one paint, in a side panel (a sheet on phones). Tune, Compare and Take card are here,
 // not on the colour cards.
 export function Inspector({ paint, active, taken, compared, onClose, onOpen, onTune, onShade, onFullScreen, onUse, onTake, onCompare }) {
   const ref = useRef(null)
@@ -53,7 +53,7 @@ export function Inspector({ paint, active, taken, compared, onClose, onOpen, onT
       <TechnicalInfo key={paint.id} paint={paint} />
       <div className={styles.actions}>
         <button className="primary" onClick={() => onUse(paint)}>Use in scheme</button>
-        <button className={cx('pill', 'take-card')} aria-pressed={taken} aria-label={taken ? `Put back ${paint.name}` : `Take a card of ${paint.name}`} onClick={() => onTake(paint, swatchRef.current)}>{taken ? 'Put back' : 'Take a card'}</button>
+        <button className={cx('pill', 'take-card')} aria-pressed={taken} aria-label={taken ? `Put back ${paint.name}` : `Take card of ${paint.name}`} onClick={() => onTake(paint, swatchRef.current)}>{taken ? 'Put back' : 'Take card'}</button>
         <button className="pill" aria-pressed={compared} onClick={() => onCompare(paint)}>{compared ? 'Remove from compare' : 'Compare'}</button>
         <button className="pill" onClick={() => setSimilarFor(paint.id)}>Find similar</button>
         <button className="pill" onClick={() => navigator.clipboard?.writeText(paintLabel(paint))}>Copy name</button>

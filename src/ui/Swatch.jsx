@@ -2,7 +2,7 @@ import { cx } from './cx.js'
 import styles from './Swatch.module.css'
 
 // A plain colour card in a grid: a square of colour with its name and number underneath.
-// Tapping it opens the details, where Tune, Compare and Take a card live.
+// Tapping it opens the details, where Tune, Compare and Take card live.
 export function Swatch({ paint, selected = false, onOpen, size = 'medium', taken = false }) {
   if (!paint) return null
   const brand = paint.brandName || paint.brand

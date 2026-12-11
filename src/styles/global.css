@@ -93,7 +93,7 @@
 :is(.primary, .next-button):focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 :is(.pill, .primary):disabled { opacity: 0.45; cursor: default; }
 
-/* "Take a card" turns grey once the card is in your swatch book. */
+/* "Take card" turns grey once the card is in your swatch book. */
 .take-card[aria-pressed="true"] { background: var(--done); color: var(--ink); }
 
 /* Secondary actions (Back, Cancel, See an example) are underlined text, not buttons. */

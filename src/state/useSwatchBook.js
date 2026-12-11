@@ -11,7 +11,7 @@ export function useSwatchBook(notify) {
   useEffect(() => { writeJSON(KEYS.swatchBook, book) }, [book])
   const navTarget = useRef(null)
 
-  // Take a card of a paint, or put it back. fromEl is where the card flies from.
+  // Take card of a paint, or put it back. fromEl is where the card flies from.
   const toggleCard = (paint, fromEl) => {
     const index = book.cards.findIndex(c => c.id === paint.id)
     if (index >= 0) {

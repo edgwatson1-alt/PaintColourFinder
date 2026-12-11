@@ -94,7 +94,7 @@ describe('finding a colour', () => {
     const { user, unmount } = renderApp()
     expect(screen.getByRole('note', { name: 'Tip' })).toHaveTextContent('More options for today')
     await user.click(screen.getByRole('button', { name: 'Hide tip' }))
-    expect(screen.getByRole('note', { name: 'Tip' })).toHaveTextContent('Take a card to keep it in your swatches')
+    expect(screen.getByRole('note', { name: 'Tip' })).toHaveTextContent('Take card to keep it in your swatches')
     await user.click(screen.getByRole('button', { name: 'Hide tip' }))
     expect(screen.queryByRole('note', { name: 'Tip' })).toBeNull()
     unmount()
@@ -129,11 +129,11 @@ describe('finding a colour', () => {
     expect(screen.getByText(`${blues} colours`)).toBeInTheDocument()
   })
 
-  test('Take a card puts the paint in the swatch book, tags the chip and counts it in the menu', async () => {
+  test('Take card puts the paint in the swatch book, tags the chip and counts it in the menu', async () => {
     const { user } = renderApp()
     await user.type(screen.getByLabelText('What colour are you thinking of?'), 'Hague')
     await user.click(screen.getByRole('button', { name: HAGUE }))
-    await user.click(screen.getByRole('button', { name: 'Take a card of Hague Blue' }))
+    await user.click(screen.getByRole('button', { name: 'Take card of Hague Blue' }))
     expect(screen.getByRole('status', { name: 'Message' })).toHaveTextContent('Hague Blue is in your swatches')
     expect(screen.getByRole('button', { name: 'Put back Hague Blue' })).toHaveAttribute('aria-pressed', 'true')
     expect(screen.getByText('In your swatches')).toBeInTheDocument()
@@ -145,7 +145,7 @@ describe('finding a colour', () => {
     const { user } = renderApp()
     await user.type(screen.getByLabelText('What colour are you thinking of?'), 'Hague')
     await user.click(screen.getByRole('button', { name: HAGUE }))
-    await user.click(screen.getByRole('button', { name: 'Take a card of Hague Blue' }))
+    await user.click(screen.getByRole('button', { name: 'Take card of Hague Blue' }))
     await user.click(screen.getByRole('button', { name: 'Put back Hague Blue' }))
     expect(screen.getByRole('status', { name: 'Message' })).toHaveTextContent('Hague Blue put back')
     expect(JSON.parse(localStorage.getItem('pc-swatchbook')).cards).toEqual([])
@@ -741,7 +741,7 @@ describe('swatch book', () => {
     await user.clear(screen.getByLabelText('What colour are you thinking of?'))
     await user.type(screen.getByLabelText('What colour are you thinking of?'), query)
     await user.click(screen.getByRole('button', { name: new RegExp(`^Details for ${name},`) }))
-    await user.click(screen.getByRole('button', { name: `Take a card of ${name}` }))
+    await user.click(screen.getByRole('button', { name: `Take card of ${name}` }))
     await user.click(screen.getByRole('button', { name: 'Close' }))
   }
   const openBook = async (user) => {
@@ -854,12 +854,12 @@ describe('swatch book', () => {
     expect(screen.getByRole('button', { name: 'Unlock other walls 30%' })).toHaveAttribute('aria-pressed', 'true')
   })
 
-  test('Take a card from the colour details panel', async () => {
+  test('Take card from the colour details panel', async () => {
     const { user } = renderApp()
     await user.type(screen.getByLabelText('What colour are you thinking of?'), 'Hague')
     await user.click(screen.getByRole('button', { name: HAGUE }))
     const dialog = screen.getByRole('dialog', { name: 'Colour inspector' })
-    await user.click(within(dialog).getByRole('button', { name: 'Take a card of Hague Blue' }))
+    await user.click(within(dialog).getByRole('button', { name: 'Take card of Hague Blue' }))
     expect(within(dialog).getByRole('button', { name: 'Put back Hague Blue' })).toHaveAttribute('aria-pressed', 'true')
   })
 })
@@ -1352,7 +1352,7 @@ describe('review fixes', () => {
     const { user } = renderApp()
     await user.type(screen.getByLabelText('What colour are you thinking of?'), 'Hague')
     await user.click(screen.getByRole('button', { name: HAGUE }))
-    await user.click(screen.getByRole('button', { name: 'Take a card of Hague Blue' }))
+    await user.click(screen.getByRole('button', { name: 'Take card of Hague Blue' }))
     expect(JSON.parse(localStorage.getItem('pc-swatchbook')).cards).toHaveLength(1)
     await user.click(within(screen.getByRole('status', { name: 'Message' })).getByRole('button', { name: 'Undo' }))
     expect(JSON.parse(localStorage.getItem('pc-swatchbook')).cards).toHaveLength(0)
@@ -1375,7 +1375,7 @@ describe('review fixes', () => {
     await user.click(screen.getByRole('button', { name: 'Start' }))
     await user.type(screen.getByLabelText('What colour are you thinking of?'), 'Hague')
     await user.click(screen.getByRole('button', { name: HAGUE }))
-    await user.click(screen.getByRole('button', { name: 'Take a card of Hague Blue' }))
+    await user.click(screen.getByRole('button', { name: 'Take card of Hague Blue' }))
     expect(screen.getByRole('status', { name: 'Message' })).toHaveTextContent('Hague Blue is in your swatches')
   })
 
@@ -1443,7 +1443,7 @@ describe("today's colour and the mood board", () => {
     await openMore(user)
     const card = screen.getByRole('complementary', { name: "Today's colour" })
     const name = card.querySelector('strong').textContent
-    await user.click(within(card).getByRole('button', { name: 'Take a card' }))
+    await user.click(within(card).getByRole('button', { name: 'Take card' }))
     expect(within(card).getByRole('button', { name: 'Put back' })).toHaveAttribute('aria-pressed', 'true')
     await user.click(within(card).getByRole('button', { name: 'Start a scheme' }))
     expect(heading('Your room')).toBeInTheDocument()

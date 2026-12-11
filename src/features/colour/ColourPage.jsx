@@ -45,7 +45,7 @@ function ColourTip({ tips, view, standalone }) {
   const tip = tips.first(['filters', view === 'fan' ? 'fan' : 'take'])
   if (tip === 'filters' && standalone) return <Tip onDone={() => tips.done('filters')}>open <strong>Filters</strong> to filter by brand, sort the colours or open the colour wall.</Tip>
   if (tip === 'filters') return <Tip onDone={() => tips.done('filters')}>open <strong>More options</strong> for today's colour, the fan deck, filters and sort.</Tip>
-  if (tip === 'take') return <Tip onDone={() => tips.done('take')}>like a colour? Tap <strong>Take a card</strong> to keep it in your swatches. Tap the colour itself for its details.</Tip>
+  if (tip === 'take') return <Tip onDone={() => tips.done('take')}>like a colour? Tap <strong>Take card</strong> to keep it in your swatches. Tap the colour itself for its details.</Tip>
   if (tip === 'fan') return <Tip onDone={() => tips.done('fan')}>tap any card in the fan to see the paints behind it, with their brands. Use <strong>+</strong> to zoom in.</Tip>
   return null
 }

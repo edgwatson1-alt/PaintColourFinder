@@ -14,7 +14,7 @@ export function TodaysColour({ paint, taken, onOpen, onTake, onStart }) {
         <small>{paint.brandName} {paint.code}</small>
       </div>
       <div className={styles.actions}>
-        <button className={cx('pill', 'take-card')} aria-pressed={taken} onClick={() => onTake(paint, chipRef.current)}>{taken ? 'Put back' : 'Take a card'}</button>
+        <button className={cx('pill', 'take-card')} aria-pressed={taken} onClick={() => onTake(paint, chipRef.current)}>{taken ? 'Put back' : 'Take card'}</button>
         <button className="pill" onClick={() => onStart(paint)}>Start a scheme</button>
       </div>
     </aside>

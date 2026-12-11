@@ -40,7 +40,7 @@ Each is done one at a time, then committed and pushed. Ticked items are done, wi
    1. [x] **Version numbers and "What's new?"** Raise the version by 0.01 with every change (1.99 → 2.00). Settings gets a "What's new?" section with a scrollable list of versions.
    2. [x] **Remove the 60-30-10 note.** Take "This is a 60-30-10 proportion guide. It is a convention, not an empirical rule." off the scheme page and anywhere else it appears.
    3. [x] **Footer wording.** "Data notice: …" becomes "Practical tip: screen colours are indicative, once you find colours you like, get the real samples and try them in the room, to see how they react to the light. This web app was developed using AI software development tools."
-   4. [ ] **"Take a card" becomes "Take card"** everywhere.
+   4. [x] **"Take a card" becomes "Take card"** everywhere.
    5. [ ] **Remove the expert mode toggle** from Settings.
    6. [ ] **Tune windows and woodwork** like any other colour.
    7. [ ] **The colour bar on desktop too.** Show the full colour strip below the Rework button, as on phones.
