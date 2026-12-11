@@ -9,7 +9,7 @@
   border-radius: 14px;
   background: var(--ink);
   color: #fff;
-  box-shadow: 3px 3px 0 var(--tomato);
+  box-shadow: 3px 3px 0 var(--shadow);
   animation: arrive 0.25s ease-out;
 }
 
@@ -43,7 +43,7 @@
   line-height: 1.4;
 }
 
-.tip strong { color: var(--butter); }
+.tip strong { color: var(--highlight); }
 .tip p > strong:first-child { color: #fff; }
 
 .tip button {
@@ -52,7 +52,7 @@
   padding: 4px 12px;
   border: 2px solid #fff;
   border-radius: 999px;
-  background: var(--butter);
+  background: var(--highlight);
   color: var(--ink);
   font-weight: 700;
 }

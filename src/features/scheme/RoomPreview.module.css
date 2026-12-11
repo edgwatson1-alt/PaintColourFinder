@@ -20,7 +20,7 @@
 }
 
 .photo { position: relative; cursor: pointer; }
-.photo:focus-within { outline: 3px solid var(--tomato); outline-offset: 3px; }
+.photo:focus-within { outline: 3px solid var(--accent); outline-offset: 3px; }
 
 .photo input {
   position: absolute;

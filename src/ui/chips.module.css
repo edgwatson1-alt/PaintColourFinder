@@ -17,5 +17,5 @@
   background: var(--card);
 }
 
-.chips .checked { border-color: var(--ink); background: var(--sage); }
+.chips .checked { border-color: var(--ink); background: var(--done); }
 .chips input { margin-right: 5px; }

@@ -42,5 +42,5 @@
   white-space: nowrap;
 }
 
-.list button:is(:hover, :focus-visible) { background: var(--butter); }
-.list button:disabled { background: transparent; color: #a59c90; }
+.list button:is(:hover, :focus-visible) { background: var(--highlight); }
+.list button:disabled { background: transparent; color: #a3a3a3; }

@@ -54,7 +54,7 @@
 }
 
 .main::after { content: ""; display: block; height: 50px; background: var(--card); }
-.main:focus-visible { outline: 3px solid var(--tomato); outline-offset: -6px; }
+.main:focus-visible { outline: 3px solid #fff; outline-offset: -6px; box-shadow: inset 0 0 0 9px var(--ink); /* ink and white: shows on any paint */ }
 
 .main :is(span, strong, small) {
   align-self: stretch;
@@ -114,7 +114,7 @@
   transition: background-color 0.12s ease;
 }
 
-.main:is(:hover, :focus-visible) .swapLabel { background: var(--butter); }
+.main:is(:hover, :focus-visible) .swapLabel { background: var(--highlight); }
 
 /* Shade − / + on the colour, just above the label strip. */
 .tune {
@@ -154,7 +154,7 @@
   line-height: 1.3;
 }
 
-.tune:is(:hover, :focus-visible), .preview:is(:hover, :focus-visible) { background: var(--butter); }
+.tune:is(:hover, :focus-visible), .preview:is(:hover, :focus-visible) { background: var(--highlight); }
 .preview:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--ink); }
 .tune:active { transform: translate(calc(-50% + 1px), 1px); box-shadow: 1px 1px 0 var(--ink); }
 
@@ -182,10 +182,10 @@
   transition: background-color 0.12s ease, transform 0.12s ease;
 }
 
-.tools button:hover { background: var(--butter); }
+.tools button:hover { background: var(--highlight); }
 .handle { cursor: grab; touch-action: none; }
 .handle:active { cursor: grabbing; }
-.lock[aria-pressed="true"] { background: var(--tomato); color: #fff; }
+.lock[aria-pressed="true"] { background: var(--accent); color: #fff; }
 .why button { font: italic 700 15px/1 Georgia, serif; }
 
 .why [role="tooltip"] {
@@ -210,7 +210,7 @@
   height: 30px;
 }
 
-.bin:is(:hover, :focus-visible) { background: var(--peach); }
+.bin:is(:hover, :focus-visible) { background: var(--highlight); }
 .bin:active { transform: translateY(1px); }
 
 /* Tablets: cards in rows of four. */

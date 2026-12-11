@@ -28,12 +28,12 @@
   gap: 12px;
   margin-bottom: 6px;
   padding: 6px 14px;
-  border: 2px solid #b9ad9c;
+  border: 2px solid #b0b0b0;
   border-radius: 12px;
   color: var(--ink-soft);
 }
 
-.tick { color: #3c7a35; font-weight: 700; }
+.tick { color: var(--ink); font-weight: 700; }
 .note { display: block; margin-top: 2px; font-size: 13px; }
 
 .link {
@@ -67,7 +67,7 @@
 }
 
 .progress { display: flex; gap: 6px; margin-top: 8px; }
-.progress i { flex: 1; height: 6px; border-radius: 3px; background: #e4dccd; }
+.progress i { flex: 1; height: 6px; border-radius: 3px; background: var(--line); }
 .progress .on { background: var(--ink); }
 
 .choices { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 20px; }
@@ -79,7 +79,7 @@
   padding: 16px 18px 20px;
   border: 2px solid #111;
   border-radius: 16px;
-  background: #fffdf7;
+  background: var(--card);
 }
 
 .keeping h3 { margin-top: 0; }
@@ -104,7 +104,7 @@
   gap: 12px;
   margin-top: 22px;
   padding-top: 16px;
-  border-top: 2px dashed #d9c9a8;
+  border-top: 2px dashed var(--line);
 }
 
 .nav .link { min-height: 44px; }

@@ -20,7 +20,7 @@
 
 .page h1 { font-size: clamp(30px, 4.5vw, 44px); }
 .page h2 { font-family: "Iowan Old Style", Georgia, serif; font-size: 20px; }
-.page button:focus-visible { outline: 3px solid var(--tomato); outline-offset: 3px; }
+.page button:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 .page > :global(.tip) { margin-top: 18px; font-size: 14px; }
 
 /* Buttons on this page press in when tapped. */
@@ -28,7 +28,7 @@
   transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.12s ease;
 }
 
-:is(.example, .actions, .removed) button:not(:global(.primary), [aria-pressed="true"]):hover { background: #fff6dd; }
+:is(.example, .actions, .removed) button:not(:global(.primary), [aria-pressed="true"]):hover { background: var(--highlight); }
 :is(.example, .actions, .removed) button:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
 
 .example {
@@ -67,7 +67,7 @@
   margin: 0 0 12px;
   padding: 2px 12px;
   border-radius: 999px;
-  background: var(--sage);
+  background: var(--done);
   font-size: 14px;
 }
 
@@ -81,7 +81,7 @@
   padding: 18px 18px 20px;
   border: 2px solid var(--ink);
   border-radius: 26px;
-  background: #efe6d6;
+  background: var(--well);
   box-shadow: 5px 5px 0 var(--ink);
 }
 

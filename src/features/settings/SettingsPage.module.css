@@ -23,13 +23,13 @@
 .card > p { margin: 0 0 12px; }
 .card > button { margin-top: 8px; }
 
-.danger { background: var(--tomato); color: #fff; }
+.danger { background: var(--accent); color: #fff; }
 
 .warning {
   padding: 12px 14px;
-  border: 2px solid var(--tomato);
+  border: 2px solid var(--accent);
   border-radius: 10px;
-  background: #fdebe6;
+  background: var(--highlight);
 }
 
 .warning p { margin: 0 0 12px; }

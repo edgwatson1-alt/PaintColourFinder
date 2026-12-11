@@ -2,15 +2,18 @@
    Everything else lives in a .module.css file next to the component it styles. */
 
 :root {
-  --paper: #fbf6ec;
-  --card: #fffdf8;
-  --ink: #2b2622;
-  --ink-soft: #5d554e;
-  --line: #d9cdb8;
-  --butter: #f9e3a3;
-  --peach: #f6c9b3;
-  --sage: #cfe0c3;
-  --tomato: #e0583e;
+  /* Monochrome: the paint is the only colour on screen. Neutral greys, not warm ones, so they
+     don't tint how the paint looks; hierarchy comes from tone alone. */
+  --paper: #f4f4f3;
+  --card: #ffffff;
+  --ink: #1c1c1c;
+  --ink-soft: #5a5a5a;
+  --line: #d4d4d4;
+  --well: #e6e6e6;      /* trays that hold cards */
+  --highlight: #ebebeb; /* hover, labels, badges */
+  --done: #d2d2d2;      /* taken, ticked, finished */
+  --accent: var(--ink); /* selected, locked, chosen */
+  --shadow: #a6a6a6;    /* the offset shadow that lifts main actions and tips */
   --display: "Cooper Black", "Cooper Std", "Iowan Old Style", Georgia, serif;
   /* The longest paint name ("Pure Brilliant White 00") wraps to at most two lines on the narrowest card. */
   --name-lines: 2;
@@ -61,7 +64,7 @@
   padding: 2px 10px;
   border: 2px solid var(--ink);
   border-radius: 999px;
-  background: var(--butter);
+  background: var(--highlight);
   font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.08em;
@@ -90,14 +93,14 @@
   color: #fff;
 }
 
-.primary, .next-button { box-shadow: 3px 3px 0 var(--tomato); }
+.primary, .next-button { box-shadow: 3px 3px 0 var(--shadow); }
 .next-button { min-height: 52px; padding: 0 24px; font-size: 17px; font-weight: 700; }
-:is(.primary, .next-button):hover { background: #443c35; }
-:is(.primary, .next-button):focus-visible { outline: 3px solid var(--tomato); outline-offset: 3px; }
+:is(.primary, .next-button):hover { background: #3a3a3a; }
+:is(.primary, .next-button):focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 :is(.pill, .primary):disabled { opacity: 0.45; cursor: default; }
 
-/* "Take a card" turns sage once the card is in your swatch book. */
-.take-card[aria-pressed="true"] { background: var(--sage); }
+/* "Take a card" turns grey once the card is in your swatch book. */
+.take-card[aria-pressed="true"] { background: var(--done); color: var(--ink); }
 
 .back-button { margin-bottom: 12px; }
 

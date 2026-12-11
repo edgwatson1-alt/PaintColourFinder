@@ -11,7 +11,7 @@
   transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.12s ease;
 }
 
-.panel button:hover { background: #fff6dd; }
+.panel button:hover { background: var(--highlight); }
 .panel button:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
 
 .rework {

@@ -37,11 +37,11 @@
 .wheel { display: block; height: auto; touch-action: manipulation; }
 .ring { fill: var(--card); stroke: var(--ink); stroke-width: 2.5; }
 
-.card { stroke: rgba(43, 38, 34, 0.5); stroke-width: 0.8; cursor: pointer; outline: none; }
+.card { stroke: rgba(0, 0, 0, 0.5); stroke-width: 0.8; cursor: pointer; outline: none; }
 .card:hover { stroke: var(--ink); stroke-width: 2; }
 .card:focus-visible { stroke: var(--ink); stroke-width: 3.5; }
-.mine { stroke: var(--tomato); stroke-width: 2.5; stroke-dasharray: 4 2; }
-.card[aria-pressed="true"] { stroke: var(--tomato); stroke-width: 4; stroke-dasharray: none; }
+.mine { stroke: var(--accent); stroke-width: 2.5; stroke-dasharray: 4 2; }
+.card[aria-pressed="true"] { stroke: var(--accent); stroke-width: 4; stroke-dasharray: none; }
 
 .neutrals {
   font: 700 11px system-ui, sans-serif;
@@ -97,7 +97,7 @@
   box-shadow: 2px 2px 0 var(--ink);
 }
 
-.paints button:is(:hover, :focus-visible) i { outline: 3px solid var(--tomato); outline-offset: 1px; }
+.paints button:is(:hover, :focus-visible) i { outline: 3px solid var(--accent); outline-offset: 1px; }
 .paints strong { margin-top: 5px; font-size: 12px; line-height: 1.2; overflow-wrap: anywhere; }
 .paints small { color: var(--ink-soft); font-size: 11px; }
 

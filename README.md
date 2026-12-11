@@ -95,7 +95,7 @@ browser they read `SchemeTile_tile`, so DevTools shows which file a rule comes f
 
 `styles/global.css` holds only what everything shares:
 
-- **The palette** as custom properties: `--paper`, `--card`, `--ink`, `--butter`, `--tomato`…
+- **The palette** as custom properties, all neutral greys so the paint is the only colour on screen: `--paper`, `--card`, `--ink`, `--highlight`, `--done`, `--accent`, `--shadow`…
 - **Element defaults** in `@layer base`, so any module class beats them.
 - **A few shared classes**, used as plain strings: `pill` (the one outlined button style; pressed
   toggles turn ink), `primary` and `next-button` (the main action), `back-button`, `eyebrow`, `tip`,

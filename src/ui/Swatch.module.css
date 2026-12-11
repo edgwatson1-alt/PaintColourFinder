@@ -17,7 +17,7 @@
   box-shadow: 5px 5px 0 var(--ink);
 }
 
-.selected { outline: 3px solid var(--tomato); outline-offset: 2px; }
+.selected { outline: 3px solid var(--accent); outline-offset: 2px; }
 
 .colour {
   display: block;
@@ -28,7 +28,7 @@
   print-color-adjust: exact;
 }
 
-.colour:focus-visible { outline: 3px solid var(--tomato); outline-offset: -6px; }
+.colour:focus-visible { outline: 3px solid #fff; outline-offset: -6px; box-shadow: inset 0 0 0 9px var(--ink); /* ink and white: shows on any paint */ }
 .small .colour { height: 88px; }
 
 .caption { flex: 1; padding: 8px 10px 6px; }
@@ -64,7 +64,7 @@
   border: 2px solid var(--ink);
   border-right: 0;
   border-radius: 999px 0 0 999px;
-  background: var(--butter);
+  background: var(--highlight);
   font-size: 11px;
   font-weight: 700;
   pointer-events: none;
@@ -102,7 +102,7 @@
   font-weight: 700;
 }
 
-.tune:hover { background: var(--butter); }
+.tune:hover { background: var(--highlight); }
 
 /* Narrow cards: "Take a card" stays on one line. */
 @media (max-width: 480px) {

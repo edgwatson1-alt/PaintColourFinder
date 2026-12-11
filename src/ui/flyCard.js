@@ -4,10 +4,10 @@
 const CARD_LOOK = {
   position: 'fixed',
   zIndex: 2000,
-  border: '2px solid #2b2622',
+  border: '2px solid #1c1c1c',
   borderBottom: '14px solid #fff',
   borderRadius: '6px',
-  boxShadow: '0 0 0 1.5px #2b2622, 3px 3px 0 1.5px #2b2622',
+  boxShadow: '0 0 0 1.5px #1c1c1c, 3px 3px 0 1.5px #1c1c1c',
   pointerEvents: 'none',
 }
 

@@ -23,7 +23,7 @@
   transform: rotate(-4deg);
 }
 
-.chip:focus-visible { outline: 3px solid var(--tomato); outline-offset: 3px; }
+.chip:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 
 .text { flex: 1; min-width: 0; }
 .text :global(.eyebrow) { margin-bottom: 4px; }

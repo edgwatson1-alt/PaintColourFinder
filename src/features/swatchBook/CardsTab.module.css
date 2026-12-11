@@ -79,7 +79,7 @@
 }
 
 .card:has([role="menu"]) { z-index: 50; }
-.chosen { outline: 3px solid var(--tomato); outline-offset: 2px; }
+.chosen { outline: 3px solid var(--accent); outline-offset: 2px; }
 
 .book:not(.selecting) .card {
   cursor: grab;
@@ -115,7 +115,7 @@
   cursor: pointer;
 }
 
-.chip:is(:focus-visible, :focus-within) { outline: 3px solid var(--tomato); outline-offset: -6px; }
+.chip:is(:focus-visible, :focus-within) { outline: 3px solid #fff; outline-offset: -6px; box-shadow: inset 0 0 0 9px var(--ink); /* ink and white: shows on any paint */ }
 
 .chip input {
   position: absolute;
@@ -123,7 +123,7 @@
   right: 8px;
   width: 24px;
   height: 24px;
-  accent-color: var(--tomato);
+  accent-color: var(--accent);
 }
 
 .badge {
@@ -133,7 +133,7 @@
   padding: 1px 9px;
   border: 2px solid var(--ink);
   border-radius: 999px;
-  background: var(--tomato);
+  background: var(--accent);
   color: #fff;
   font-size: 12px;
 }
@@ -155,7 +155,7 @@
   box-shadow: 2px 2px 0 var(--ink);
 }
 
-.remove:is(:hover, :focus-visible) { background: var(--tomato); color: #fff; }
+.remove:is(:hover, :focus-visible) { background: var(--accent); color: #fff; }
 
 .label { min-width: 0; padding: 8px 10px 4px; }
 
@@ -196,12 +196,12 @@
   border: 2px solid var(--ink);
   border-bottom-width: 14px;
   border-radius: 6px;
-  background: var(--sage);
+  background: var(--done);
   box-shadow: 2px 2px 0 var(--ink);
 }
 
-.emptyCards i:nth-child(1) { transform: rotate(-10deg); background: var(--peach); }
-.emptyCards i:nth-child(3) { transform: rotate(10deg); background: var(--butter); }
+.emptyCards i:nth-child(1) { transform: rotate(-10deg); background: var(--highlight); }
+.emptyCards i:nth-child(3) { transform: rotate(10deg); background: var(--highlight); }
 
 /* Wide screens: each pile fans out like a deck of sample cards; hovering lifts a card. */
 @media (min-width: 900px) {
