@@ -7,7 +7,7 @@ export function Tip({ children, onDone, arrow = 'left', className }) {
   return (
     <div className={cx(styles.tip, styles[arrow], className)} role="note" aria-label="Tip">
       <p><strong>Tip:</strong> {children}</p>
-      <button type="button" onClick={onDone}>Got it</button>
+      <button type="button" onClick={onDone}>Hide tip</button>
     </div>
   )
 }

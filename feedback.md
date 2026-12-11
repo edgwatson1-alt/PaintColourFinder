@@ -18,7 +18,7 @@ Each is done one at a time, then committed and pushed. Ticked items are done, wi
 8. [x] **Colour data: Dulux, Crown, Johnstone's, Valspar.** Done: Crown checked against Crown's own site (1 colour added); Dulux and Johnstone's cross-checked; published LRVs added for every brand except Valspar (no second UK source found). See scripts/colour-data/README.md.
 9. [ ] **Agreed design suggestions (lists 6 and 7).** Except font size increases and renaming beyond item 3. One commit per suggestion, smallest first:
    1. [x] **"Settings" next to the cog on phones** (7.8). Show the word, not just the icon.
-   2. [ ] **Plain British copy** (6.10). No "Got it", fewer exclamation marks, plain wording in tips, toasts and buttons.
+   2. [x] **Plain British copy** (6.10). No "Got it", fewer exclamation marks, plain wording in tips, toasts and buttons.
    3. [ ] **The bottom bar never covers content** (7.5). On the scheme page it hides the compass; add room underneath so nothing sits behind it.
    4. [ ] **No pill badges** (6.4). "STEP 1", "SAVED IN THIS BROWSER" and the like become small grey labels.
    5. [ ] **Hairline borders, no hard offset shadows** (6.1). 1px lines; drop the 3px solid shadows.

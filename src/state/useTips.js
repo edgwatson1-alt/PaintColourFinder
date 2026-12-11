@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { KEYS, readText, writeText } from '../data/storage.js'
 
-// First-use tips. Each shows once, one at a time per page, until the user taps "Got it".
+// First-use tips. Each shows once, one at a time per page, until the user taps "Hide tip".
 const TIP_IDS = ['filters', 'take', 'fan', 'swap', 'lock', 'rework', 'layout']
 
 export function useTips() {

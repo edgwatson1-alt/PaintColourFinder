@@ -52,7 +52,7 @@ function LightPanel({ orientation, roomType, onOrientation }) {
 function SchemeTip({ tips }) {
   const tip = tips.first(['swap', 'lock', 'rework'])
   if (tip === 'swap') return <Tip className={styles.firstTip} onDone={() => tips.done('swap')}>tap a colour to swap it for another paint.</Tip>
-  if (tip === 'lock') return <Tip className={styles.firstTip} arrow="right" onDone={() => tips.done('lock')}>tap the <strong>padlock</strong> on a colour to lock it, so it stays put. Tap it again to unlock. Locked padlocks are red.</Tip>
+  if (tip === 'lock') return <Tip className={styles.firstTip} arrow="right" onDone={() => tips.done('lock')}>tap the <strong>padlock</strong> on a colour to lock it, so it stays put. Tap it again to unlock. A locked padlock is filled in.</Tip>
   if (tip === 'rework') return <Tip className={styles.firstTip} onDone={() => tips.done('rework')}><strong>Rework unlocked colours</strong> finds new suggestions for every unlocked colour. Locked colours stay as they are.</Tip>
   return null
 }
