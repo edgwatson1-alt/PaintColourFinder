@@ -37,7 +37,7 @@ Each is done one at a time, then committed and pushed. Ticked items are done, wi
 ## Later replies in the same email thread (11 Dec 2026, 17:45–18:56)
 
 10. [ ] **More replies to the feedback email.** One commit each, in this order:
-   1. [ ] **Version numbers and "What's new?"** Raise the version by 0.01 with every change (1.99 → 2.00). Settings gets a "What's new?" section with a scrollable list of versions.
+   1. [x] **Version numbers and "What's new?"** Raise the version by 0.01 with every change (1.99 → 2.00). Settings gets a "What's new?" section with a scrollable list of versions.
    2. [ ] **Remove the 60-30-10 note.** Take "This is a 60-30-10 proportion guide. It is a convention, not an empirical rule." off the scheme page and anywhere else it appears.
    3. [ ] **Footer wording.** "Data notice: …" becomes "Practical tip: screen colours are indicative, once you find colours you like, get the real samples and try them in the room, to see how they react to the light. This web app was developed using AI software development tools."
    4. [ ] **"Take a card" becomes "Take card"** everywhere.

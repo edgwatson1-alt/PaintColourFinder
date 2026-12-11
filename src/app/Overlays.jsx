@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { PAINTS_BY_ID } from '../domain/paints/catalogue.js'
+import { VERSION } from '../data/releases.js'
 import styles from './Overlays.module.css'
 
 // Up to four paints to compare, for this visit only.
@@ -74,7 +75,7 @@ export function SiteFooter({ onAbout }) {
       <nav className={styles.columns} aria-label="Footer">
         {FOOTER_COLUMNS.map(column => <FooterColumn key={column.title} column={column} onAbout={onAbout} />)}
       </nav>
-      <p className={styles.notice}>Screen colours are indicative. Once you find colours you like, get real samples and try them in the room to see how they react to the light. This website was developed using AI software development tools. Version 1.8</p>
+      <p className={styles.notice}>Screen colours are indicative. Once you find colours you like, get real samples and try them in the room to see how they react to the light. This website was developed using AI software development tools. Version {VERSION}</p>
     </footer>
   )
 }

@@ -32,3 +32,9 @@
 
 .warning p { margin: 0 0 12px; }
 .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+
+/* What's new: the version history scrolls inside its box. */
+.releases { max-height: 260px; overflow-y: auto; padding-right: 8px; }
+.releases h3 { margin: 12px 0 4px; font-size: 15px; }
+.releases h3 small { margin-left: 6px; color: var(--ink-soft); font-weight: 400; }
+.releases ul { margin: 0; padding-left: 20px; }

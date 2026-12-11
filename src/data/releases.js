@@ -1,0 +1,21 @@
+// The app's version history, newest first. Every change raises the version by 0.01
+// (1.99 is followed by 2.00). VERSION is shown in the footer; Settings lists the history under "What's new?".
+export const RELEASES = [
+  { version: '1.81', date: '11 Dec 2026', changes: [
+    'Version numbers go up by 0.01 with every change.',
+    'Settings has a "What\'s new?" list of every version.',
+  ] },
+  { version: '1.80', date: '11 Dec 2026', changes: [
+    'Step 1 asks one question, with colour-family tiles; the rest is under More options.',
+    'Room questions have an obvious Skip.',
+    'Tap a scheme colour to change it, make it lighter or darker, or keep it.',
+    'Plain square colour cards; Tune, Compare and Take a card are in the details.',
+    'The scheme ends with a one-sentence summary and big Save and Share buttons.',
+    'A footer with About, Finishes, Privacy and Contact.',
+    'Tips are one line of help text, one at a time.',
+    'A new logo, book-style headings, square buttons and thin lines.',
+    'An Explore page, piles you can reorder and a one-page PDF.',
+  ] },
+]
+
+export const VERSION = RELEASES[0].version

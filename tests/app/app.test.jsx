@@ -1684,3 +1684,13 @@ describe('footer', () => {
     expect(document.getElementById('privacy')).toHaveTextContent('Privacy')
   })
 })
+
+describe("what's new", () => {
+  test('Settings lists every version, and the footer shows the latest', () => {
+    renderApp({ hash: '#settings' })
+    const history = screen.getByRole('region', { name: 'Version history' })
+    const versions = within(history).getAllByRole('heading', { level: 3 }).map(h => h.textContent)
+    expect(versions[0]).toMatch(/^Version \d+\.\d\d/)
+    expect(screen.getByRole('contentinfo')).toHaveTextContent(`Version ${versions[0].split(' ')[1]}`)
+  })
+})
