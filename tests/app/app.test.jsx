@@ -1739,3 +1739,15 @@ describe('the fan comes first', () => {
     delete Element.prototype.scrollIntoView
   })
 })
+
+describe('find similar', () => {
+  test('pressing Find similar scrolls the list into view', async () => {
+    const scrolled = []
+    Element.prototype.scrollIntoView = function () { scrolled.push(this) }
+    const { user } = renderApp()
+    await user.click(screen.getAllByRole('button', { name: /^Details for / })[0])
+    await user.click(screen.getByRole('button', { name: 'Find similar' }))
+    expect(scrolled.some(el => el.textContent.startsWith('Find similar'))).toBe(true)
+    delete Element.prototype.scrollIntoView
+  })
+})

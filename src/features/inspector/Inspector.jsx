@@ -16,11 +16,14 @@ function findSimilar(paint) {
   }
 }
 
+// Opening it scrolls the panel so as much of the list as possible is in view.
 function SimilarPaints({ paint, onOpen }) {
   const similar = useMemo(() => findSimilar(paint), [paint])
+  const ref = useRef(null)
+  useEffect(() => { ref.current?.scrollIntoView?.({ block: 'start', behavior: 'smooth' }) }, [])
   const groups = [['same', `From ${paint.brandName || paint.brand}`], ['other', 'From other brands']]
   return (
-    <div className={styles.similar}><h3>Find similar</h3>
+    <div className={styles.similar} ref={ref}><h3>Find similar</h3>
       {groups.map(([key, title]) => <section key={key} className={styles.group} aria-label={title}><h4>{title}</h4>
         {similar[key].length
           ? similar[key].map(p => <button key={p.id} onClick={() => onOpen(p)}><i className="bezel" style={{ '--swatch': p.hex }} />{p.name}<small>{p.brandName} · {labelDelta(p.delta)}</small></button>)
