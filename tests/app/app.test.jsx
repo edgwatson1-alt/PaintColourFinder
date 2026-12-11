@@ -716,6 +716,20 @@ describe('swatch book', () => {
     await user.click(screen.getByRole('menuitem', { name: item }))
   }
 
+  test('piles move up and down with the arrows and the pile menu', async () => {
+    const { user, container } = renderApp()
+    await take(user, 'Hague', 'Hague Blue')
+    await openBook(user)
+    const order = () => [...container.querySelectorAll('[data-pile]:not([data-pile=""]) h3')].map(h => h.textContent.replace(/\d+ cards?|No cards/, '').trim())
+    expect(order()[0]).toMatch(/^Kitchen/)
+    expect(screen.queryByRole('button', { name: 'Move Kitchen up' })).toBeNull()
+    await user.click(screen.getByRole('button', { name: 'Move Kitchen down' }))
+    expect(order()[0]).toMatch(/^Master bedroom/)
+    await user.click(screen.getByRole('button', { name: 'Pile options for Kitchen' }))
+    await user.click(screen.getByRole('menuitem', { name: 'Move pile up' }))
+    expect(order()[0]).toMatch(/^Kitchen/)
+  })
+
   test('empty swatch book invites you to pick up cards', async () => {
     const { user } = renderApp({ hash: '#saved' })
     await user.click(screen.getByRole('tab', { name: /^Cards/ }))

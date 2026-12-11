@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react'
 import { CardMenu } from '../../ui/CardMenu.jsx'
-import { DragIcon } from '../../ui/icons.jsx'
-import { addPile, cardsInPile, deletePile, moveCard, moveCardTo, renamePile, returnCard, restoreCard, setCardPile, LAYOUT_ROLES } from '../../domain/swatchBook/swatchBook.js'
+import { ChevronIcon, DragIcon } from '../../ui/icons.jsx'
+import { addPile, cardsInPile, deletePile, moveCard, moveCardTo, movePile, renamePile, returnCard, restoreCard, setCardPile, LAYOUT_ROLES } from '../../domain/swatchBook/swatchBook.js'
 import { usePressToDrag } from './usePressToDrag.js'
 import { cx } from '../../ui/cx.js'
 import shared from './book.module.css'
@@ -47,8 +47,19 @@ function Toolbar({ selecting, chosenCount, cardTotal, onStartLayout, onFinishLay
   )
 }
 
-// A pile's name (or "Loose cards"), with Rename and Delete for real piles.
-function PileHead({ pile, title, headingId, count, onRename, onDelete }) {
+// Up and down arrows that move a pile; an end pile only gets the arrow that can move it.
+function PileOrder({ pile, canUp, canDown, onMove }) {
+  return (
+    <span className={styles.pileOrder} role="group" aria-label={`Order of ${pile.name}`}>
+      {canUp && <button type="button" onClick={() => onMove(-1)} aria-label={`Move ${pile.name} up`} title="Move pile up"><ChevronIcon /></button>}
+      {canDown && <button type="button" onClick={() => onMove(1)} aria-label={`Move ${pile.name} down`} title="Move pile down"><ChevronIcon down /></button>}
+    </span>
+  )
+}
+
+// A pile's name (or "Loose cards"), with Rename, Delete and up/down for real piles.
+// place: { canUp, canDown } for real piles.
+function PileHead({ pile, title, headingId, count, place, onRename, onDelete, onMove }) {
   const [renaming, setRenaming] = useState(null) // the name being typed
   if (pile && renaming !== null) return (
     <div className={styles.pileHead}>
@@ -61,8 +72,11 @@ function PileHead({ pile, title, headingId, count, onRename, onDelete }) {
   return (
     <div className={styles.pileHead}>
       <h3 id={headingId}>{pile && <span className={styles.paperclip} aria-hidden="true" />}{title} <small>{cardCount(count)}</small></h3>
+      {pile && <PileOrder pile={pile} canUp={place.canUp} canDown={place.canDown} onMove={onMove} />}
       {pile && <CardMenu label={`Pile options for ${pile.name}`} items={[
         { label: 'Rename pile', onSelect: () => setRenaming(pile.name) },
+        ...(place.canUp ? [{ label: 'Move pile up', onSelect: () => onMove(-1) }] : []),
+        ...(place.canDown ? [{ label: 'Move pile down', onSelect: () => onMove(1) }] : []),
         { label: 'Delete pile', onSelect: onDelete },
       ]} />}
     </div>
@@ -146,6 +160,11 @@ export function CardsTab({ book, setBook, paintsById, compare, notify, onOpen, o
   const draggingFromPile = drag.dragging && book.cards.find(c => c.id === drag.dragging)?.pile
   const groups = [...book.piles.map(p => ({ pile: p, cards: cardsInPile(book, p.id).filter(known) })), { pile: null, cards: cardsInPile(book, null).filter(known) }]
     .filter(g => g.pile || g.cards.length || draggingFromPile)
+  // Whether a pile can move up or down the list.
+  const pileAt = (pile) => {
+    const i = pile ? book.piles.findIndex(p => p.id === pile.id) : -1
+    return { canUp: i > 0, canDown: i >= 0 && i < book.piles.length - 1 }
+  }
   // Where a card can move to: the other piles, and loose cards if it's in a pile.
   const otherPilesFor = (card) => [...book.piles.filter(p => p.id !== card.pile).map(p => ({ id: p.id, name: p.name })), ...(card.pile ? [{ id: null, name: 'loose cards' }] : [])]
   const cardActions = (paint, card) => ({
@@ -164,6 +183,7 @@ export function CardsTab({ book, setBook, paintsById, compare, notify, onOpen, o
         const headingId = `pile-${pile?.id || 'loose'}`
         return <section key={pile?.id || 'loose'} className={cx(styles.pile, drag.dragging && styles.dropTarget)} aria-labelledby={headingId} data-pile={pile?.id || ''}>
           <PileHead pile={pile} title={pile ? pile.name : book.piles.length ? 'Loose cards' : 'Your cards'} headingId={headingId} count={group.length}
+            place={pileAt(pile)} onMove={delta => setBook(b => movePile(b, pile.id, delta))}
             onRename={name => setBook(b => renamePile(b, pile.id, name))} onDelete={() => removePile(pile)} />
           {group.length === 0
             ? <p className={cx('empty-small', styles.dropHere)}>{pile ? 'No cards here yet. Drag a card here, or use a card’s ⋯ menu.' : 'Drop here to take the card out of its pile.'}</p>

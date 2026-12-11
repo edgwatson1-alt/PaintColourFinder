@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import {
+  movePile,
   EMPTY_BOOK, DEFAULT_PILES, normaliseBook, takeCard, returnCard, restoreCard, moveCard, moveCardTo,
   setCardPile, addPile, renamePile, deletePile, hasCard, cardsInPile,
 } from '../../src/domain/swatchBook/swatchBook.js'
@@ -93,5 +94,16 @@ describe("today's colour", async () => {
   })
   test('copes with an empty list', () => {
     expect(todaysColour([])).toBeNull()
+  })
+})
+
+describe('moving piles', () => {
+  const book = { cards: [], piles: [{ id: 'a', name: 'A' }, { id: 'b', name: 'B' }, { id: 'c', name: 'C' }] }
+  const names = (b) => b.piles.map(p => p.name).join('')
+  test('one place up or down, and not past the ends', () => {
+    expect(names(movePile(book, 'a', 1))).toBe('BAC')
+    expect(names(movePile(book, 'c', -1))).toBe('ACB')
+    expect(movePile(book, 'a', -1)).toBe(book)
+    expect(movePile(book, 'c', 1)).toBe(book)
   })
 })

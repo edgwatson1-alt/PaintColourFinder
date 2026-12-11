@@ -96,3 +96,13 @@ export const deletePile = (book, id) => ({
 
 // Scheme roles filled, in order, when laying out a scheme from chosen cards.
 export const LAYOUT_ROLES = ['main', 'secondary', 'accent', 'trim', 'textile']
+
+// Move a pile one place up (-1) or down (1) in the list of piles.
+export function movePile(book, id, delta) {
+  const from = book.piles.findIndex(p => p.id === id)
+  const to = from + delta
+  if (from < 0 || to < 0 || to >= book.piles.length) return book
+  const piles = [...book.piles]
+  piles.splice(to, 0, piles.splice(from, 1)[0])
+  return { ...book, piles }
+}

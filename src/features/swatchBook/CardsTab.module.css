@@ -47,6 +47,23 @@
 
 .pileHead small { color: var(--ink-soft); font-size: 13px; font-weight: 400; }
 
+/* Move a pile up or down: two small square buttons after the name. */
+.pileOrder { display: flex; gap: 4px; margin-left: auto; }
+
+.pileOrder button {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--card);
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+}
+
+.pileOrder button:hover { border-color: var(--ink); background: var(--highlight); }
+
 .paperclip {
   align-self: center;
   width: 10px;
