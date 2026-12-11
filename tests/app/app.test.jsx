@@ -29,7 +29,12 @@ const toKeeping = (user) => toQuestion(user, /Are you keeping anything/)
 
 const heading = (name) => screen.getByRole('heading', { name, level: 1 })
 const schemeBar = () => screen.getByLabelText('60-30-10 scheme')
-const mainWall = () => schemeBar().querySelector('[aria-label$="Swap colour"]')
+const mainWall = () => schemeBar().querySelector('[aria-label$="Change, shade or keep"]')
+// Tap a scheme tile, then choose Change colour.
+async function changeTile(user, tile) {
+  await user.click(tile)
+  await user.click(screen.getByRole('button', { name: 'Change colour' }))
+}
 
 describe('primer', () => {
   test('first visit shows the primer and Start opens colour search', async () => {
@@ -245,7 +250,7 @@ describe('example scheme', () => {
   test('choosing your own paint leaves example mode', async () => {
     const { user } = renderApp()
     await user.click(screen.getByRole('button', { name: 'See an example' }))
-    await user.click(mainWall())
+    await changeTile(user, mainWall())
     await user.type(screen.getByLabelText('Filter colours'), 'Red 03')
     await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: /Red 03/ }))
     expect(mainWall()).toHaveTextContent('Red 03')
@@ -318,11 +323,20 @@ describe('things you are keeping', () => {
 })
 
 describe('swapping scheme colours', () => {
-  test('every colour tile carries a Swap colour label', () => {
-    const { container } = renderApp({ hash: '#scheme', mainId: 'farrow-ball-hague-blue' })
-    const labels = [...container.querySelectorAll('[data-role]')].map(b => !!b.querySelector('em'))
-    expect(labels).toEqual(Array(7).fill(true))
-    expect(screen.getAllByText('Swap colour')).toHaveLength(7)
+  test('tapping a tile offers Change colour, Lighter, Darker and Keep this one', async () => {
+    const { user } = renderApp({ hash: '#scheme', mainId: 'farrow-ball-hague-blue' })
+    const accent = screen.getByRole('button', { name: /Accent 10%: .*Change, shade or keep/ })
+    await user.click(accent)
+    const choices = screen.getByRole('group', { name: 'Choices for accent 10%' })
+    expect(within(choices).getAllByRole('button').map(b => b.textContent)).toEqual(['Change colour', 'Lighter', 'Darker', 'Keep this one'])
+
+    await user.click(within(choices).getByRole('button', { name: 'Keep this one' }))
+    expect(screen.queryByRole('group', { name: 'Choices for accent 10%' })).toBeNull()
+    expect(screen.getByRole('button', { name: 'Unlock accent 10%' })).toHaveAttribute('aria-pressed', 'true')
+
+    await user.click(accent)
+    await user.keyboard('{Escape}')
+    expect(screen.queryByRole('group', { name: 'Choices for accent 10%' })).toBeNull()
   })
 
   test.each([['Floor', 4], ['Fabrics', 5]])('swapping %s replaces that section only', async (role, index) => {
@@ -330,7 +344,7 @@ describe('swapping scheme colours', () => {
     const bar = () => [...container.querySelectorAll('[data-role]')]
     const before = bar().map(b => b.querySelector('strong').textContent)
 
-    await user.click(bar()[index].querySelector('[aria-label$="Swap colour"]'))
+    await changeTile(user, bar()[index].querySelector('[aria-label$="Change, shade or keep"]'))
     const picker = screen.getByRole('dialog', { name: `Swap ${role.toLowerCase()} colour` })
     const choice = [...picker.querySelectorAll('.grid button:not(:disabled)')]
       .find(b => !before.includes(b.querySelector('span').textContent))
@@ -345,7 +359,7 @@ describe('swapping scheme colours', () => {
 
   test('paints already used in the scheme cannot be picked', async () => {
     const { user, container } = renderApp({ hash: '#scheme', mainId: 'farrow-ball-hague-blue' })
-    await user.click([...container.querySelectorAll('[data-role]')][5].querySelector('[aria-label$="Swap colour"]'))
+    await changeTile(user, [...container.querySelectorAll('[data-role]')][5].querySelector('[aria-label$="Change, shade or keep"]'))
     await user.type(screen.getByLabelText('Filter colours'), 'Hague')
     const disabled = [...screen.getByRole('dialog').querySelectorAll('.grid button:disabled')]
       .map(b => b.querySelector('span').textContent)
@@ -354,7 +368,7 @@ describe('swapping scheme colours', () => {
 
   test('swaps are dropped when the main paint changes', async () => {
     const { user, container } = renderApp({ hash: '#scheme', mainId: 'farrow-ball-hague-blue' })
-    await user.click(screen.getByRole('button', { name: /Floor: .*Swap colour/ }))
+    await changeTile(user, screen.getByRole('button', { name: /Floor: .*Change, shade or keep/ }))
     const first = screen.getByRole('dialog').querySelector('.grid button:not(:disabled)')
     await user.click(first)
     const swapped = [...container.querySelectorAll('[data-role]')][4].querySelector('strong').textContent
@@ -440,15 +454,15 @@ describe('windows and removing sections', () => {
 describe('wood floor palette', () => {
   test('floor swap shows common wood colours first', async () => {
     const { user } = renderApp({ hash: '#scheme', mainId: 'farrow-ball-hague-blue' })
-    await user.click(screen.getByRole('button', { name: /Floor: .*Swap colour/ }))
+    await changeTile(user, screen.getByRole('button', { name: /Floor: .*Change, shade or keep/ }))
     const woods = screen.getByRole('region', { name: 'Common wood floors' })
     expect(within(woods).getByRole('button', { name: /Walnut/ })).toBeInTheDocument()
     expect(within(woods).getAllByRole('button').length).toBeGreaterThanOrEqual(15)
   })
 
-  test.each([['Fabrics', /Fabrics: .*Swap colour/], ['Windows', /Windows: .*Swap colour/]])('%s swap has no wood palette', async (_, name) => {
+  test.each([['Fabrics', /Fabrics: .*Change, shade or keep/], ['Windows', /Windows: .*Change, shade or keep/]])('%s swap has no wood palette', async (_, name) => {
     const { user } = renderApp({ hash: '#scheme', mainId: 'farrow-ball-hague-blue' })
-    await user.click(screen.getByRole('button', { name }))
+    await changeTile(user, screen.getByRole('button', { name }))
     expect(screen.queryByRole('region', { name: 'Common wood floors' })).not.toBeInTheDocument()
   })
 
@@ -461,7 +475,7 @@ describe('wood floor palette', () => {
 
   test('choosing a wood sets the floor', async () => {
     const { user, container } = renderApp({ hash: '#scheme', mainId: 'farrow-ball-hague-blue' })
-    await user.click(screen.getByRole('button', { name: /Floor: .*Swap colour/ }))
+    await changeTile(user, screen.getByRole('button', { name: /Floor: .*Change, shade or keep/ }))
     await user.click(within(screen.getByRole('region', { name: 'Common wood floors' })).getByRole('button', { name: /^Dark walnut/ }))
     expect(container.querySelectorAll('[data-role]')[4]).toHaveTextContent('Dark walnut')
   })
@@ -653,7 +667,7 @@ describe('wallet (saved schemes)', () => {
   test('opening a scheme restores it, including removed sections and swaps', async () => {
     const { user, container } = renderApp({ hash: '#scheme', mainId: 'farrow-ball-hague-blue' })
     await user.click(screen.getAllByRole('button', { name: 'Remove windows' })[0])
-    await user.click(screen.getByRole('button', { name: /Floor: .*Swap colour/ }))
+    await changeTile(user, screen.getByRole('button', { name: /Floor: .*Change, shade or keep/ }))
     await user.click(within(screen.getByRole('region', { name: 'Common wood floors' })).getByRole('button', { name: /^Walnut/ }))
     await user.click(screen.getByRole('button', { name: 'Save scheme' }))
     const savedNames = [...container.querySelectorAll('[data-role] button > strong')].map(s => s.textContent)
@@ -877,7 +891,7 @@ describe('room type and kitchen cabinets', () => {
   test('cabinets can be swapped and removed', async () => {
     localStorage.setItem('pc-roomtype', 'Kitchen')
     const { user, container } = renderApp({ hash: '#scheme', mainId: 'farrow-ball-hague-blue' })
-    await user.click(screen.getByRole('button', { name: /Cabinets: .*Swap colour/ }))
+    await changeTile(user, screen.getByRole('button', { name: /Cabinets: .*Change, shade or keep/ }))
     await user.type(screen.getByLabelText('Filter colours'), 'Evergreen Echo')
     await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: /Evergreen Echo/ }))
     expect(container.querySelector('[data-role]:last-child')).toHaveTextContent('Evergreen Echo')
@@ -926,7 +940,7 @@ describe('rework around what you are keeping', () => {
 
   test('swapping a colour locks it', async () => {
     const { user } = renderApp({ hash: '#scheme', mainId: 'farrow-ball-hague-blue' })
-    await user.click(screen.getByRole('button', { name: /Accent 10%: .*Swap colour/ }))
+    await changeTile(user, screen.getByRole('button', { name: /Accent 10%: .*Change, shade or keep/ }))
     await user.type(screen.getByLabelText('Filter colours'), 'Evergreen Echo')
     await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: /Evergreen Echo/ }))
     expect(screen.getByRole('button', { name: 'Unlock accent 10%' })).toBeInTheDocument()
@@ -989,7 +1003,7 @@ describe('rework around what you are keeping', () => {
     const { user } = renderApp({ hash: '#scheme', mainId: 'farrow-ball-hague-blue' })
     await user.click(screen.getByRole('button', { name: 'Lock woodwork' }))
     const woodwork = screen.getByRole('button', { name: /^Woodwork: / }).getAttribute('aria-label')
-    await user.click(screen.getByRole('button', { name: /Walls 60%: .*Swap colour/ }))
+    await changeTile(user, screen.getByRole('button', { name: /Walls 60%: .*Change, shade or keep/ }))
     await user.type(screen.getByLabelText('Filter colours'), 'Red 03')
     await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: /Red 03/ }))
     expect(screen.getByRole('button', { name: /Walls 60%: Red 03/ })).toBeInTheDocument()
@@ -1019,7 +1033,7 @@ describe('rework around what you are keeping', () => {
 
   test('a swapped floor is locked and survives a rework', async () => {
     const { user } = renderApp({ hash: '#scheme', mainId: 'farrow-ball-hague-blue' })
-    await user.click(screen.getByRole('button', { name: /Floor: .*Swap colour/ }))
+    await changeTile(user, screen.getByRole('button', { name: /Floor: .*Change, shade or keep/ }))
     await user.click(within(screen.getByRole('region', { name: 'Common wood floors' })).getByRole('button', { name: /^Walnut/ }))
     await user.click(screen.getByRole('button', { name: 'Rework unlocked colours' }))
     expect(screen.getByRole('button', { name: /^Floor: Walnut/ })).toBeInTheDocument()
@@ -1432,7 +1446,7 @@ describe("today's colour and the mood board", () => {
   test('swapping a colour on the scheme page slides the old card off', async () => {
     const { user, container } = renderApp({ hash: '#scheme', mainId: 'farrow-ball-hague-blue' })
     expect(container.querySelector('.leave')).toBeNull()
-    await user.click(screen.getByRole('button', { name: /Floor: .*Swap colour/ }))
+    await changeTile(user, screen.getByRole('button', { name: /Floor: .*Change, shade or keep/ }))
     await user.click(within(screen.getByRole('region', { name: 'Common wood floors' })).getByRole('button', { name: /^Walnut/ }))
     const floor = container.querySelector('[data-role="floor"]')
     expect(floor).toHaveClass('justDropped')
@@ -1500,7 +1514,7 @@ describe('fan deck', () => {
 
   test('the swap picker has the same switch; choosing from the fan deck swaps the colour', async () => {
     const { user, container } = renderApp({ hash: '#scheme', mainId: 'farrow-ball-hague-blue' })
-    await user.click(screen.getByRole('button', { name: /Other walls 30%: .*Swap colour/ }))
+    await changeTile(user, screen.getByRole('button', { name: /Other walls 30%: .*Change, shade or keep/ }))
     const dialog = screen.getByRole('dialog')
     await user.click(within(dialog).getByRole('button', { name: 'Fan deck' }))
     expect(within(dialog).queryByLabelText('Filter colours')).toBeNull()
@@ -1515,7 +1529,7 @@ describe('fan deck', () => {
 
   test('the picker keeps its search and families in a pinned header above the colours', async () => {
     const { user, container } = renderApp({ hash: '#scheme', mainId: 'farrow-ball-hague-blue' })
-    await user.click(screen.getByRole('button', { name: /Other walls 30%: .*Swap colour/ }))
+    await changeTile(user, screen.getByRole('button', { name: /Other walls 30%: .*Change, shade or keep/ }))
     const top = container.querySelector('.top')
     expect(top).toContainElement(screen.getByLabelText('Filter colours'))
     expect(top).toContainElement(screen.getByLabelText('Picker families'))
