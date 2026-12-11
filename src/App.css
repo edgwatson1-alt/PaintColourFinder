@@ -4406,3 +4406,291 @@ footer button {
     flex: 1;
   }
 }
+
+/* =====================================================================
+   Stage 5: Search / Fan deck switch, the fan deck, and the pinned picker header
+   ===================================================================== */
+.view-toggle {
+  display: inline-flex;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  overflow: hidden;
+  margin: 4px 0 14px;
+  background: var(--card);
+}
+
+.view-toggle button {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  min-height: 42px;
+  padding: 0 18px;
+  font: inherit;
+  font-weight: 700;
+  box-shadow: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.view-toggle button + button {
+  border-left: 2px solid var(--ink);
+}
+
+.view-toggle button[aria-pressed="true"] {
+  background: var(--ink);
+  color: #fff;
+}
+
+/* Fan deck */
+.fan-deck {
+  text-align: left;
+  margin-top: 8px;
+}
+
+.fan-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.fan-tools button {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.fan-tools button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.fan-zoom {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.fan-zoom button {
+  width: 40px;
+  padding: 0;
+  font-size: 20px;
+  line-height: 1;
+}
+
+.fan-hint {
+  margin-left: auto;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+.fan-viewport {
+  overflow: auto;
+  max-width: 560px;
+  margin: 0 auto;
+  border-radius: 50%;
+}
+
+.fan-viewport.zoomed {
+  border-radius: 18px;
+  max-height: 70vh;
+  border: 2px solid var(--line);
+}
+
+.fan-wheel {
+  display: block;
+  height: auto;
+  max-width: none;
+  touch-action: manipulation;
+}
+
+.fan-ring {
+  fill: var(--card);
+  stroke: var(--ink);
+  stroke-width: 2.5;
+}
+
+.fan-card {
+  stroke: rgba(43, 38, 34, 0.5);
+  stroke-width: 0.8;
+  cursor: pointer;
+  outline: none;
+}
+
+.fan-card:hover {
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+
+.fan-card:focus-visible {
+  stroke: var(--ink);
+  stroke-width: 3.5;
+}
+
+.fan-card.mine {
+  stroke: var(--tomato);
+  stroke-width: 2.5;
+  stroke-dasharray: 4 2;
+}
+
+.fan-card.active {
+  stroke: var(--tomato);
+  stroke-width: 4;
+  stroke-dasharray: none;
+}
+
+/* Paints behind the chosen card: every one with its name and brand. */
+.fan-panel {
+  margin-top: 14px;
+  padding: 14px;
+  background: var(--card);
+  border: 2px solid var(--ink);
+  border-radius: 16px;
+  box-shadow: 3px 3px 0 var(--ink);
+}
+
+.fan-panel h3 {
+  margin: 0 0 10px;
+  font-size: 16px;
+}
+
+.fan-panel h3 small {
+  font-weight: 400;
+  color: var(--ink-soft);
+  margin-left: 6px;
+}
+
+.fan-empty {
+  margin: 0;
+  color: var(--ink-soft);
+}
+
+.fan-paints {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 10px;
+  max-height: 340px;
+  overflow-y: auto;
+}
+
+.fan-paints button {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  text-align: left;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  min-height: 0;
+  box-shadow: none;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.fan-paints i {
+  display: block;
+  height: 60px;
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  box-shadow: 2px 2px 0 var(--ink);
+}
+
+.fan-paints button:hover i,
+.fan-paints button:focus-visible i {
+  outline: 3px solid var(--tomato);
+  outline-offset: 1px;
+}
+
+.fan-paints button:focus-visible {
+  outline: none;
+}
+
+.fan-paints strong {
+  margin-top: 5px;
+  font-size: 12px;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.fan-paints small {
+  font-size: 11px;
+  color: var(--ink-soft);
+}
+
+.fan-paints button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* Phones: the panel reads like a sheet under the deck, scrolled into view when you tap a card,
+   with its paints in one swipeable row. */
+@media (max-width: 600px) {
+  .fan-panel {
+    border-radius: 20px 20px 12px 12px;
+    scroll-margin-bottom: 12px;
+  }
+
+  .fan-paints {
+    grid-auto-flow: column;
+    grid-template-columns: none;
+    grid-auto-columns: 92px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    max-height: none;
+    padding-bottom: 4px;
+  }
+
+  .fan-hint {
+    margin-left: 0;
+    width: 100%;
+  }
+}
+
+/* Picker: a pinned top (title, switch, search, families) and a scrolling body below it. */
+.picker {
+  overflow: hidden;
+  padding: 0;
+}
+
+.picker-top {
+  flex: none;
+  padding: 16px 16px 10px;
+  border-bottom: 2px solid var(--line);
+}
+
+.picker-top .view-toggle {
+  margin: 10px 0 10px;
+}
+
+.picker-top .family-row {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  margin-top: 10px;
+  padding-bottom: 2px;
+}
+
+.picker-top .family-row button {
+  flex: none;
+}
+
+.picker-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 4px 16px 16px;
+}
+
+.picker-body .picker-grid {
+  overflow: visible;
+}

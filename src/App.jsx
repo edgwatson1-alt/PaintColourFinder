@@ -14,6 +14,7 @@ import { Wallet } from './collection/Wallet'
 import { newSchemeId, uniqueSchemeName } from './collection/schemeNames'
 import { flyCard } from './collection/flyCard'
 import { todaysColour } from './collection/todaysColour'
+import { FanDeck } from './collection/FanDeck'
 
 
 const STEPS = [
@@ -188,7 +189,17 @@ function BinIcon() {
 
 const PICKER_FAMILIES = ['all', 'white', 'neutral', 'grey', 'blue', 'green', 'yellow', 'red', 'pink', 'dark']
 
-function ColourPicker({ title, paints, extra, excludeIds = [], onPick, onClose }) {
+// Switch between searching for a colour and browsing the fan deck. The choice is remembered.
+function ViewToggle({ view, setView }) {
+  return (
+    <div className="view-toggle" role="group" aria-label="How to browse colours">
+      <button type="button" aria-pressed={view === 'search'} onClick={() => setView('search')}><span aria-hidden="true">⌕ </span>Search</button>
+      <button type="button" aria-pressed={view === 'fan'} onClick={() => setView('fan')}><span aria-hidden="true">◔ </span>Fan deck</button>
+    </div>
+  )
+}
+
+function ColourPicker({ title, paints, extra, excludeIds = [], currentId, onPick, onClose, view, setView }) {
   const [q, setQ] = useState('')
   const [fam, setFam] = useState('all')
   const dialogRef = useRef(null)
@@ -198,30 +209,39 @@ function ColourPicker({ title, paints, extra, excludeIds = [], onPick, onClose }
   return (
     <div className="picker-backdrop" onClick={onClose}>
       <div className="picker" ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={title} onClick={e => e.stopPropagation()}>
-        <div className="picker-head"><h2>{title}</h2><button onClick={onClose}>Cancel</button></div>
-        <p className="tip">Pick the closest colour from every paint on the site.</p>
-        <input className="search" aria-label="Filter colours" placeholder="Filter by name, brand or number" value={q} onChange={e => setQ(e.target.value)} autoFocus />
-        <div className="family-row" aria-label="Picker families">{PICKER_FAMILIES.map(f => <button key={f} className={fam === f ? 'active' : ''} onClick={() => setFam(f)}>{f === 'all' ? 'All' : f[0].toUpperCase() + f.slice(1)}</button>)}</div>
-        {extra && <section className="picker-extra" aria-label={extra.title}>
-          <h3>{extra.title}</h3>
-          <div className="picker-grid">
-            {extra.items.filter(p => !term || p.name.toLowerCase().includes(term)).map(p => {
-              const used = excludeIds.includes(p.id)
-              return <button key={p.id} disabled={used} title={p.name} onClick={() => { onPick(p); onClose() }}>
-                <i style={{ background: p.hex }} /><span>{p.name}</span><small>{used ? 'In use' : p.brandName}</small>
-              </button>
-            })}
-          </div>
-          <h3>Paint colours</h3>
-        </section>}
-        <div className="picker-grid">
-          {list.map(p => {
-            const used = excludeIds.includes(p.id)
-            return <button key={p.id} disabled={used} title={used ? 'Already used in this scheme' : `${p.name} — ${p.brandName}`} onClick={() => { onPick(p); onClose() }}>
-              <i style={{ background: p.hex }} /><span>{p.name}</span><small>{used ? 'In use' : p.brandName}</small>
-            </button>
-          })}
-          {!list.length && <p className="empty-small">No colours match.</p>}
+        {/* Pinned: title, view switch, search and families never scroll away or sit under the colours. */}
+        <div className="picker-top">
+          <div className="picker-head"><h2>{title}</h2><button onClick={onClose}>Cancel</button></div>
+          <ViewToggle view={view} setView={setView} />
+          {view === 'search' && <>
+            <input className="search" aria-label="Filter colours" placeholder="Filter by name, brand or number" value={q} onChange={e => setQ(e.target.value)} autoFocus />
+            <div className="family-row" aria-label="Picker families">{PICKER_FAMILIES.map(f => <button key={f} className={fam === f ? 'active' : ''} onClick={() => setFam(f)}>{f === 'all' ? 'All' : f[0].toUpperCase() + f.slice(1)}</button>)}</div>
+          </>}
+        </div>
+        <div className="picker-body">
+          {extra && <section className="picker-extra" aria-label={extra.title}>
+            <h3>{extra.title}</h3>
+            <div className="picker-grid">
+              {extra.items.filter(p => !term || p.name.toLowerCase().includes(term)).map(p => {
+                const used = excludeIds.includes(p.id)
+                return <button key={p.id} disabled={used} title={p.name} onClick={() => { onPick(p); onClose() }}>
+                  <i style={{ background: p.hex }} /><span>{p.name}</span><small>{used ? 'In use' : p.brandName}</small>
+                </button>
+              })}
+            </div>
+            <h3>Paint colours</h3>
+          </section>}
+          {view === 'fan'
+            ? <FanDeck paints={paints} currentId={currentId} excludeIds={excludeIds} chooseLabel="Choose" onChoose={p => { onPick(p); onClose() }} />
+            : <div className="picker-grid">
+              {list.map(p => {
+                const used = excludeIds.includes(p.id)
+                return <button key={p.id} disabled={used} title={used ? 'Already used in this scheme' : `${p.name} — ${p.brandName}`} onClick={() => { onPick(p); onClose() }}>
+                  <i style={{ background: p.hex }} /><span>{p.name}</span><small>{used ? 'In use' : p.brandName}</small>
+                </button>
+              })}
+              {!list.length && <p className="empty-small">No colours match.</p>}
+            </div>}
         </div>
       </div>
     </div>
@@ -287,6 +307,7 @@ function App() {
   const [fullScreen, setFullScreen] = useState(null)
   const [roomQuestion, setRoomQuestion] = useState(0)
   const [filtersOpen, setFiltersOpen] = useState(false)
+  const [colourView, setColourView] = useState(() => readText('pc-view') === 'fan' ? 'fan' : 'search')
   // First visit: point new users at the Filters button, once.
   const [filtersTip, setFiltersTip] = useState(() => readText('pc-tip-filters') !== 'seen')
   const dismissFiltersTip = () => { setFiltersTip(false); writeText('pc-tip-filters', 'seen') }
@@ -318,6 +339,7 @@ function App() {
   // Instagram links, and the old saved-colours list (now in the swatch book).
   useEffect(() => { removeKeys(['pc-recent', 'pc-compare', 'pc-insta', 'pc-favourites']) }, [])
   useEffect(() => { writeJSON('pc-swatchbook', book) }, [book])
+  useEffect(() => { writeText('pc-view', colourView) }, [colourView])
 
   useEffect(() => {
     const onKey = (e) => {
@@ -480,6 +502,7 @@ function App() {
   const swapRole = (role, label) => setPicker({
     title: `Swap ${label.toLowerCase()} colour`,
     excludeIds: schemeIds(role),
+    currentId: scheme[role]?.id,
     extra: role === 'floor' ? { title: 'Common wood floors', items: WOOD_COLOURS } : null,
     onPick: (paint) => {
       if (role === 'main') {
@@ -565,6 +588,9 @@ function App() {
 
   const paintsById = useMemo(() => new Map(brandsWithNames.map(p => [p.id, p])), [brandsWithNames])
   const today = useMemo(() => todaysColour(brandsWithNames), [brandsWithNames])
+  // The fan deck shows every paint from the chosen brands (search words and families apply to the search view).
+  const brandKey = effectiveBrands.join('|')
+  const fanPaints = useMemo(() => brandsWithNames.filter(p => brandKey.split('|').includes(p.brand)), [brandsWithNames, brandKey])
   const myPaintCount = book.cards.filter(c => paintsById.has(c.id)).length + savedSchemes.length
   // Lay out a scheme from swatch-book cards: the first is the main walls, the rest are locked into the next roles.
   const layOutScheme = (paints) => {
@@ -663,14 +689,17 @@ function App() {
                 <button onClick={() => choosePaint(today)}>Start a scheme</button>
               </div>
             </aside>}
-            <label className="search-label" htmlFor="paint-search">Search by name or number</label>
-            <input id="paint-search" className="search" value={query} onChange={e => setQuery(e.target.value)} placeholder="Try Hague, Red 03 or No. 30" />
-            <div className="family-row" aria-label="Colour families">{families.map(f => <button key={f} className={family === f ? 'active' : ''} onClick={() => setFamily(f)}>{f === 'all' ? 'All' : f[0].toUpperCase() + f.slice(1)}</button>)}</div>
+            <ViewToggle view={colourView} setView={setColourView} />
+            {colourView === 'search' && <>
+              <label className="search-label" htmlFor="paint-search">Search by name or number</label>
+              <input id="paint-search" className="search" value={query} onChange={e => setQuery(e.target.value)} placeholder="Try Hague, Red 03 or No. 30" />
+              <div className="family-row" aria-label="Colour families">{families.map(f => <button key={f} className={family === f ? 'active' : ''} onClick={() => setFamily(f)}>{f === 'all' ? 'All' : f[0].toUpperCase() + f.slice(1)}</button>)}</div>
+            </>}
             {(() => {
               // Brands, sort and the colour wall are used less often, so they sit behind one Filters button.
               const active = (brands.length && brands.length < BRANDS.length ? 1 : 0) + (sort !== 'family' ? 1 : 0)
               return <div className="grid-tools">
-                <span>{searchResults.length} colours</span>
+                <span>{colourView === 'fan' ? fanPaints.length : searchResults.length} colours</span>
                 <button className="filters-toggle" aria-expanded={filtersOpen} aria-controls="more-filters" onClick={() => { setFiltersOpen(o => !o); if (filtersTip) dismissFiltersTip() }}>
                   Filters{active ? ` (${active})` : ''} <span aria-hidden="true">{filtersOpen ? '▴' : '▾'}</span>
                 </button>
@@ -695,7 +724,9 @@ function App() {
               <span><i className="bezel" style={{ '--swatch': main.hex }} aria-hidden="true" /><span><small>Your colour</small><strong>{main.name}</strong><small>{main.brandName}</small></span></span>
               <button className="next-button" onClick={() => navigate('room')}>Next: your room <span aria-hidden="true">→</span></button>
             </div>}
-            {searchResults.length ? <div className="paint-grid">{searchResults.map(p => <Swatch key={p.id} paint={p} selected={p.id === mainId} onOpen={openInspector} onCompare={toggleCompare} onTake={toggleCard} taken={hasCard(book, p.id)} />)}</div> : <div className="empty-state"><p>No colours match these filters.</p><button onClick={() => { setQuery(''); setFamily('all'); setBrands(BRANDS.map(b => b.id)) }}>Clear filters</button></div>}
+            {colourView === 'fan'
+              ? <FanDeck paints={fanPaints} currentId={mainId} chooseLabel="See" onChoose={openInspector} />
+              : searchResults.length ? <div className="paint-grid">{searchResults.map(p => <Swatch key={p.id} paint={p} selected={p.id === mainId} onOpen={openInspector} onCompare={toggleCompare} onTake={toggleCard} taken={hasCard(book, p.id)} />)}</div> : <div className="empty-state"><p>No colours match these filters.</p><button onClick={() => { setQuery(''); setFamily('all'); setBrands(BRANDS.map(b => b.id)) }}>Clear filters</button></div>}
           </section>
         )}
 
@@ -896,7 +927,7 @@ function App() {
 
       {inspector && <aside className="inspector" ref={inspectorRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Colour inspector"><button className="close" onClick={() => setInspector(null)}>Close</button><h2>{inspector.name}</h2><p>{inspector.brandName || inspector.brand} {inspector.code}</p><div className="inspector-swatch" style={{ background: inspector.hex }}><button onClick={() => setFullScreen(inspector)}>Show full screen</button></div><dl><div><dt>Family</dt><dd>{inspector.family}</dd></div><div><dt>Undertone</dt><dd>{inspector.undertone?.family.replaceAll('-', ' ')}</dd></div><div><dt>Light level</dt><dd>{inspector.lab[0] >= 70 ? 'Light' : inspector.lab[0] >= 40 ? 'Mid' : 'Dark'}, L* {inspector.lab[0].toFixed(0)}</dd></div></dl><div className="inspector-actions"><button onClick={() => choosePaint(inspector)}>Use this colour</button><button className="take-card" aria-pressed={hasCard(book, inspector.id)} onClick={e => toggleCard(inspector, e.currentTarget.closest('.inspector')?.querySelector('.inspector-swatch'))}>{hasCard(book, inspector.id) ? 'Put back' : 'Take a card'}</button><button onClick={() => addToKeeping(inspector)}>Add to keeping list</button><button onClick={() => setInspector({ ...inspector, similar: { same: nearest(brandsWithNames.filter(p => p.brand === inspector.brand && p.id !== inspector.id), inspector.lab, 4), other: nearest(brandsWithNames.filter(p => p.brand !== inspector.brand), inspector.lab, 4) } })}>Find similar</button><button onClick={() => navigator.clipboard?.writeText(`${inspector.name} (${inspector.brandName || inspector.brand}, ${inspector.code})`)}>Copy name</button></div>{inspector.similar && <div className="similar"><h3>Find similar</h3>{[['same', `From ${inspector.brandName || inspector.brand}`], ['other', 'From other brands']].map(([k, title]) => <section key={k} className="similar-group" aria-label={title}><h4>{title}</h4>{inspector.similar[k].length ? inspector.similar[k].map(p => <button key={p.id} onClick={() => openInspector(p)}><i className="bezel" style={{ '--swatch': p.hex }} />{p.name}<small>{p.brandName} · {labelDelta(p.delta)}</small></button>) : <p className="empty-small">No other colours.</p>}</section>)}</div>}<p className="screen-note">Similar on screen. Paints differ in pigment, depth and finish. Compare physical samples side by side.</p></aside>}
 
-      {picker && <ColourPicker title={picker.title} paints={brandsWithNames} extra={picker.extra} excludeIds={picker.excludeIds} onPick={picker.onPick} onClose={() => setPicker(null)} />}
+      {picker && <ColourPicker title={picker.title} paints={brandsWithNames} extra={picker.extra} excludeIds={picker.excludeIds} currentId={picker.currentId} onPick={picker.onPick} onClose={() => setPicker(null)} view={colourView} setView={setColourView} />}
       {fullScreen && <div className="fullscreen" style={{ background: fullScreen.hex }} onClick={() => setFullScreen(null)}><button>{fullScreen.name} — {fullScreen.brandName || fullScreen.brand}</button></div>}
       <div className="toast-region" role="status">{toast && <div className="toast" key={toast.at}><span>{toast.message}</span>
         {toast.undo && <button onClick={() => { toast.undo(); setToast(null) }}>Undo</button>}

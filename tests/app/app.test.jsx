@@ -1320,3 +1320,79 @@ describe("today's colour and the mood board", () => {
     expect(floor.querySelector('.card-leave')).toBeInTheDocument()
   })
 })
+
+describe('fan deck', () => {
+  const toFan = (user) => user.click(screen.getByRole('button', { name: 'Fan deck' }))
+
+  test('the colour step switches between Search and Fan deck, and remembers the choice', async () => {
+    const { user, container, unmount } = renderApp()
+    expect(screen.getByRole('button', { name: 'Search' })).toHaveAttribute('aria-pressed', 'true')
+    await toFan(user)
+    expect(screen.queryByLabelText('Search by name or number')).toBeNull()
+    expect(container.querySelectorAll('.fan-card').length).toBeGreaterThan(150)
+    expect(screen.getByText('Tap a card to see the paints behind it.')).toBeInTheDocument()
+    unmount()
+    renderApp()
+    expect(screen.getByRole('button', { name: 'Fan deck' })).toHaveAttribute('aria-pressed', 'true')
+    await user.click(screen.getByRole('button', { name: 'Search' }))
+    expect(screen.getByLabelText('Search by name or number')).toBeInTheDocument()
+  })
+
+  test("tapping a card lists the paints behind it with their brands; Where's my colour finds yours", async () => {
+    const { user, container } = renderApp({ mainId: 'farrow-ball-hague-blue' })
+    await toFan(user)
+    await user.click(screen.getByRole('button', { name: "Where's my colour?" }))
+    const panel = screen.getByRole('region', { name: 'Paints like this' })
+    expect(within(panel).getByRole('heading')).toHaveTextContent(/paints? like this/)
+    const hague = within(panel).getByRole('button', { name: 'See Hague Blue, Farrow & Ball' })
+    expect(hague).toHaveTextContent('Farrow & Ball')
+    within(panel).getAllByRole('button').forEach(b => expect(b.querySelector('small').textContent).not.toBe(''))
+    expect(container.querySelector('.fan-card.active')).toHaveClass('mine')
+    await user.click(hague)
+    expect(screen.getByRole('dialog', { name: 'Colour inspector' })).toHaveTextContent('Hague Blue')
+  })
+
+  test('arrow keys move between cards', async () => {
+    const { user, container } = renderApp({ mainId: 'farrow-ball-hague-blue' })
+    await toFan(user)
+    const start = container.querySelector('.fan-card[tabindex="0"]')
+    start.focus()
+    await user.keyboard('{ArrowRight}')
+    expect(document.activeElement).not.toBe(start)
+    expect(document.activeElement).toHaveClass('fan-card')
+    expect(document.activeElement).toHaveAttribute('aria-pressed', 'true')
+  })
+
+  test('brand filters apply to the fan deck', async () => {
+    const { user } = renderApp()
+    await toFan(user)
+    await user.click(screen.getByRole('button', { name: /^Filters/ }))
+    for (const b of ['Dulux', 'Crown', "Johnstone's", 'Valspar', 'Little Greene', 'Lick']) await user.click(screen.getByRole('checkbox', { name: b }))
+    const fb = PAINTS.filter(p => p.brand === 'farrow-ball').length
+    expect(screen.getByText(`${fb} colours`)).toBeInTheDocument()
+  })
+
+  test('the swap picker has the same switch; choosing from the fan deck swaps the colour', async () => {
+    const { user, container } = renderApp({ hash: '#scheme', mainId: 'farrow-ball-hague-blue' })
+    await user.click(screen.getByRole('button', { name: /Other walls 30%: .*Swap colour/ }))
+    const dialog = screen.getByRole('dialog')
+    await user.click(within(dialog).getByRole('button', { name: 'Fan deck' }))
+    expect(within(dialog).queryByLabelText('Filter colours')).toBeNull()
+    await user.click(within(dialog).getByRole('button', { name: "Where's my colour?" }))
+    const choices = within(dialog).getAllByRole('button', { name: /^Choose / }).filter(b => !b.disabled)
+    const pick = choices.find(b => !/\(in use\)/.test(b.getAttribute('aria-label')))
+    const name = pick.querySelector('strong').textContent
+    await user.click(pick)
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(container.querySelector('[data-role="secondary"] .tile-main strong')).toHaveTextContent(name)
+  })
+
+  test('the picker keeps its search and families in a pinned header above the colours', async () => {
+    const { user, container } = renderApp({ hash: '#scheme', mainId: 'farrow-ball-hague-blue' })
+    await user.click(screen.getByRole('button', { name: /Other walls 30%: .*Swap colour/ }))
+    const top = container.querySelector('.picker-top')
+    expect(top).toContainElement(screen.getByLabelText('Filter colours'))
+    expect(top).toContainElement(screen.getByLabelText('Picker families'))
+    expect(container.querySelector('.picker-body .picker-grid')).toBeInTheDocument()
+  })
+})
