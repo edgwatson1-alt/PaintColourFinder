@@ -60,3 +60,17 @@ describe('swatch book', () => {
     expect(book).toEqual({ piles: [], cards: [{ id: 'a', pile: null }] })
   })
 })
+
+describe("today's colour", async () => {
+  const { todaysColour } = await import('../../src/collection/todaysColour.js')
+  const paints = Array.from({ length: 50 }, (_, i) => ({ id: `p${i}` }))
+  test('is the same all day and changes between days', () => {
+    const morning = todaysColour(paints, new Date(2026, 11, 11, 8))
+    expect(todaysColour(paints, new Date(2026, 11, 11, 22))).toBe(morning)
+    const week = Array.from({ length: 7 }, (_, d) => todaysColour(paints, new Date(2026, 11, 11 + d)).id)
+    expect(new Set(week).size).toBeGreaterThan(4)
+  })
+  test('copes with an empty list', () => {
+    expect(todaysColour([])).toBeNull()
+  })
+})

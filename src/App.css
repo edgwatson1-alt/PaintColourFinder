@@ -4344,3 +4344,202 @@ footer button {
     grid-template-columns: 1fr;
   }
 }
+
+/* =====================================================================
+   Stage 3: the scheme page as a mood board, and Today's colour
+   ===================================================================== */
+
+/* Chips laid out on a board, slightly overlapping and tilted, like cards held up together. */
+.scheme-page .scheme-bar {
+  background: #efe6d6;
+}
+
+.scheme-page .scheme-bar .scheme-tile,
+.scheme-page .scheme-bar .scheme-tile:first-child,
+.scheme-page .scheme-bar .scheme-tile:last-child {
+  --tilt: -1.2deg;
+  border-radius: 12px;
+  transform: rotate(var(--tilt));
+}
+
+.scheme-page .scheme-bar .scheme-tile:nth-child(2n) { --tilt: 1deg; }
+.scheme-page .scheme-bar .scheme-tile:nth-child(3n) { --tilt: -0.4deg; }
+.scheme-page .scheme-bar .scheme-tile:nth-child(5n) { --tilt: 1.6deg; }
+
+.scheme-page .scheme-bar .scheme-tile + .scheme-tile {
+  margin-left: -10px;
+}
+
+.scheme-page .scheme-bar .scheme-tile:hover,
+.scheme-page .scheme-bar .scheme-tile:focus-within {
+  transform: translateY(-6px) rotate(0deg);
+  box-shadow: 4px 10px 0 var(--ink);
+}
+
+.scheme-page .scheme-bar .tile-main {
+  border-radius: 10px;
+}
+
+/* A swapped colour: the old card slides off, the new one drops in. */
+.card-leave {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 62%;
+  z-index: 3;
+  border-radius: 10px 10px 0 0;
+  pointer-events: none;
+  animation: card-leave 0.5s ease-in forwards;
+}
+
+@keyframes card-leave {
+  0% { transform: none; opacity: 1; }
+  100% { transform: translate(60%, -30%) rotate(14deg); opacity: 0; }
+}
+
+.scheme-page .scheme-bar .scheme-tile.just-dropped {
+  animation: card-drop 0.45s cubic-bezier(.3, 1.4, .5, 1);
+}
+
+@keyframes card-drop {
+  0% { transform: translateY(-18px) rotate(-4deg); }
+  100% { transform: rotate(var(--tilt)); }
+}
+
+@media (max-width: 600px) {
+  .scheme-page .scheme-bar .scheme-tile + .scheme-tile {
+    margin-left: 0;
+    margin-top: -6px;
+  }
+
+  .scheme-page .scheme-bar .scheme-tile,
+  .scheme-page .scheme-bar .scheme-tile:first-child,
+  .scheme-page .scheme-bar .scheme-tile:last-child {
+    --tilt: -0.5deg;
+  }
+
+  .scheme-page .scheme-bar .scheme-tile:nth-child(2n) { --tilt: 0.5deg; }
+}
+
+@media (min-width: 601px) and (max-width: 1000px) {
+  .scheme-page .scheme-bar .scheme-tile + .scheme-tile {
+    margin-left: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-leave,
+  .scheme-page .scheme-bar .scheme-tile.just-dropped {
+    animation: none;
+  }
+
+  .card-leave {
+    display: none;
+  }
+}
+
+@media print {
+  .scheme-page .scheme-bar .scheme-tile {
+    transform: none !important;
+  }
+}
+
+/* Today's colour: the featured card on the stand by the door. */
+.todays-colour {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 6px 0 18px;
+  padding: 12px 14px;
+  background: var(--card);
+  border: 2px solid var(--ink);
+  border-radius: 16px;
+  box-shadow: 4px 4px 0 var(--ink);
+  text-align: left;
+}
+
+.todays-chip {
+  flex: none;
+  width: 64px;
+  height: 80px;
+  border: 2px solid var(--ink);
+  border-bottom: 14px solid #fff;
+  border-radius: 6px;
+  box-shadow: 0 0 0 0 var(--ink), 2px 2px 0 var(--ink);
+  outline: 0;
+  transform: rotate(-4deg);
+  cursor: pointer;
+  padding: 0;
+  min-height: 0;
+}
+
+.todays-chip:focus-visible {
+  outline: 3px solid var(--tomato);
+  outline-offset: 3px;
+}
+
+.todays-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.todays-sign {
+  display: inline-block;
+  background: var(--butter);
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  padding: 1px 10px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+
+.todays-text strong {
+  display: block;
+  font-family: "Iowan Old Style", Georgia, serif;
+  font-size: 19px;
+  line-height: 1.2;
+}
+
+.todays-text small {
+  color: var(--ink-soft);
+}
+
+.todays-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.todays-actions button {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.todays-actions .take-card[aria-pressed="true"] {
+  background: var(--sage);
+}
+
+@media (max-width: 600px) {
+  .todays-colour {
+    flex-wrap: wrap;
+  }
+
+  .todays-actions {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .todays-actions button {
+    flex: 1;
+  }
+}

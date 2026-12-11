@@ -15,6 +15,7 @@ import { SwatchBook } from './collection/SwatchBookTab'
 import { Wallet } from './collection/Wallet'
 import { newSchemeId, uniqueSchemeName } from './collection/schemeNames'
 import { flyCard } from './collection/flyCard'
+import { todaysColour } from './collection/todaysColour'
 
 // Loaded only when a colour has posts to show, so Instagram's script stays out of the main bundle.
 const InstagramEmbed = lazy(() => import('react-social-media-embed').then(m => ({ default: m.InstagramEmbed })))
@@ -491,6 +492,22 @@ function App() {
   }, [main, effectiveBrands, activeKept, brandsWithNames, example, exampleSameBrand, swaps, roomType, reworkFor, reworkStep, orientation])
 
   useEffect(() => { writeJSON('pc-removed', removedRoles) }, [removedRoles])
+
+  // Mood board: when a role's colour changes on the scheme page, the old card slides off and the new one drops in.
+  const lastHexes = useRef({})
+  const [changed, setChanged] = useState({}) // role -> old hex, while its animation plays
+  const hexSignature = scheme ? SCHEME_ROLES.map(r => `${r.key}:${scheme[r.key]?.hex || ''}`).join('|') : ''
+  useEffect(() => {
+    if (route !== 'scheme' || !hexSignature) { lastHexes.current = {}; return }
+    const now = Object.fromEntries(hexSignature.split('|').map(x => x.split(':')))
+    const old = lastHexes.current
+    lastHexes.current = now
+    const moved = Object.fromEntries(Object.keys(now).filter(k => old[k] && now[k] && old[k] !== now[k]).map(k => [k, old[k]]))
+    if (!Object.keys(moved).length) return
+    setChanged(moved)
+    const t = setTimeout(() => setChanged({}), 700)
+    return () => clearTimeout(t)
+  }, [hexSignature, route])
   const visibleRoles = SCHEME_ROLES.filter(r => scheme?.[r.key] && !removedRoles.includes(r.key) && (!r.kitchenOnly || roomType === 'Kitchen'))
     .map((r, i) => ({ r, i, pos: tileOrder.indexOf(r.key) })).sort((a, b) => (a.pos < 0 ? 100 + a.i : a.pos) - (b.pos < 0 ? 100 + b.i : b.pos)).map(x => x.r)
   useEffect(() => { writeJSON('pc-order', tileOrder) }, [tileOrder])
@@ -610,6 +627,7 @@ function App() {
   })
 
   const paintsById = useMemo(() => new Map(brandsWithNames.map(p => [p.id, p])), [brandsWithNames])
+  const today = useMemo(() => todaysColour(brandsWithNames), [brandsWithNames])
   const myPaintCount = book.cards.filter(c => paintsById.has(c.id)).length + savedSchemes.length
   // Lay out a scheme from swatch-book cards: the first is the main walls, the rest are locked into the next roles.
   const layOutScheme = (paints) => {
@@ -700,6 +718,14 @@ function App() {
         {route === 'colour' && (
           <section>
             <div className="step-heading"><div><p className="eyebrow">Step 1</p><h1>A colour you like</h1></div><button onClick={finishExample}>See an example</button></div>
+            {today && <aside className="todays-colour" aria-label="Today's colour">
+              <button className="todays-chip" style={{ background: today.hex }} onClick={() => openInspector(today)} aria-label={`Details for ${today.name}, ${today.brandName}`} />
+              <div className="todays-text"><span className="todays-sign">Today's colour</span><strong>{today.name}</strong><small>{today.brandName} {today.code}</small></div>
+              <div className="todays-actions">
+                <button className="take-card" aria-pressed={hasCard(book, today.id)} onClick={e => toggleCard(today, e.currentTarget.closest('.todays-colour')?.querySelector('.todays-chip'))}>{hasCard(book, today.id) ? 'Put back' : 'Take a card'}</button>
+                <button onClick={() => choosePaint(today)}>Start a scheme</button>
+              </div>
+            </aside>}
             <label className="search-label" htmlFor="paint-search">Search by name or number</label>
             <input id="paint-search" className="search" value={query} onChange={e => setQuery(e.target.value)} placeholder="Try Hague, Red 03 or No. 30" />
             <div className="family-row" aria-label="Colour families">{families.map(f => <button key={f} className={family === f ? 'active' : ''} onClick={() => setFamily(f)}>{f === 'all' ? 'All' : f[0].toUpperCase() + f.slice(1)}</button>)}</div>
@@ -840,7 +866,8 @@ function App() {
               <div className="scheme-bar" aria-label="60-30-10 scheme">
                 {visibleRoles.map(r => {
                   const paint = scheme[r.key], why = scheme.why[r.key] || {}
-                  return <div key={r.key} data-role={r.key} data-brand={paint.brand || ''} className={`scheme-tile swappable${dragging === r.key ? ' dragging' : ''}`} style={{ background: paint.hex }}>
+                  return <div key={r.key} data-role={r.key} data-brand={paint.brand || ''} className={`scheme-tile swappable${dragging === r.key ? ' dragging' : ''}${changed[r.key] ? ' just-dropped' : ''}`} style={{ background: paint.hex }}>
+                    {changed[r.key] && <i className="card-leave" key={changed[r.key]} style={{ background: changed[r.key] }} aria-hidden="true" />}
                     <button className="tile-main" onClick={() => swapRole(r.key, r.bar)} aria-label={`${r.bar}: ${paint.name}${paint.brandName ? ` by ${paint.brandName}` : ''}. Swap colour`}>
                       <em className="swap-label">Swap colour</em><span>{r.bar}</span><strong title={paint.name}>{paint.name}</strong>{paint.brandName && <small className="tile-brand">{paint.brandName}</small>}
                     </button>

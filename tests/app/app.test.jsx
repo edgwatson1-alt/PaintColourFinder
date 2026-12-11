@@ -1319,3 +1319,26 @@ describe('see it in your room (phones only)', () => {
     expect(await within(panel).findByRole('status')).toHaveTextContent(/prompt is copied/)
   })
 })
+
+describe("today's colour and the mood board", () => {
+  test("the colour step shows today's colour, which you can take or start a scheme from", async () => {
+    const { user } = renderApp()
+    const card = screen.getByRole('complementary', { name: "Today's colour" })
+    const name = card.querySelector('strong').textContent
+    await user.click(within(card).getByRole('button', { name: 'Take a card' }))
+    expect(within(card).getByRole('button', { name: 'Put back' })).toHaveAttribute('aria-pressed', 'true')
+    await user.click(within(card).getByRole('button', { name: 'Start a scheme' }))
+    expect(heading('Your room')).toBeInTheDocument()
+    expect(screen.getByText(name, { selector: 'strong' })).toBeInTheDocument()
+  })
+
+  test('swapping a colour on the scheme page slides the old card off', async () => {
+    const { user, container } = renderApp({ hash: '#scheme', mainId: 'farrow-ball-hague-blue' })
+    expect(container.querySelector('.card-leave')).toBeNull()
+    await user.click(screen.getByRole('button', { name: /Floor: .*Swap colour/ }))
+    await user.click(within(screen.getByRole('region', { name: 'Common wood floors' })).getByRole('button', { name: /^Walnut/ }))
+    const floor = container.querySelector('[data-role="floor"]')
+    expect(floor).toHaveClass('just-dropped')
+    expect(floor.querySelector('.card-leave')).toBeInTheDocument()
+  })
+})
