@@ -38,10 +38,10 @@ export function CogIcon() {
 
 export function LogoIcon() {
   return (
-    <svg width="30" height="30" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+    <svg width="38" height="38" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
       <g stroke="#2b2622" strokeWidth="5" strokeLinejoin="round" strokeLinecap="round">
         <rect x="22" y="38" width="56" height="50" rx="13" fill="#f2b8a8" />
-        <path d="M64 40 v14 a4 4 0 0 0 8 0 v-14" fill="#e0583e" />
+        <path d="M60 40 C61 49 64 53 64 60 C61 63 60.5 67 60.5 71 A7 7 0 0 0 74.5 71 C74.5 67 74 63 71 60 C71 53 74 49 75 40 Z" fill="#e0583e" />
         <rect x="17" y="24" width="66" height="18" rx="8" fill="#e0583e" />
         <path d="M40 70 q9 8 18 0" fill="none" />
       </g>
