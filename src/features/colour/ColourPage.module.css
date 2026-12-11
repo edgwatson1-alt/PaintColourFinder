@@ -41,7 +41,8 @@
 }
 
 .static { position: static; }
-.nextBar > span { display: flex; align-items: center; gap: 12px; }
+.yours { display: flex; align-items: center; gap: 12px; padding: 0; border: 0; background: none; color: inherit; text-align: left; cursor: pointer; }
+.yours:hover strong { text-decoration: underline; }
 .nextBar i { width: 40px; height: 40px; }
 .nextBar :is(strong, small) { display: block; }
 .nextBar small { color: var(--ink-soft); font-size: 12px; }

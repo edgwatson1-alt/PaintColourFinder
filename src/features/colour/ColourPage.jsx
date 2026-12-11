@@ -12,11 +12,14 @@ import { FamilyRow } from '../../ui/FamilyRow.jsx'
 import { cx } from '../../ui/cx.js'
 import styles from './ColourPage.module.css'
 
-// The chosen colour, with the way on to step 2.
-function NextBar({ main, isStatic, onNext }) {
+// The chosen colour, with the way on to step 2. Tap the colour to open its card.
+function NextBar({ main, isStatic, onOpen, onNext }) {
   return (
     <div className={cx(styles.nextBar, isStatic && styles.static)} role="region" aria-label="Next step">
-      <span><i className="bezel" style={{ '--swatch': main.hex }} aria-hidden="true" /><span><small>Your colour</small><strong>{main.name}</strong><small>{main.brandName}</small></span></span>
+      <button className={styles.yours} onClick={() => onOpen(main)} aria-label={`Your colour: ${main.name}. See its details`}>
+        <i className="bezel" style={{ '--swatch': main.hex }} aria-hidden="true" />
+        <span><small>Your colour</small><strong>{main.name}</strong><small>{main.brandName}</small></span>
+      </button>
       <button className="next-button" onClick={onNext}>Next: your room <span aria-hidden="true">→</span></button>
     </div>
   )
@@ -66,7 +69,7 @@ export function ColourPage({ brands, search, view, setView, main, today, book, t
       <FiltersBar count={fan ? brands.browsedPaints.length : search.results.length} open={filtersOpen} setOpen={setFiltersOpen} activeCount={activeFilters}
         showTip={!tips.isSeen('filters')} onTipDone={() => tips.done('filters')} />
       {filtersOpen && <MoreFilters brands={brands} search={search} showBrandChips={!fan} main={main} onOpenWall={() => actions.navigate('wall')} />}
-      {main && <NextBar main={main} isStatic={filtersOpen} onNext={() => actions.navigate('room')} />}
+      {main && <NextBar main={main} isStatic={filtersOpen} onOpen={actions.openInspector} onNext={() => actions.navigate('room')} />}
       {fan && <div className={styles.fanBrands}><BrandChips brands={brands} />{brands.isFiltered && <button className="pill" onClick={brands.showAllBrands}>All brands</button>}</div>}
       <ColourTip tips={tips} view={view} />
       {fan

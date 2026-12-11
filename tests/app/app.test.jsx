@@ -690,6 +690,16 @@ describe('wallet (saved schemes)', () => {
   })
 })
 
+describe('your colour bar', () => {
+  test('tapping your colour opens its card, in the fan deck view too', async () => {
+    const { user } = renderApp({ mainId: 'farrow-ball-hague-blue' })
+    await user.click(screen.getByRole('button', { name: 'Fan deck' }))
+    await user.click(screen.getByRole('button', { name: 'Your colour: Hague Blue. See its details' }))
+    const panel = screen.getByRole('dialog', { name: 'Colour inspector' })
+    expect(within(panel).getByRole('heading', { level: 2 }).textContent).toBe('Hague Blue')
+  })
+})
+
 describe('swatch book', () => {
   const take = async (user, query, name) => {
     await user.clear(screen.getByLabelText('Search by name or number'))
