@@ -22,14 +22,34 @@ const describe = (paint) => {
   return `${paint.name}${brand ? ` by ${brand}` : ''} (${paint.hex.toUpperCase()})`
 }
 
+// A colour drench paints everything in the main colour, so these roles drop out of the list.
+const DRENCHED = ['main', 'secondary', 'trim']
+
+// In a drench the doors are the main colour, so the accent goes elsewhere.
+const DRENCH_USE = { ...ROLE_USE, accent: 'Accent (about 10%): an alcove, cushions or a vase' }
+
+const roleLine = ({ key, paint, kept }, uses = ROLE_USE) =>
+  `- ${uses[key] || key}: ${kept ? `keep as it is (close to ${describe(paint)})` : describe(paint)}`
+
+// The paint lines. Drench: walls, ceiling, woodwork and internal doors all in the main colour.
+// Otherwise: the ceiling stays as it is and the woodwork follows the scheme.
+function paintLines(roles, drench) {
+  if (!drench) return [...roles.map(r => roleLine(r)), '- Ceiling: leave it as it is']
+  const main = roles.find(r => r.key === 'main')
+  return [
+    `- Colour drench: walls, ceiling, woodwork (skirting boards, door frames, window sills) and internal doors all in ${describe(main.paint)}`,
+    ...roles.filter(r => !DRENCHED.includes(r.key)).map(r => roleLine(r, DRENCH_USE)),
+  ]
+}
+
 /**
  * roles: [{ key, paint, kept }] in the order shown on the scheme.
  * kept: true when the colour comes from something the person is keeping.
+ * drench: true to paint the whole room in the main colour (see paintLines).
  */
-export function roomPreviewPrompt({ roles, roomType, orientation }) {
+export function roomPreviewPrompt({ roles, roomType, orientation, drench = false }) {
   const room = roomType ? roomType.toLowerCase() : 'room'
-  const lines = roles.map(({ key, paint, kept }) =>
-    `- ${ROLE_USE[key] || key}: ${kept ? `keep as it is (close to ${describe(paint)})` : describe(paint)}`)
+  const lines = paintLines(roles, drench)
   const light = LIGHT[orientation]
   return [
     `This is a photo of my ${room}. Please create an image of this same room repainted in the paint scheme below, so I can get an idea of how it would look.`,

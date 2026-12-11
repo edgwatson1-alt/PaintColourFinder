@@ -38,6 +38,12 @@
   object-fit: cover;
 }
 
+/* Walls only or colour drench: two radio rows. */
+.drench { display: grid; gap: 8px; margin: 0; padding: 0; border: 0; }
+.drench legend { margin-bottom: 6px; padding: 0; font-weight: 700; }
+.drench label { display: flex; align-items: flex-start; gap: 10px; min-height: 44px; line-height: 1.4; cursor: pointer; }
+.drench input { flex: none; width: 20px; height: 20px; margin: 2px 0 0; }
+
 .status { font-weight: 600; }
 
 .prompt summary {

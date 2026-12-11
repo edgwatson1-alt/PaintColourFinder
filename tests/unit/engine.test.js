@@ -302,3 +302,21 @@ test('room preview prompt lists each paint with brand and hex, and the light', a
   assert.match(prompt, /faces north/)
   assert.match(prompt, /Only change the paint colours/)
 })
+
+test('room preview prompt: colour drench or just the walls', async () => {
+  const { roomPreviewPrompt } = await import('../../src/share/roomPreview.js')
+  const roles = [
+    { key: 'main', paint: { name: 'Hague Blue', brandName: 'Farrow & Ball', hex: '#3f4a52' } },
+    { key: 'secondary', paint: { name: 'Pointing', hex: '#efe9dc' } },
+    { key: 'trim', paint: { name: 'Wimborne White', hex: '#f1ede0' } },
+    { key: 'floor', paint: { name: 'Oak floor', hex: '#b89a73' }, kept: true },
+  ]
+  const walls = roomPreviewPrompt({ roles })
+  assert.match(walls, /Ceiling: leave it as it is/)
+  assert.match(walls, /Woodwork: skirting boards.*: Wimborne White/)
+
+  const drench = roomPreviewPrompt({ roles, drench: true })
+  assert.match(drench, /Colour drench: walls, ceiling, woodwork .* and internal doors all in Hague Blue/)
+  assert.doesNotMatch(drench, /Pointing|Wimborne White|Ceiling: leave/)
+  assert.match(drench, /Floor: keep as it is/)
+})
