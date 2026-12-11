@@ -108,7 +108,9 @@ test('inspector, compare tray, full screen and find similar', async ({ page }) =
   await page.keyboard.press('Escape')
   await expect(page.getByRole('dialog', { name: 'Colour inspector' })).toBeHidden()
 
-  await page.getByRole('button', { name: 'Compare', exact: true }).first().click()
+  await page.getByRole('button', { name: /^Details for / }).first().click()
+  await page.getByRole('button', { name: 'Compare', exact: true }).click()
+  await page.getByRole('button', { name: 'Close', exact: true }).click()
   await expect(page.getByRole('complementary', { name: 'Compare tray' })).toBeVisible()
   await page.getByRole('button', { name: 'Clear' }).click()
   await expect(page.getByRole('complementary', { name: 'Compare tray' })).toBeHidden()

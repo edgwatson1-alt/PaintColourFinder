@@ -28,7 +28,7 @@ Each is done one at a time, then committed and pushed. Ticked items are done, wi
    9. [x] **One tip at a time, as a line of help text** (6.6, 7.4). Tip bubbles become one plain line under the heading.
    10. [x] **Classic text nav and a footer with columns** (6.7). Footer: About, Finishes, Privacy, Contact.
    11. [x] **A one-sentence scheme summary, with big Save and Share** (7.7). Keep the existing button names (e.g. "Share on WhatsApp").
-   12. [ ] **Plain colour cards** (6.5, 7.2). Square swatches in a tight grid, name and number underneath, no card frame; tap the colour to open it; Tune, Compare and Take a card move into the details panel.
+   12. [x] **Plain colour cards** (6.5, 7.2). Square swatches in a tight grid, name and number underneath, no card frame; tap the colour to open it; Tune, Compare and Take a card move into the details panel.
    13. [ ] **Scheme tiles: tap for a short choice** (7.3). Tapping a tile offers Change colour / Lighter or darker / Keep this one. Preview and Tune stay to the right of the colour, as asked earlier.
    14. [ ] **One starting question** (7.1). "What colour are you thinking of?" with a big search box and colour-family tiles; today's colour, the fan deck, filters and sort go under "More options".
    15. [ ] **One room question per screen, with an obvious Skip** (7.6).

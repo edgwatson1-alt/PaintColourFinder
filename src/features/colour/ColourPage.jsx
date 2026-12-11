@@ -30,8 +30,7 @@ function PaintGrid({ search, mainId, book, actions }) {
   const { results } = search
   return <>
     <div className={styles.grid}>{results.slice(0, paged.limit).map(p =>
-      <Swatch key={p.id} paint={p} selected={p.id === mainId} onOpen={actions.openInspector} onCompare={actions.toggleCompare}
-        onTake={book.toggleCard} onTune={actions.openTuner} taken={book.has(p.id)} />)}</div>
+      <Swatch key={p.id} paint={p} selected={p.id === mainId} onOpen={actions.openInspector} taken={book.has(p.id)} />)}</div>
     <ShowMore total={results.length} paged={paged} />
   </>
 }

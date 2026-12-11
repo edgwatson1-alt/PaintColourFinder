@@ -19,8 +19,7 @@ export function ExplorePage({ main, paints, example, book, actions }) {
           <div className={styles.head}><h3>{rel.name}</h3><InfoTip id={`tip-${rel.name.toLowerCase()}`} label={rel.name}>{rel.detail}</InfoTip></div>
           <p>{rel.note}</p>
           <div className={styles.strip}>{rel.paints.map(p =>
-            <Swatch key={p.id} paint={p} size="small" taken={book.has(p.id)}
-              onOpen={actions.openInspector} onCompare={actions.toggleCompare} onTake={book.toggleCard} onTune={actions.openTuner} />)}
+            <Swatch key={p.id} paint={p} size="small" taken={book.has(p.id)} onOpen={actions.openInspector} />)}
           </div>
         </section>
       )}</div>

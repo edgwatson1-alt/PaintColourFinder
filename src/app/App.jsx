@@ -127,7 +127,8 @@ export default function App() {
       <CompareTray ids={compare} onOpen={openInspector} onClear={() => setCompare([])} />
       {['colour', 'browse'].includes(route) && !inspector && <BackToTop />}
       {inspector && <Inspector paint={inspector} active={!picker && !tuner && !fullScreen} taken={book.has(inspector.id)} onClose={() => overlays.setInspector(null)}
-        onOpen={openInspector} onTune={openTuner} onShade={stepShade} onFullScreen={overlays.setFullScreen} onUse={choosePaint} onTake={book.toggleCard} />}
+        onOpen={openInspector} onTune={openTuner} onShade={stepShade} onFullScreen={overlays.setFullScreen} onUse={choosePaint} onTake={book.toggleCard}
+        compared={compare.includes(inspector.id)} onCompare={toggleCompare} />}
       {picker && <ColourPicker {...picker} paints={brands.shopPaints} onClose={() => overlays.setPicker(null)} view={colourView} setView={setColourView} />}
       {tuner && <ColourTuner {...tuner} paints={brands.browsedPaints} onClose={() => overlays.setTuner(null)} />}
       {fullScreen && <FullScreenColour paint={fullScreen} onClose={() => overlays.setFullScreen(null)} />}

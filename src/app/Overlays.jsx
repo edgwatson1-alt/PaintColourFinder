@@ -17,7 +17,7 @@ export function CompareTray({ ids, onOpen, onClear }) {
 
 export function Toast({ toast, onDismiss }) {
   return (
-    <div role="status">{toast && <div className={styles.toast} key={toast.at}><span>{toast.message}</span>
+    <div role="status" aria-label="Message">{toast && <div className={styles.toast} key={toast.at}><span>{toast.message}</span>
       {toast.undo && <button onClick={() => { toast.undo(); onDismiss() }}>Undo</button>}
       {toast.action && <button onClick={() => { toast.action.run(); onDismiss() }}>{toast.action.label}</button>}
       <button className={styles.close} onClick={onDismiss} aria-label="Dismiss">×</button></div>}</div>
