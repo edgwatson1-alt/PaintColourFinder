@@ -11,7 +11,7 @@
 .newPile { flex-wrap: nowrap; gap: 6px; }
 
 .newPile input {
-  width: 200px;
+  width: 230px;
   min-height: 44px;
   padding: 0 14px;
   border: 2px solid var(--ink);
@@ -21,6 +21,11 @@
 
 /* Piles: a heading with a paperclip, then the cards. */
 .pile { margin: 0 0 26px; }
+
+/* While a card is dragged, every pile shows where it can be dropped. */
+.dropTarget { margin: 0 -8px 18px; padding: 8px; border: 2px dashed transparent; border-radius: 14px; }
+.dropTarget:has(.dragging) { border-color: var(--ink-soft); }
+.dropHere { padding: 18px 12px; border: 2px dashed var(--line); border-radius: 12px; text-align: center; }
 
 .pileHead {
   display: flex;

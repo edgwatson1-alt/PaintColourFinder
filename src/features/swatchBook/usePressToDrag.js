@@ -3,9 +3,10 @@ import { useEffect, useRef, useState } from 'react'
 // Any card can be dragged: with a mouse once it moves a few pixels, with a finger after a short hold
 // (so a quick swipe still scrolls the page). Taps still open the card.
 // While dragging, onOver(draggedId, overId) is called whenever the pointer is over another card
-// (cards carry data-card="<id>"). enabled: false while cards are being chosen for a layout.
+// (cards carry data-card="<id>"), and onOverPile(draggedId, pileId) when it's over a pile but not a card
+// (piles carry data-pile="<id>", or data-pile="" for the loose cards). enabled: false while cards are being chosen for a layout.
 // Presses on anything marked data-no-drag (the card's buttons) never start a drag.
-export function usePressToDrag(onOver, enabled) {
+export function usePressToDrag(onOver, onOverPile, enabled) {
   const [dragging, setDragging] = useState(null) // the card id being dragged
   const press = useRef(null) // a press on a card that may turn into a drag: { id, x, y, touch, timer }
   const justDragged = useRef(false)
@@ -13,8 +14,11 @@ export function usePressToDrag(onOver, enabled) {
   useEffect(() => {
     if (!dragging) return
     const onMove = (e) => {
-      const id = document.elementFromPoint(e.clientX, e.clientY)?.closest?.('[data-card]')?.getAttribute('data-card')
-      if (id && id !== dragging) onOver(dragging, id)
+      const under = document.elementFromPoint(e.clientX, e.clientY)
+      const card = under?.closest?.('[data-card]')
+      if (card) { if (card.dataset.card !== dragging) onOver(dragging, card.dataset.card); return }
+      const pile = under?.closest?.('[data-pile]')
+      if (pile) onOverPile(dragging, pile.dataset.pile || null)
     }
     // The click that ends a drag mustn't also open the card.
     const onUp = () => { setDragging(null); justDragged.current = true; setTimeout(() => { justDragged.current = false }, 0) }
@@ -28,7 +32,7 @@ export function usePressToDrag(onOver, enabled) {
       window.removeEventListener('pointermove', onMove); window.removeEventListener('pointerup', onUp); window.removeEventListener('pointercancel', onUp)
       window.removeEventListener('touchmove', noScroll)
     }
-  }, [dragging, onOver])
+  }, [dragging, onOver, onOverPile])
 
   const startPress = (e, id) => {
     if (!enabled || e.button > 0 || e.target.closest('[data-no-drag]')) return

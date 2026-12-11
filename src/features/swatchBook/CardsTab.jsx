@@ -35,7 +35,7 @@ function Toolbar({ selecting, chosenCount, cardTotal, onStartLayout, onFinishLay
   )
   return (
     <div className={styles.toolbar}>
-      <p className={shared.hint}>{cardCount(cardTotal)}. Tap a card to see its details. Drag cards to reorder them (on a phone, press and hold first).</p>
+      <p className={shared.hint}>{cardCount(cardTotal)}. Tap a card to see its details. Drag cards to reorder them or move them between piles (on a phone, press and hold first).</p>
       <div className={styles.actions}>
         <button className="pill" onClick={onStartLayout} disabled={cardTotal < 2}>Lay out a scheme from these cards</button>
         <form className={styles.newPile} onSubmit={submit}>
@@ -107,7 +107,9 @@ function BookCard({ paint, index, groupSize, selecting, chosenAt, canChoose, dra
 export function CardsTab({ book, setBook, paintsById, compare, notify, onOpen, onFullScreen, onStartScheme, onCompare, onLayOut, onShade, onBrowse, tip }) {
   const [selecting, setSelecting] = useState(false)
   const [chosen, setChosen] = useState([]) // paint ids, in the order chosen
-  const drag = usePressToDrag(useCallback((id, overId) => setBook(b => moveCardTo(b, id, overId)), [setBook]), !selecting)
+  const dropOnCard = useCallback((id, overId) => setBook(b => moveCardTo(b, id, overId)), [setBook])
+  const dropOnPile = useCallback((id, pileId) => setBook(b => setCardPile(b, id, pileId)), [setBook])
+  const drag = usePressToDrag(dropOnCard, dropOnPile, !selecting)
 
   const known = (c) => paintsById.has(c.id) // a paint can leave the catalogue
   const cards = book.cards.filter(known)
@@ -130,7 +132,7 @@ export function CardsTab({ book, setBook, paintsById, compare, notify, onOpen, o
     const { book: next, pile } = addPile(book, name)
     if (!pile) return false
     setBook(next)
-    notify(`Pile "${pile.name}" added. Use a card's ⋯ menu to move cards into it.`)
+    notify(`Pile "${pile.name}" added. Drag cards into it, or use a card's ⋯ menu.`)
     return true
   }
   const removePile = (pile) => {
@@ -139,8 +141,10 @@ export function CardsTab({ book, setBook, paintsById, compare, notify, onOpen, o
     notify(`Pile "${pile.name}" removed; its cards are now loose`, () => setBook(before))
   }
   // Piles first, then loose cards. Empty piles still show, so cards can be moved into them.
+  // While a card is dragged out of a pile, the loose cards show too, as somewhere to drop it.
+  const draggingFromPile = drag.dragging && book.cards.find(c => c.id === drag.dragging)?.pile
   const groups = [...book.piles.map(p => ({ pile: p, cards: cardsInPile(book, p.id).filter(known) })), { pile: null, cards: cardsInPile(book, null).filter(known) }]
-    .filter(g => g.pile || g.cards.length)
+    .filter(g => g.pile || g.cards.length || draggingFromPile)
   // Where a card can move to: the other piles, and loose cards if it's in a pile.
   const otherPilesFor = (card) => [...book.piles.filter(p => p.id !== card.pile).map(p => ({ id: p.id, name: p.name })), ...(card.pile ? [{ id: null, name: 'loose cards' }] : [])]
   const cardActions = (paint, card) => ({
@@ -157,11 +161,11 @@ export function CardsTab({ book, setBook, paintsById, compare, notify, onOpen, o
         onStartLayout={() => setSelecting(true)} onFinishLayout={finishLayout} onCancelLayout={stopChoosing} onAddPile={addNewPile} />
       {groups.map(({ pile, cards: group }) => {
         const headingId = `pile-${pile?.id || 'loose'}`
-        return <section key={pile?.id || 'loose'} className={styles.pile} aria-labelledby={headingId}>
+        return <section key={pile?.id || 'loose'} className={cx(styles.pile, drag.dragging && styles.dropTarget)} aria-labelledby={headingId} data-pile={pile?.id || ''}>
           <PileHead pile={pile} title={pile ? pile.name : book.piles.length ? 'Loose cards' : 'Your cards'} headingId={headingId} count={group.length}
             onRename={name => setBook(b => renamePile(b, pile.id, name))} onDelete={() => removePile(pile)} />
           {group.length === 0
-            ? <p className="empty-small">No cards in this pile yet. Use a card's ⋯ menu and choose “Move to {pile.name}”.</p>
+            ? <p className={cx('empty-small', styles.dropHere)}>{pile ? 'No cards here yet. Drag a card here, or use a card’s ⋯ menu.' : 'Drop here to take the card out of its pile.'}</p>
             : <ul className={styles.cards}>{group.map((card, i) => {
               const paint = paintsById.get(card.id)
               return <BookCard key={card.id} paint={paint} index={i} groupSize={group.length} selecting={selecting}

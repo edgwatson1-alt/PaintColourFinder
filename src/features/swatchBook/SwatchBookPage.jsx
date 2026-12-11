@@ -5,7 +5,7 @@ import { SchemesTab } from './SchemesTab.jsx'
 import styles from './SwatchBookPage.module.css'
 
 function LayoutTip({ onDone }) {
-  return <Tip onDone={onDone}>choose <strong>Lay out a scheme</strong> to turn 2 to 5 of your cards into a room scheme. Drag cards to reorder them; on a phone, press and hold first.</Tip>
+  return <Tip onDone={onDone}>choose <strong>Lay out a scheme</strong> to turn 2 to 5 of your cards into a room scheme. Drag cards to reorder them or move them between piles; on a phone, press and hold first.</Tip>
 }
 
 // Cards and Schemes tabs. Left and right arrow keys move between them.

@@ -740,7 +740,7 @@ describe('swatch book', () => {
     await user.type(screen.getByLabelText('New pile name'), 'Bedroom')
     await user.click(screen.getByRole('button', { name: 'Add pile' }))
     const bedroom = () => screen.getByRole('region', { name: /^Bedroom/ })
-    expect(within(bedroom()).getByText(/No cards in this pile yet/)).toBeInTheDocument()
+    expect(within(bedroom()).getByText(/No cards here yet/)).toBeInTheDocument()
     await menu(user, 'Pigeon', 'Move to Bedroom')
     expect(within(bedroom()).getByText('Pigeon')).toBeInTheDocument()
     expect(within(screen.getByRole('region', { name: /^Loose cards/ })).getByText('Hague Blue')).toBeInTheDocument()
