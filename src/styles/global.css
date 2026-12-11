@@ -40,7 +40,7 @@
   #root { min-height: 100svh; display: flex; flex-direction: column; }
   p { margin: 0; }
   a { color: var(--ink); }
-  button, input, select { font: inherit; }
+  button, input, select { font: inherit; accent-color: var(--ink); } /* ticks and radios in ink, not browser blue */
   button { cursor: pointer; }
   :is(button, input, select, a):focus-visible { outline: 2px solid #111; outline-offset: 2px; }
 
