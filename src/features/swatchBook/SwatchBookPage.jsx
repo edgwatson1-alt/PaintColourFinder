@@ -29,7 +29,7 @@ function Tabs({ tab, setTab, counts }) {
 }
 
 // The swatch book: paint cards you've taken, and schemes you've saved. Kept in this browser.
-// actions: openInspector, setFullScreen, choosePaint, toggleCompare, layOut, openTuner, navigate, openSaved, buildScheme.
+// actions: openInspector, setFullScreen, choosePaint, toggleCompare, layOut, openTuner, stepShade, navigate, openSaved, buildScheme.
 export function SwatchBookPage({ tab, setTab, book, saved, setSaved, activeSchemeId, compare, notify, tips, actions }) {
   return (
     <section>
@@ -41,7 +41,7 @@ export function SwatchBookPage({ tab, setTab, book, saved, setSaved, activeSchem
       {tab === 'cards' && <div role="tabpanel" id="panel-cards" aria-labelledby="tab-cards">
         <CardsTab book={book.book} setBook={book.setBook} paintsById={PAINTS_BY_ID} compare={compare} notify={notify}
           onOpen={actions.openInspector} onFullScreen={actions.setFullScreen} onStartScheme={actions.choosePaint} onCompare={actions.toggleCompare}
-          onLayOut={actions.layOut} onTune={actions.openTuner} onBrowse={() => actions.navigate('colour')}
+          onLayOut={actions.layOut} onTune={actions.openTuner} onShade={actions.stepShade} onBrowse={() => actions.navigate('colour')}
           tip={tips.first(['layout']) && <LayoutTip onDone={() => tips.done('layout')} />} />
       </div>}
     </section>

@@ -61,3 +61,37 @@ export function nextShade(paints, paint, dir) {
   return null
 }
 
+
+// --- Shade strips: lighter and darker that always come back to the same colours ---
+// nextShade(lighter) then nextShade(darker) need not return where you started. A strip fixes
+// the order once, like a printed colour strip: darkest first, the starting paint, then lighter.
+
+const REACH = 10 // shades each way
+const REMEMBER = 12 // strips kept, so a scheme's colours each keep their own
+
+/** The strip of shades around paint: [darker…, paint, …lighter]. */
+export function shadeStrip(paints, paint, reach = REACH) {
+  const walk = (dir) => {
+    const out = []
+    for (let p = paint, i = 0; i < reach; i++) {
+      p = nextShade(paints, p, dir)
+      if (!p) break
+      out.push(p)
+    }
+    return out
+  }
+  return [...walk(-1).reverse(), paint, ...walk(1)]
+}
+
+/**
+ * One step lighter (dir 1) or darker (dir -1) along the strip paint belongs to.
+ * strips: strips already walked, newest first; a paint on one of them stays on it.
+ * skip: ids to step over (paints used elsewhere in a scheme).
+ * Returns { strips, next }; next is null at the end of the strip.
+ */
+export function stepShade(strips, paints, paint, dir, skip = []) {
+  const strip = strips.find(s => s.some(p => p.id === paint.id)) ?? shadeStrip(paints, paint)
+  let i = strip.findIndex(p => p.id === paint.id) + dir
+  while (strip[i] && skip.includes(strip[i].id)) i += dir
+  return { strips: [strip, ...strips.filter(s => s !== strip)].slice(0, REMEMBER), next: strip[i] ?? null }
+}

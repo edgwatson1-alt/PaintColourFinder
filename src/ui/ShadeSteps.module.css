@@ -1,0 +1,22 @@
+/* "− Shade darker" and "+ Shade lighter", side by side. */
+.steps { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+
+.steps button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  min-height: 40px;
+  padding: 4px 8px;
+  border: 1px solid var(--ink);
+  border-radius: 4px;
+  background: var(--card);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.steps button:hover { background: var(--highlight); }
+.steps b { font-size: 17px; line-height: 1; }

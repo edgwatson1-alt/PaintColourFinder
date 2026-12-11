@@ -42,3 +42,30 @@ describe('shade stepping', () => {
     expect(nextShade(PAINTS, lightest, 1)).toBeNull()
   })
 })
+
+describe('shade strips', async () => {
+  const { shadeStrip, stepShade } = await import('../../src/domain/colour/shades.js')
+  const hague = PAINTS.find(p => p.id === 'farrow-ball-hague-blue')
+
+  test('a strip runs dark to light through the starting paint', () => {
+    const strip = shadeStrip(PAINTS, hague)
+    expect(strip).toContain(hague)
+    for (let i = 1; i < strip.length; i++) expect(strip[i].lab[0]).toBeGreaterThan(strip[i - 1].lab[0])
+  })
+
+  test('lighter, lighter, darker, darker comes back to the start, and repeats the same colours', () => {
+    let strips = []
+    const step = (paint, dir) => { const r = stepShade(strips, PAINTS, paint, dir); strips = r.strips; return r.next }
+    const a = step(hague, 1), b = step(a, 1)
+    expect(step(step(b, -1), -1)).toBe(hague)
+    expect(step(hague, 1)).toBe(a)
+    expect(step(a, 1)).toBe(b)
+  })
+
+  test('skips paints used elsewhere', () => {
+    const strip = shadeStrip(PAINTS, hague)
+    const i = strip.indexOf(hague)
+    const { next } = stepShade([strip], PAINTS, hague, 1, [strip[i + 1].id])
+    expect(next).toBe(strip[i + 2] ?? null)
+  })
+})

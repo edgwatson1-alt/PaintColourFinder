@@ -2,6 +2,7 @@ import { useMemo, useRef, useState } from 'react'
 import { labelDelta, nearest } from '../../domain/colour/engine.js'
 import { CATALOGUE, lightLevel, paintLabel } from '../../domain/paints/catalogue.js'
 import { TuneIcon } from '../../ui/icons.jsx'
+import { ShadeSteps } from '../../ui/ShadeSteps.jsx'
 import { TechnicalInfo } from './TechnicalInfo.jsx'
 import { useDialogFocus } from '../../ui/useDialogFocus.js'
 import { cx } from '../../ui/cx.js'
@@ -30,7 +31,7 @@ function SimilarPaints({ paint, onOpen }) {
 }
 
 // Details of one paint, in a side panel (a sheet on phones).
-export function Inspector({ paint, active, taken, onClose, onOpen, onTune, onFullScreen, onUse, onTake }) {
+export function Inspector({ paint, active, taken, onClose, onOpen, onTune, onShade, onFullScreen, onUse, onTake }) {
   const ref = useRef(null)
   const swatchRef = useRef(null)
   useDialogFocus(ref, active)
@@ -41,6 +42,7 @@ export function Inspector({ paint, active, taken, onClose, onOpen, onTune, onFul
       <h2>{paint.name}</h2>
       <p>{paint.brandName || paint.brand} {paint.code}</p>
       <div ref={swatchRef} className={styles.swatch} style={{ background: paint.hex }}><button className="pill" onClick={() => onFullScreen(paint)}>Show full screen</button></div>
+      <ShadeSteps className={styles.shades} paint={paint} groupLabel="Shades" onShade={dir => onShade(paint, dir)} />
       <button className={cx('pill', styles.tune)} onClick={() => onTune(paint)}><TuneIcon /> Tune this colour</button>
       <dl>
         <div><dt>Family</dt><dd>{paint.family}</dd></div>

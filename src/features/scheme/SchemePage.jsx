@@ -108,9 +108,17 @@ function SchemeBoard({ scheme, session, update, roles, setOrder, savedSchemes, s
     excludeIds: usedPaintIds(scheme, roles, role.key),
     onPick: (paint) => pin(role, paint),
   })
+  // One shade along a fixed strip, skipping paints used elsewhere; pins the result.
+  const shade = (role, dir) => {
+    const current = scheme[role.key]
+    const next = actions.shadeOf(current, dir, usedPaintIds(scheme, roles, role.key))
+    if (next) pin(role, next)
+    else actions.notify(`No ${dir > 0 ? 'lighter' : 'darker'} shade of ${current.name} in your brands`)
+  }
   const handlers = (role) => ({
     swap: () => swap(role),
     tune: () => tune(role),
+    shade: (dir) => shade(role, dir),
     preview: () => actions.openInspector(scheme[role.key]),
     startDrag: () => drag.startDrag(role.key),
     moveBy: (delta) => moveBy(role.key, delta),
@@ -140,7 +148,7 @@ function SchemeBoard({ scheme, session, update, roles, setOrder, savedSchemes, s
 
 // Step 3: the scheme built around the colour you like.
 // brands: the brand choice (see state/useBrandChoice.js); suggestions and tuning use its browsed paints.
-// actions: openPicker, openInspector, openTuner, notify, navigate, explore (step 4), viewSchemes (in the swatch book).
+// actions: openPicker, openInspector, openTuner, shadeOf(paint, dir, skip), notify, navigate, explore (step 4), viewSchemes (in the swatch book).
 export function SchemePage({ scheme, session, update, brands, savedSchemes, setSavedSchemes, tips, expert, isMobile, actions }) {
   const { example } = session
   const [order, setOrder] = usePersistentState(KEYS.tileOrder, [])

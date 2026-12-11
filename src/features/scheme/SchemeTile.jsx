@@ -23,9 +23,10 @@ function LockButton({ role, locked, onToggle }) {
   )
 }
 
-// One card of the scheme: tap to swap its colour; Tune to nudge it lighter, darker, warmer or cooler; drag to reorder;
+// One card of the scheme: tap to swap its colour; − and + for a darker or lighter shade; Tune to nudge it
+// lighter, darker, warmer or cooler; drag to reorder;
 // lock it so reworks leave it alone; remove it once unlocked.
-// on: { swap, tune, preview, startDrag, moveBy(delta), toggleLock, remove }
+// on: { swap, tune, shade(dir), preview, startDrag, moveBy(delta), toggleLock, remove }
 export function SchemeTile({ role, paint, why, dragging, oldHex, expert, on }) {
   const name = role.bar.toLowerCase()
   const locked = !!why.locked
@@ -38,6 +39,10 @@ export function SchemeTile({ role, paint, why, dragging, oldHex, expert, on }) {
       {paint.id && <button className={styles.tune} onClick={on.tune} aria-label={`Tune ${name} colour`} title="Lighter, darker, warmer or cooler">
         <TuneIcon /><span>Tune</span>
       </button>}
+      {paint.id && <div className={styles.shades} role="group" aria-label={`Shades for ${name}`}>
+        <button type="button" onClick={() => on.shade(-1)} aria-label={`Shade darker for ${name}`} title="Shade darker">−</button>
+        <button type="button" onClick={() => on.shade(1)} aria-label={`Shade lighter for ${name}`} title="Shade lighter">+</button>
+      </div>}
       {paint.id && <button className={styles.preview} onClick={on.preview} aria-label={`Preview ${paint.name}`} title="See this colour's details">Preview</button>}
       <div className={styles.tools}>
         <button className={styles.handle} aria-label={`Move ${name}`} title="Drag to move, or use the arrow keys"

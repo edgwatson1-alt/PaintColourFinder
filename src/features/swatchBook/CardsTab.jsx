@@ -75,6 +75,8 @@ function BookCard({ paint, index, groupSize, selecting, chosenAt, canChoose, dra
   const menu = [
     { label: 'Show full screen', onSelect: on.fullScreen },
     { label: 'Tune colour', onSelect: on.tune },
+    { label: 'Shade lighter', onSelect: () => on.shade(1) },
+    { label: 'Shade darker', onSelect: () => on.shade(-1) },
     { label: 'Start a scheme', onSelect: on.startScheme },
     { label: inCompare ? 'Remove from compare' : 'Compare', onSelect: on.compare },
     { label: 'Move up', disabled: index === 0, onSelect: () => on.move(-1) },
@@ -103,7 +105,7 @@ function BookCard({ paint, index, groupSize, selecting, chosenAt, canChoose, dra
 }
 
 // The Cards tab of the swatch book: the paint cards the user has taken, in piles or loose.
-export function CardsTab({ book, setBook, paintsById, compare, notify, onOpen, onFullScreen, onStartScheme, onCompare, onLayOut, onTune, onBrowse, tip }) {
+export function CardsTab({ book, setBook, paintsById, compare, notify, onOpen, onFullScreen, onStartScheme, onCompare, onLayOut, onTune, onShade, onBrowse, tip }) {
   const [selecting, setSelecting] = useState(false)
   const [chosen, setChosen] = useState([]) // paint ids, in the order chosen
   const dropOnCard = useCallback((id, overId) => setBook(b => moveCardTo(b, id, overId)), [setBook])
@@ -148,7 +150,7 @@ export function CardsTab({ book, setBook, paintsById, compare, notify, onOpen, o
   const otherPilesFor = (card) => [...book.piles.filter(p => p.id !== card.pile).map(p => ({ id: p.id, name: p.name })), ...(card.pile ? [{ id: null, name: 'loose cards' }] : [])]
   const cardActions = (paint, card) => ({
     open: () => onOpen(paint), remove: () => removeCard(paint), choose: () => toggleChosen(card.id),
-    fullScreen: () => onFullScreen(paint), tune: () => onTune(paint), startScheme: () => onStartScheme(paint), compare: () => onCompare(paint),
+    fullScreen: () => onFullScreen(paint), tune: () => onTune(paint), shade: (dir) => onShade(paint, dir), startScheme: () => onStartScheme(paint), compare: () => onCompare(paint),
     move: (delta) => setBook(b => moveCard(b, card.id, delta)), moveToPile: (pileId) => setBook(b => setCardPile(b, card.id, pileId)),
     startDrag: () => drag.startDrag(card.id),
   })

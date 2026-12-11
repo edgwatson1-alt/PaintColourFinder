@@ -10,6 +10,7 @@ import { useInstallNudge } from '../state/useInstallNudge.js'
 import { useOverlays } from '../state/useOverlays.js'
 import { usePersistentState } from '../state/usePersistentState.js'
 import { useSchemeSession } from '../state/useSchemeSession.js'
+import { useShadeSteps } from '../state/useShadeSteps.js'
 import { useSwatchBook } from '../state/useSwatchBook.js'
 import { useTips } from '../state/useTips.js'
 import { useToast } from '../state/useToast.js'
@@ -50,6 +51,7 @@ export default function App() {
   const tips = useTips()
   const isMobile = useIsMobile()
   const installNudge = useInstallNudge()
+  const shadeOf = useShadeSteps(brands.browsedPaints)
   const [compare, setCompare] = useState([]) // for this visit only; the swatch book is where colours are kept
   const [expert, setExpert] = useState(false)
   const [primer, setPrimer] = useState(() => readText(KEYS.primer) !== 'done')
@@ -69,6 +71,12 @@ export default function App() {
   const toggleCompare = (paint) => setCompare(old => old.includes(paint.id) ? old.filter(id => id !== paint.id) : [...old, paint.id].slice(-4))
   // The colour tuner: lighter, darker, warmer, cooler, softer, stronger. By default the tuned paint opens in the inspector.
   const openTuner = (paint, options = {}) => overlays.setTuner({ paint, onPick: openInspector, ...options })
+  // One shade lighter (dir 1) or darker (dir -1) along a fixed strip, so back and forward repeat; opens its details.
+  const stepShade = (paint, dir) => {
+    const next = shadeOf(paint, dir)
+    if (next) overlays.setInspector(next)
+    else notify(`No ${dir > 0 ? 'lighter' : 'darker'} shade of ${paint.name} in your brands`)
+  }
   const choosePaint = (paint) => { update(Session.chooseMain, paint.id); overlays.setInspector(null); navigate('room') }
   const startExample = () => { update(Session.startExample); navigate('scheme') }
   const explore = () => { setShowExplore(true); navigate('explore') }
@@ -91,14 +99,14 @@ export default function App() {
     room: () => <RoomPage main={main} session={session} update={update} pickColour={pickColour} navigate={navigate} />,
     scheme: () => <SchemePage scheme={scheme} session={session} update={update} brands={brands}
       savedSchemes={savedSchemes} setSavedSchemes={setSavedSchemes} tips={tips} expert={expert} isMobile={isMobile}
-      actions={{ openPicker, openInspector, openTuner, notify, navigate, explore, viewSchemes }} />,
+      actions={{ openPicker, openInspector, openTuner, shadeOf, notify, navigate, explore, viewSchemes }} />,
     explore: () => <ExplorePage main={main} paints={brands.browsedPaints} example={session.example} book={book} actions={pageActions} />,
     wall: () => <WallPage search={search} onOpen={openInspector} navigate={navigate} />,
     about: () => <AboutPage />,
     settings: () => <SettingsPage expert={expert} setExpert={setExpert} brands={brands} />,
     saved: () => <SwatchBookPage tab={bookTab} setTab={setBookTab} book={book} saved={savedSchemes} setSaved={setSavedSchemes} activeSchemeId={activeSchemeId}
       compare={compare} notify={notify} tips={tips}
-      actions={{ ...pageActions, setFullScreen: overlays.setFullScreen, layOut, openSaved, buildScheme: () => navigate(main ? 'scheme' : 'colour') }} />,
+      actions={{ ...pageActions, stepShade, setFullScreen: overlays.setFullScreen, layOut, openSaved, buildScheme: () => navigate(main ? 'scheme' : 'colour') }} />,
   }
   // Only the app's own pages: an address like #toString must not find an object method.
   const page = Object.hasOwn(pages, route) ? pages[route] : null
@@ -114,7 +122,7 @@ export default function App() {
       <CompareTray ids={compare} onOpen={openInspector} onClear={() => setCompare([])} />
       {route === 'colour' && !inspector && <BackToTop />}
       {inspector && <Inspector paint={inspector} active={!picker && !tuner && !fullScreen} taken={book.has(inspector.id)} onClose={() => overlays.setInspector(null)}
-        onOpen={openInspector} onTune={openTuner} onFullScreen={overlays.setFullScreen} onUse={choosePaint} onTake={book.toggleCard} />}
+        onOpen={openInspector} onTune={openTuner} onShade={stepShade} onFullScreen={overlays.setFullScreen} onUse={choosePaint} onTake={book.toggleCard} />}
       {picker && <ColourPicker {...picker} paints={brands.shopPaints} onClose={() => overlays.setPicker(null)} view={colourView} setView={setColourView} />}
       {tuner && <ColourTuner {...tuner} paints={brands.browsedPaints} onClose={() => overlays.setTuner(null)} />}
       {fullScreen && <FullScreenColour paint={fullScreen} onClose={() => overlays.setFullScreen(null)} />}

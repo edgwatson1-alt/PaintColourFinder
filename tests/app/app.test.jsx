@@ -921,6 +921,19 @@ describe('rework around what you are keeping', () => {
     expect(screen.getByRole('dialog')).toHaveTextContent('Hague Blue')
   })
 
+  test('Shade lighter then Shade darker comes back to the same colour', async () => {
+    const { user } = renderApp({ hash: '#scheme', mainId: 'farrow-ball-hague-blue' })
+    await user.click(screen.getByRole('button', { name: 'Preview Hague Blue' }))
+    const heading = () => within(screen.getByRole('dialog')).getByRole('heading', { level: 2 }).textContent
+    await user.click(screen.getByRole('button', { name: 'Shade lighter than Hague Blue' }))
+    const lighter = heading()
+    expect(lighter).not.toBe('Hague Blue')
+    await user.click(screen.getByRole('button', { name: `Shade darker than ${lighter}` }))
+    expect(heading()).toBe('Hague Blue')
+    await user.click(screen.getByRole('button', { name: 'Shade lighter than Hague Blue' }))
+    expect(heading()).toBe(lighter)
+  })
+
   test('the scheme strip shows every colour, and tapping one opens its details', async () => {
     const { user, container } = renderApp({ hash: '#scheme', mainId: 'farrow-ball-hague-blue' })
     const strip = screen.getByRole('group', { name: 'Your scheme at a glance' })
