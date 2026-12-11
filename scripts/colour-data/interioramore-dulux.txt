@@ -1,0 +1,300 @@
+Absolute White|#F7F5EE
+Adobe Pink 3|#CF9597
+Adobe Pink 4|#DDB8B8
+Adobe Pink 5|#EAD0CF
+Adobe Pink 6|#EFE8E5
+Almond White|#EFE7DA
+Almost Pistachio|#E5E9DF
+Ash Rose|#D49C9B
+Ayers Red|#D6A78A
+Ballerina Dance|#E7CBC7
+Barley Twist|#EDE3CD
+Barley White|#EDE3CD
+Berry Smoothie|#D37998
+Berry Whip|#F4D3CB
+Bitter Chocolate 6|#EAE6E1
+Bleached Lichen 4|#ECEAE6
+Blossom Tree|#E5DBD7
+Blossom White|#EEE2DF
+Blush Noisette 2|#AC8B88
+Blush Noisette 3|#C8B2B0
+Blush Noisette 4|#DBCDCA
+Blush Noisette 5|#E5DBD7
+Blush Noisette 6|#EEE8E5
+Blush Pink|#E6D8D1
+Blush Rambler 3|#CA9DA8
+Blush Rambler 4|#DCC2C7
+Blush Rambler 5|#EADBDC
+Blush Rambler 6|#EFE6E5
+Boho Blush|#F3A9A4
+Bone China|#ECE6D8
+Boutique Cream|#E0DBCB
+Bracken Salts 6|#F1E9DC
+Burnt Autumn 3|#DB9A95
+Burnt Autumn 4|#E2B5B0
+Burnt Autumn 5|#ECCCC8
+Burnt Autumn 6|#F1E7E4
+Calm Clouds|#E8E8E5
+Cameo Silk 2|#ECE6D8
+Cameo Silk 3|#EBE9E0
+Cameo Silk 4|#EBE7DE
+Candy Love 3|#D0929C
+Candy Love 4|#DDB5BA
+Candy Love 5|#E7CED0
+Candy Love 6|#EBDAD9
+Cappuccino Candy 6|#EFE7E0
+Caramel Sand 6|#EFE8DF
+Celtic Cream|#F2DBBA
+Chalk Blush 4|#EAE8E4
+Chalky White 2|#ECE8EA
+Chalky White 3|#EDEAEB
+Chalky White 4|#EEE9EB
+Cherry Plum|#DDB5BA
+Chic Lilac|#D6CCCA
+Chiffon White 2|#E8E9DC
+Chiffon White 3|#EBEAE4
+Chiffon White 4|#EEEFEA
+Classic Cream|#F5E8D2
+Cliff Walk|#F3F2EC
+Clinic White|#F1F0E8
+Clock Face|#EBEAE4
+Clouded Pearl 2|#E4EAE7
+Clouded Pearl 3|#E6EAEA
+Clouded Pearl 4|#E9E9E7
+Cloudy Dreams|#ECEDE7
+Cocoa Blush 6|#EBE8E5
+Confetti Paper|#F3E7DE
+Coral Lustre|#F7E6E4
+Coral Polka|#D66B76
+Cornish Cream|#F4E6C0
+Cotton Cream|#F2E2C6
+Cracked Clay 3|#F1E8E0
+Cracked Clay 4|#EFE8E2
+Cream Tea|#F6ECD4
+Crumpled Linen 1|#DFC6B0
+Crumpled Linen 2|#ECDBCD
+Crumpled Linen 3|#F4E5D7
+Crumpled Linen 4|#F0E8DD
+Crushed Cotton 3|#EEE6E2
+Crushed Cotton 4|#EEE7E5
+Delicate Seashell|#EDE3D5
+Delicate Veil|#EAE6E1
+Diffused Lace|#EBE5D8
+Dusted Moss 4|#ECE9E0
+Earthen Cream 1|#E3CAAF
+Earthen Cream 2|#F0DECC
+Earthen Cream 3|#F4E7D4
+Earthen Cream 4|#EFE8DD
+Emporium Rose 2|#AC7996
+Emporium Rose 3|#C29AAF
+Emporium Rose 4|#D6BBC9
+Emporium Rose 5|#E1D1D7
+Emporium Rose 6|#EEE8E8
+Exotic Spice 6|#EDE8E3
+Faded Damson|#D8CFCD
+Faded Petal|#DBCFD0
+Feather Flock|#CBCDCC
+Fine Cream|#F6F2E5
+Fire Cracker 5|#D57471
+Fire Cracker 6|#DE8E89
+Flamingo Flock|#E18D93
+Flamingo Fun 1|#C1669D
+Flamingo Fun 2|#D185B7
+Flamingo Fun 3|#E4B6D6
+Flamingo Fun 4|#E8C4DB
+Flamingo Fun 5|#EBD2E2
+Flamingo Fun 6|#EFDDE6
+Floating Petal|#D6C0BE
+Frayed Hessian 2|#EBDCD0
+Frayed Hessian 3|#F1E4D7
+Frayed Hessian 4|#F0E8DF
+Fresh Plaster|#DAB6AB
+Frosted Dawn|#F7F6EE
+Fuchsia Falls 2|#D37998
+Fuchsia Falls 3|#E6A7BE
+Fuchsia Falls 4|#E9B9CA
+Fuchsia Falls 5|#F1D5DD
+Fuchsia Falls 6|#F0E5E5
+Fuschia Lily|#C1669D
+Gardenia|#F1E8D4
+Garnet Symphony 6|#D48594
+Gentle Gold 1|#DDC9B0
+Gentle Gold 2|#E8D4BC
+Gentle Gold 3|#F3DFC9
+Gentle Gold 4|#F2E8D9
+Gentle Moon|#D8D4CE
+Golden Jasmine 2|#EFE5DC
+Golden Jasmine 3|#EBE8E4
+Golden Jasmine 4|#EDE8E2
+Grey Steel 4|#E8E8E5
+Heather Solstice|#B6A5A6
+Honest Touch|#E1BCA7
+Iced Gem|#F2DCDC
+Iced Ivory|#F6EDD1
+Ivory|#E8D6BB
+Jasmine Shimmer|#F8ECE6
+Jasmine White|#F2EFE5
+Java Cream 1|#E9DCD3
+Java Cream 2|#F0E7E1
+Java Cream 3|#ECE7E3
+Java Cream 4|#EDEAE6
+Lady Penelope|#EDC9CC
+Letters Unread|#E1E2DD
+Love Letter Cf19|#E4E1DB
+Love Note|#D8CCC8
+Magic White|#EEEEE7
+Magnolia|#F4E7D4
+Maraschino Mocha 6|#ECE8E5
+Milky Pail|#EBE7DE
+Mineral Haze 4|#E8EAEB
+Monarch|#833532
+Moon Shimmer|#F6F7EE
+Morning Light|#F8F2E4
+Moroccan Velvet 5|#CB6E81
+Moroccan Velvet 6|#D7919E
+Natural Calico|#ECE2D2
+Natural Taupe 4|#EEE9E3
+Natural Wicker|#EDE0D1
+New Meringue|#F0ECDF
+Night Jewels 6|#E8E8E4
+Nomadic Glow 6|#EDE6E2
+Nordic Bliss|#EAE8E5
+Nutmeg Cluster 6|#EDE8E4
+Orchid Opera 1|#B973A8
+Orchid Opera 2|#D6A4CC
+Orchid Opera 3|#E6BDD9
+Orchid Opera 4|#E4D2DD
+Orchid Opera 5|#E5DBE0
+Orchid Opera 6|#EEE8EA
+Orchid White|#F4E9D4
+Oyster Cove 2|#A78E8E
+Oyster Cove 3|#C3B2B2
+Oyster Cove 4|#D8CFCD
+Oyster Cove 5|#E3DBD8
+Oyster Cove 6|#ECE7E4
+Pale Peony|#E7DDDE
+Party Balloons|#D699B9
+Party Surprise 1|#D86C80
+Party Surprise 2|#ED9AA3
+Party Surprise 3|#F2BCC2
+Party Surprise 4|#ECD0CF
+Party Surprise 5|#EEDCDA
+Party Surprise 6|#F0E7E5
+Peach Blossom|#F1DAD2
+Pearl Glow|#F6EDE9
+Pearl Grey|#DBDCDA
+Pepper Red|#B33E3F
+Pink Nevada 2|#CD747C
+Pink Nevada 3|#DB9599
+Pink Nevada 4|#E0ADAE
+Pink Nevada 5|#E6C4C5
+Pink Nevada 6|#EBDCDB
+Pink Parchment|#CBB3AD
+Pink Prose|#C79CA3
+Pink Sandstone|#C49F9A
+Pink Skies|#EFE7E0
+Polar Pink|#EFDDD1
+Popping Pink|#C98EBD
+Porcelain Doll|#E8E7E3
+Potters Clay 4|#ECE9E7
+Powder Pink|#D3BFC1
+Powdered Heather|#CEB2AF
+Pressed Petal|#BC9795
+Pretty Pink|#E4D2E2
+Pure Brilliant White|#EDECE7
+Quartz Flint 4|#E7EAE8
+Quiet Dissent|#E8E7E3
+Quiet Hideaway|#E8E7E3
+Quilted Calico 1|#E9D2B0
+Quilted Calico 2|#F0DEC2
+Quilted Calico 3|#F3E5CE
+Quilted Calico 4|#F4E9D7
+Rail Cloth|#E4E7E9
+Raspberry Bellini|#BF4F5C
+Raspberry Diva|#B27782
+Red Stallion 5|#DF8289
+Red Stallion 6|#E18D93
+Redcurrant Glory|#974951
+Rich Praline 6|#ECE9E4
+Roasted Red|#AB4C4C
+Rock Candy 2|#D486AC
+Rock Candy 3|#E1A5C3
+Rock Candy 4|#E8BDD3
+Rock Candy 5|#EDD3DF
+Rock Candy 6|#F1DEE6
+Rock Salt|#E9EAE9
+Roman Stone 6|#F0E8E0
+Rose Canopy|#D6C0BE
+Rose Trellis 2|#E0899C
+Rose Trellis 3|#ECA8B9
+Rose Trellis 4|#EDC6D0
+Rose Trellis 5|#F2D6DA
+Rose Trellis 6|#F4E0E1
+Ruby Fountain 5|#DB7680
+Ruby Fountain 6|#E3979B
+Ruby Starlet|#782E34
+Rum Caramel 6|#EFE9E1
+Salisbury Stones 6|#F0E8DA
+Salsa Red|#AB1D2C
+Satin Bow|#DFCECB
+Silk Breeze|#F6F1EC
+Sloe Flower|#E9E9E7
+Snow Scene|#F5F4EE
+Soft Almond 6|#EEE7DF
+Soft Cinnebar 3|#B6A5A6
+Soft Cinnebar 4|#CCC0C0
+Soft Cinnebar 5|#D6CCCA
+Soft Cinnebar 6|#E3DAD8
+Soft Montelimar 2|#A48C95
+Soft Montelimar 3|#C3B3B8
+Soft Montelimar 4|#D9CED1
+Soft Montelimar 5|#E3DADB
+Soft Montelimar 6|#EBE5E5
+Sorbet|#F2D7D7
+Spring Petal|#F6F0E3
+Spring Rose|#F3E7EF
+Subtle Ivory 1|#EADED0
+Subtle Ivory 2|#F1E8DC
+Subtle Ivory 3|#EFE8DA
+Subtle Ivory 4|#EFE9DF
+Sultana Spice 6|#EDE7E1
+Summer Fizz|#E88683
+Summer Linen|#EAE3D7
+Summer Pecan 6|#F0E8DF
+Summer Surprise 6|#D191A4
+Sumptuous Plum 5|#BB7191
+Sumptuous Plum 6|#C787A2
+Sumptuous Plum|#983660
+Sweet Embrace|#D6CCCA
+Sweet Fondant|#E8BDD3
+Sweet Nougat|#E4C5C1
+Sweet Pink|#E8C4DB
+Sweet Sundae 1|#C76892
+Sweet Sundae 2|#DF93AF
+Sweet Sundae 3|#EBBDCE
+Sweet Sundae 4|#EFCAD7
+Sweet Sundae 5|#F2DEE2
+Sweet Sundae 6|#F0E6E7
+Taupe Pink|#CEB2AF
+Timeless|#F0EDE4
+Twisted Bamboo 1|#E4D0AB
+Twisted Bamboo 2|#F1E0C6
+Twisted Bamboo 3|#F5E9D4
+Twisted Bamboo 4|#F7ECD5
+Vanilla Mist 1|#EBE8E1
+Vanilla Mist 2|#F1E8D4
+Vanilla Mist 3|#EEE9DE
+Vanilla White|#F0E8DA
+Velvet Truffle 6|#EDE8E2
+Vintage Chandelier|#E6E1D8
+Volcanic Red|#B5322F
+Waterlily Blush 3|#CB9DB0
+Waterlily Blush 4|#D8B6C3
+Waterlily Blush 5|#E5CED4
+Waterlily Blush 6|#E8DADD
+Waxed Wood|#D5CCC4
+White Chiffon|#EEE9DE
+White Cotton|#EEEFEA
+White Mist|#E8E8E4
+White|#EBEBE7
+Wild Mushroom 6|#ECE8E5
