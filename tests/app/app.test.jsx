@@ -109,7 +109,7 @@ describe('finding a colour', () => {
   test('the scheme page explains swapping, then locking, then rework', async () => {
     const { user } = renderApp({ hash: '#scheme', mainId: 'farrow-ball-hague-blue' })
     const tip = () => screen.getByRole('note', { name: 'Tip' })
-    expect(tip()).toHaveTextContent('tap a colour to swap it')
+    expect(tip()).toHaveTextContent('tap a colour to change it')
     await user.click(screen.getByRole('button', { name: 'Hide tip' }))
     expect(tip()).toHaveTextContent('padlock')
     await user.click(screen.getByRole('button', { name: 'Hide tip' }))
