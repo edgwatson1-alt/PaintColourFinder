@@ -107,7 +107,7 @@
 
 /* Phones: Rework and the colours come first; the light panel follows them. */
 @media (max-width: 600px) {
-  .page { display: flex; flex-direction: column; margin: 0 -12px; padding-bottom: 72px; }
+  .page { display: flex; flex-direction: column; margin: 0 -12px; }
   .page > * { order: 3; }
   .page > :is(h1, .example, .rework, .strip) { order: 0; }
   .page > :is(.bar, .firstTip) { order: 1; }

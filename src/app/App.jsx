@@ -113,7 +113,9 @@ export default function App() {
   const page = Object.hasOwn(pages, route) ? pages[route] : null
 
   const { inspector, picker, tuner, fullScreen } = overlays
-  const thumbBar = main && ['scheme', 'explore', 'wall'].includes(route)
+  // A thumb-reach button on phones. Not on the scheme page: its own Explore button is on the page,
+  // and a fixed bar there sat over the compass.
+  const thumbBar = main && ['explore', 'wall'].includes(route)
   return (
     <div className={layout.shell}>
       <TopBar route={route} navigate={navigate} bookCount={book.count + savedSchemes.length} bookRef={book.navTarget} />
@@ -129,7 +131,7 @@ export default function App() {
       {fullScreen && <FullScreenColour paint={fullScreen} onClose={() => overlays.setFullScreen(null)} />}
       <Toast toast={toast} onDismiss={dismiss} />
       <InstallPrompt nudge={installNudge} onHowTo={showInstallSteps} />
-      {thumbBar && <ThumbBar label={route === 'scheme' ? 'Explore More Colours' : 'Choose this colour'} onClick={route === 'scheme' ? explore : () => navigate('colour')} />}
+      {thumbBar && <ThumbBar label="Choose this colour" onClick={() => navigate('colour')} />}
       <SiteFooter navigate={navigate} />
     </div>
   )
