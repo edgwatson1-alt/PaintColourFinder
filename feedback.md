@@ -15,5 +15,5 @@ Each is done one at a time, then committed and pushed. Ticked items are done, wi
 
 ## Carried over from earlier requests
 
-8. [ ] **Colour data: Dulux, Crown, Johnstone's, Valspar.** Cross-check against Swatcher and Interior Amore (merge-brand.mjs), add published LRVs, add colours two sources list. Lick is done (061f317).
+8. [x] **Colour data: Dulux, Crown, Johnstone's, Valspar.** Done: Crown checked against Crown's own site (1 colour added); Dulux and Johnstone's cross-checked; published LRVs added for every brand except Valspar (no second UK source found). See scripts/colour-data/README.md.
 9. [ ] **Agreed design suggestions (lists 6 and 7).** Except font size increases and renaming beyond item 3. One commit per suggestion. Room photos need a source: ask first.

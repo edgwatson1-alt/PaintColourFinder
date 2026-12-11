@@ -70,3 +70,32 @@ node scripts/colour-data/build-lg.mjs <dir with card-*.html> apc-lg.html ep-lg.h
 ```
 
 Last run: 370 colours. 323 are on two or three sources; 47 Archive colours are only on the Brewers card. 3 hex disagreements were settled by e-paint.
+
+## Cross-checking every brand (`merge-brand.mjs`)
+
+A second pass that works for any brand file. It reads snapshots ("Name|#HEX[|LRV|status]" per line) and:
+
+- matches names ignoring case, accents, punctuation, ™/® and a trailing "No. 189";
+- takes the hex two sources agree on (within dE00 1.5); with no agreement it keeps the current value and reports it;
+- adds the source's published LRV (7th column) where its hex agrees;
+- adds a colour only when two sources list it with agreeing hex and none marks it discontinued.
+
+Snapshot sources (all allow automated access in robots.txt; wait 3 s between requests, 5 s for Crown):
+
+| Snapshot | From | Extractor |
+| --- | --- | --- |
+| `swatcher-<brand>.txt`, `lick-swatcher.txt` | swatcher.ie/paint-explorer/<slug>?page=N (24 per page; slugs `crown`, `dulux`, `dulux-heritage`, `johnstone`, `farrow-ball`, `little-greene`, `lick`) | `extract-swatcher.mjs <slug> pages…` |
+| `interioramore-<brand>.txt` | interioramore.com/colours/<brand> (only the first 300 of a big range; the rest load from /api/, which robots.txt disallows) | `extract-interioramore.mjs page.html "<brand prefix>"` |
+| `crownpaints-crown.txt` | crownpaints.com/colour/all-colours?p=1…10 (Crown's own site; crown.co.uk is a parked domain) | `extract-crownpaints.mjs pages…` |
+
+```sh
+node scripts/colour-data/merge-brand.mjs src/data/brands/crown.js file:///<repo>/ crownpaints.com=scripts/colour-data/crownpaints-crown.txt swatcher.ie=scripts/colour-data/swatcher-crown.txt interioramore.com=scripts/colour-data/interioramore-crown.txt
+```
+
+Last run (2026-12-11):
+
+- **Crown:** all colours agree across Crown's site, Swatcher and Interior Amore; 156 LRVs; Peek-a-boo Blue added. Interior Amore's 40 extra numbered names (e.g. "Absolute Granite No. 189") aren't on Crown's site, so they stay out.
+- **Dulux:** 1,083 agree with Swatcher (Dulux + Dulux Heritage) or Interior Amore; 914 LRVs; Green, Honeysuckle and Mulberry Burst disagree with Swatcher and keep their values. Swatcher's 499 unmatched names (mostly trade codes such as `00GY 80069`) are on one source only.
+- **Johnstone's:** Swatcher matches all 2,226 exactly (same upstream as allpaintcolours), so it adds LRVs only.
+- **Farrow & Ball, Little Greene, Lick:** LRVs from Swatcher (258, 197, 93). Little Greene's Boxington and Brighton disagree with Swatcher and keep their values.
+- **Valspar:** Interior Amore's Valspar is the US range, and Swatcher doesn't list Valspar, so there's no second source yet. B&Q (diy.com) answers automated requests with a maintenance page.
