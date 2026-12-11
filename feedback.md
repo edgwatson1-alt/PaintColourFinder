@@ -43,7 +43,7 @@ Each is done one at a time, then committed and pushed. Ticked items are done, wi
    4. [x] **"Take a card" becomes "Take card"** everywhere.
    5. [x] **Remove the expert mode toggle** from Settings.
    6. [x] **Tune windows and woodwork** like any other colour.
-   7. [ ] **The colour bar on desktop too.** Show the full colour strip below the Rework button, as on phones.
+   7. [x] **The colour bar on desktop too.** Show the full colour strip below the Rework button, as on phones.
    8. [ ] **Scheme tiles on desktop: buttons behind a menu.** The buttons on top of the colours look messy; put them all behind a menu button the user opens.
    9. [ ] **Clicking the page closes the colour details sidebar** on desktop, giving the page full focus.
    10. [ ] **Pages with the fan deck start at the fan.** Scroll so the fan is in view when the page opens.

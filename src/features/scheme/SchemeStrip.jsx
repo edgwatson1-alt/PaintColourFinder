@@ -1,7 +1,7 @@
 import { cx } from '../../ui/cx.js'
 import styles from './SchemeStrip.module.css'
 
-// Phones: the whole scheme at a glance, one band per colour, under the Rework button.
+// The whole scheme at a glance, one band per colour, under the Rework button (every screen size).
 // Tapping a band opens that colour's details.
 export function SchemeStrip({ scheme, roles, onPreview, className }) {
   return (

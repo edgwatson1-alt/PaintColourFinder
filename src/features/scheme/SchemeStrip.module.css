@@ -1,18 +1,26 @@
-/* A row of colour bands, the height of a button. Phones only. */
-.strip { display: none; }
+/* A row of colour bands under the Rework button: the whole scheme at a glance, on every screen. */
+.strip {
+  display: flex;
+  height: 44px;
+  margin: 4px 0 14px;
+  border: 1px solid var(--ink);
+  border-radius: 4px;
+  overflow: hidden;
+  print-color-adjust: exact;
+}
+
+.band { flex: 1; min-width: 0; padding: 0; border: 0; border-radius: 0; cursor: pointer; }
+.band + .band { border-left: 1px solid rgb(0 0 0 / 0.25); }
+.band:focus-visible { outline: 3px solid #fff; outline-offset: -5px; }
+
+@media (min-width: 601px) {
+  .strip { height: 56px; }
+}
 
 @media (max-width: 600px) {
-  .strip {
-    display: flex;
-    height: 44px;
-    margin-bottom: 10px;
-    border: 1px solid var(--ink);
-    border-radius: 4px;
-    overflow: hidden;
-    print-color-adjust: exact;
-  }
+  .strip { margin: 0 0 10px; }
+}
 
-  .band { flex: 1; min-width: 0; padding: 0; border: 0; border-radius: 0; }
-  .band + .band { border-left: 1px solid rgb(0 0 0 / 0.25); }
-  .band:focus-visible { outline: 3px solid #fff; outline-offset: -5px; }
+@media print {
+  .strip { display: none; }
 }
