@@ -47,14 +47,7 @@
 .note { max-width: 60ch; margin: 0 0 12px; color: var(--ink-soft); line-height: 1.55; }
 .note strong { color: var(--ink); }
 
-.roomType {
-  display: inline-block;
-  margin: 0 0 12px;
-  padding: 2px 12px;
-  border-radius: 999px;
-  background: var(--done);
-  font-size: 14px;
-}
+.roomType { margin: 0 0 12px; color: var(--ink-soft); font-size: 14px; }
 
 /* The cards, side by side in a tray. */
 .bar {

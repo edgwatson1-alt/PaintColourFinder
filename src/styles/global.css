@@ -58,17 +58,13 @@
 
 /* Shared primitives */
 
+/* A small grey label above a heading, e.g. "Step 1". */
 .eyebrow {
-  display: inline-block;
+  display: block;
   margin: 0;
-  padding: 2px 10px;
-  border: 2px solid var(--ink);
-  border-radius: 999px;
-  background: var(--highlight);
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  color: var(--ink-soft);
+  font-size: 13px;
+  font-weight: 600;
 }
 
 /* Buttons: one outlined pill. The main action, and pressed toggles, are ink. */

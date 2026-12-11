@@ -42,7 +42,7 @@ function ResetData() {
 
 export function SettingsPage({ expert, setExpert, brands }) {
   return (
-    <section><p className="eyebrow">Settings</p><h1>Settings</h1>
+    <section><h1>Settings</h1>
       <label className={styles.setting}><input type="checkbox" checked={expert} onChange={() => setExpert(v => !v)} /> Expert mode</label>
       <YourBrands brands={brands} />
       <ResetData />
