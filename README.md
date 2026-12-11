@@ -40,7 +40,7 @@ src/
     inspector/ picker/ The colour details panel and the colour picker.
     settings/ about/
   state/             View-model hooks shared by several pages: the scheme session, brands, the
-                     swatch book, tips, toast, routing, overlays, saved-in-browser state.
+                     swatches (code: swatchBook), tips, toast, routing, overlays, saved-in-browser state.
   domain/            The rules, as pure functions. No React, no storage, no DOM.
     colour/            Colour maths (CIEDE2000, LCh), scheme building, shades, the fan deck.
     paints/            The paint catalogue, search and sort, brand choice.

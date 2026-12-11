@@ -8,7 +8,7 @@ export function Swatch({ paint, selected = false, onOpen, size = 'medium', onCom
   const brand = paint.brandName || paint.brand
   return (
     <article className={cx(styles.swatch, size === 'small' && styles.small, selected && styles.selected)}>
-      {taken && <span className={styles.tag}>In your swatch book</span>}
+      {taken && <span className={styles.tag}>In your swatches</span>}
       <button className={styles.colour} style={{ background: paint.hex }} onClick={() => onOpen?.(paint)} aria-label={`Details for ${paint.name}, ${brand}`} />
       <div className={styles.caption}>
         <strong title={paint.name}>{paint.name}</strong>

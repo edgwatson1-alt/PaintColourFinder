@@ -19,7 +19,7 @@ function Tabs({ tab, setTab, counts }) {
     document.getElementById(`tab-${next}`)?.focus()
   }
   return (
-    <div className={styles.tabs} role="tablist" aria-label="Swatch book">
+    <div className={styles.tabs} role="tablist" aria-label="Swatches">
       {tabs.map(([key, label]) =>
         <button key={key} role="tab" id={`tab-${key}`} aria-controls={`panel-${key}`} aria-selected={tab === key} tabIndex={tab === key ? 0 : -1}
           onClick={() => setTab(key)} onKeyDown={e => onKey(e, key)}>
@@ -33,7 +33,7 @@ function Tabs({ tab, setTab, counts }) {
 export function SwatchBookPage({ tab, setTab, book, saved, setSaved, activeSchemeId, compare, notify, tips, actions }) {
   return (
     <section>
-      <p className="eyebrow">Saved in this browser</p><h1>Swatch book</h1>
+      <p className="eyebrow">Saved in this browser</p><h1>Swatches</h1>
       <Tabs tab={tab} setTab={setTab} counts={{ cards: book.count, schemes: saved.length }} />
       {tab === 'schemes' && <div role="tabpanel" id="panel-schemes" aria-labelledby="tab-schemes">
         <SchemesTab schemes={saved} setSchemes={setSaved} activeId={activeSchemeId} notify={notify} onOpen={actions.openSaved} onBuild={actions.buildScheme} />

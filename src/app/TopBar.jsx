@@ -12,8 +12,8 @@ export function TopBar({ route, navigate, bookCount, bookRef, withNav = true }) 
       <BrandButton navigate={navigate} />
       {withNav && <nav className={styles.nav} aria-label="Main navigation">
         <button ref={bookRef} className={styles.book} onClick={() => navigate('saved')} aria-current={route === 'saved' ? 'page' : undefined}
-          aria-label={bookCount ? `Swatch book (${bookCount})` : 'Swatch book'}>
-          Swatch book{bookCount > 0 && <span className={styles.count} aria-hidden="true">{bookCount}</span>}
+          aria-label={bookCount ? `Swatches (${bookCount})` : 'Swatches'}>
+          Swatches{bookCount > 0 && <span className={styles.count} aria-hidden="true">{bookCount}</span>}
         </button>
         <button className={styles.about} onClick={() => navigate('about')}>About</button>
         <button onClick={() => navigate('settings')} aria-label="Settings"><span className={styles.text}>Settings</span><span className={styles.icon}><CogIcon /></span></button>

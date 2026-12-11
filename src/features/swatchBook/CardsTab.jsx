@@ -14,7 +14,7 @@ function EmptyBook({ onBrowse }) {
   return (
     <div className={shared.empty}>
       <div className={styles.emptyCards} aria-hidden="true"><i /><i /><i /></div>
-      <p><strong>Your swatch book's empty.</strong> Pick up a few cards on your way round: tap <em>Take a card</em> on any colour.</p>
+      <p><strong>No swatches yet.</strong> Pick up a few cards on your way round: tap <em>Take a card</em> on any colour.</p>
       <button className="primary" onClick={onBrowse}>Browse colours</button>
     </div>
   )

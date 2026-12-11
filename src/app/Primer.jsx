@@ -12,7 +12,7 @@ export function Primer({ navigate, onStart, onExample }) {
         <p className="eyebrow">Find a colour scheme that feels like home</p>
         <p></p>
         <p className={styles.lead}><br></br>Finding a series of colours that work in your space can be overwhelming. Often finding one colour you like is easy, but to build a full colour scheme that goes with it is not. This tool helps you explore options using colour theory and create a harmonious scheme.</p>
-        <p className={styles.lead}>You can save colours as you go along to your swatch book and build a library of swatches, as you would in a paint shop. Colours can be shown full screen to help you visualize them in your space.</p>
+        <p className={styles.lead}>You can save colours as you go along to Swatches and build a library of them, as you would in a paint shop. Colours can be shown full screen to help you visualize them in your space.</p>
 
 
         <div className={styles.actions}>

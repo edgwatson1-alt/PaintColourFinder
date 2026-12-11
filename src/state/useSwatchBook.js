@@ -22,7 +22,7 @@ export function useSwatchBook(notify) {
     }
     setBook(b => takeCard(b, paint.id))
     flyCard(fromEl, paint.hex, navTarget.current)
-    notify(`${paint.name} is in your swatch book`, () => setBook(b => returnCard(b, paint.id)))
+    notify(`${paint.name} is in your swatches`, () => setBook(b => returnCard(b, paint.id)))
   }
 
   return {

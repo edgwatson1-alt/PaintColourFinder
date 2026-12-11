@@ -34,7 +34,7 @@ function ResetData() {
       {!confirming
         ? <button className={cx('pill', styles.danger)} onClick={() => setConfirming(true)}>Reset all data</button>
         : <div className={styles.warning} role="alert">
-          <p><strong>Warning: all your saved colours will be lost.</strong> This deletes every card and scheme in your swatch book, your chosen colour and your room answers. It can't be undone.</p>
+          <p><strong>Warning: all your saved colours will be lost.</strong> This deletes every card and scheme in Swatches, your chosen colour and your room answers. It can't be undone.</p>
           <div className={styles.actions}><button className={cx('pill', styles.danger)} onClick={resetAllData}>Yes, delete everything</button><button className="pill" onClick={() => setConfirming(false)}>Cancel</button></div></div>}
     </section>
   )

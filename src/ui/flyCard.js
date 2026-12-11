@@ -1,4 +1,4 @@
-// A small copy of a paint chip flies from where it was taken to the "Swatch book" link,
+// A small copy of a paint chip flies from where it was taken to the "Swatches" link,
 // like slipping a sample card into your pocket. Skipped when reduced motion is on.
 // A mini sample card: colour on top, a white label strip below.
 const CARD_LOOK = {

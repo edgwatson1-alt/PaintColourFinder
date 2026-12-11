@@ -12,7 +12,7 @@ export function schemeSaver({ session, update, scheme, roles, saved, setSaved, n
     const previous = session.activeSchemeId
     setSaved(old => [...old, { id, name, ...snapshot(session, scheme, roles) }])
     update(setActiveScheme, id)
-    notify(`Saved to Schemes in your swatch book as ${name}`, () => {
+    notify(`Saved to Schemes in Swatches as ${name}`, () => {
       setSaved(old => old.filter(s => s.id !== id))
       update(setActiveScheme, previous)
     }, view)
