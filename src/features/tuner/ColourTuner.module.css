@@ -46,7 +46,7 @@
   min-width: 0;
   padding: 8px 10px;
   border: 0;
-  border-radius: 10px;
+  border-radius: 4px;
   text-align: left;
   line-height: 1.25;
 }
@@ -61,7 +61,7 @@
 
 .current {
   grid-area: now;
-  border-radius: 14px;
+  border-radius: 4px;
   box-shadow: 0 0 0 3px var(--card), 0 0 0 5px var(--ink);
 }
 

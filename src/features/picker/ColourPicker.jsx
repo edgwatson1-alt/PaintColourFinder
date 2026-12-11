@@ -34,7 +34,7 @@ export function ColourPicker({ title, paints, extra, excludeIds = [], currentId,
       <div className={styles.picker} ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={title} onClick={e => e.stopPropagation()}>
         {/* Pinned: title, view switch, search and families never scroll away or sit under the colours. */}
         <div className={styles.top}>
-          <div className={styles.head}><h2>{title}</h2><button className="pill" onClick={onClose}>Cancel</button></div>
+          <div className={styles.head}><h2>{title}</h2><button className="text-link" onClick={onClose}>Cancel</button></div>
           <ViewToggle className={styles.toggle} view={view} setView={setView} />
           {view === 'search' && <>
             <input className="search" aria-label="Filter colours" placeholder="Filter by name, brand or number" value={query} onChange={e => setQuery(e.target.value)} autoFocus />

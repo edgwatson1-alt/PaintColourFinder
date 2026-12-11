@@ -5,7 +5,7 @@
   margin: 18px auto 8px;
   padding: 8px 22px;
   border: 1px solid var(--ink);
-  border-radius: 999px;
+  border-radius: 4px;
   background: var(--card);
   color: var(--ink);
   font-weight: 800;

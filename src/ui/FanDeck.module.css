@@ -12,7 +12,7 @@
   min-height: 40px;
   padding: 0 14px;
   border: 1px solid var(--ink);
-  border-radius: 999px;
+  border-radius: 4px;
   background: var(--card);
   color: var(--ink);
   font-weight: 600;
@@ -32,7 +32,7 @@
   overflow: auto;
 }
 
-.zoomed { max-height: 70vh; border: 1px solid var(--line); border-radius: 18px; }
+.zoomed { max-height: 70vh; border: 1px solid var(--line); border-radius: 4px; }
 
 .wheel { display: block; height: auto; touch-action: manipulation; }
 .ring { fill: var(--card); stroke: var(--ink); stroke-width: 2.5; }
@@ -55,7 +55,7 @@
   margin-top: 14px;
   padding: 14px;
   border: 1px solid var(--ink);
-  border-radius: 16px;
+  border-radius: 4px;
   background: var(--card);
 }
 
@@ -102,7 +102,7 @@
 /* Phones: the panel reads like a sheet under the deck, its paints in one sideways row. */
 @media (max-width: 600px) {
   .hint { width: 100%; margin-left: 0; }
-  .panel { border-radius: 20px 20px 12px 12px; scroll-margin-bottom: 12px; }
+  .panel { border-radius: 4px 4px 4px 4px; scroll-margin-bottom: 12px; }
   .paints {
     grid-auto-flow: column;
     grid-template-columns: none;

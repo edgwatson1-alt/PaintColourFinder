@@ -29,7 +29,7 @@ function Toolbar({ selecting, chosenCount, cardTotal, onStartLayout, onFinishLay
       <p className={shared.hint} role="status">Choose 2 to 5 cards. The first one you choose becomes the main walls. <strong>{chosenCount} chosen.</strong></p>
       <div className={styles.actions}>
         <button className="primary" onClick={onFinishLayout} disabled={chosenCount < 2}>Lay out scheme{chosenCount ? ` (${chosenCount})` : ''}</button>
-        <button className="pill" onClick={onCancelLayout}>Cancel</button>
+        <button className="text-link" onClick={onCancelLayout}>Cancel</button>
       </div>
     </div>
   )
@@ -65,7 +65,7 @@ function PileHead({ pile, title, headingId, count, place, onRename, onDelete, on
     <div className={styles.pileHead}>
       <form className={shared.rename} onSubmit={e => { e.preventDefault(); onRename(renaming); setRenaming(null) }}>
         <input aria-label="Pile name" value={renaming} autoFocus onChange={e => setRenaming(e.target.value)} onKeyDown={e => { if (e.key === 'Escape') { e.stopPropagation(); setRenaming(null) } }} />
-        <button type="submit" className="pill">Save name</button><button type="button" className="pill" onClick={() => setRenaming(null)}>Cancel</button>
+        <button type="submit" className="pill">Save name</button><button type="button" className="text-link" onClick={() => setRenaming(null)}>Cancel</button>
       </form>
     </div>
   )

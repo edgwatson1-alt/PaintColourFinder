@@ -75,7 +75,7 @@ function SchemeActions({ title, scheme, roles, saver, onExplore }) {
       {saver.active
         ? <><button className="pill" onClick={saver.updateActive}>Update saved scheme</button><button className="pill" onClick={saver.saveNew}>Save as new</button></>
         : <button className="pill" onClick={saver.saveNew}>Save scheme</button>}
-      <button className="pill" onClick={() => window.print()}>Print / Save as PDF</button>
+      <button className="text-link" onClick={() => window.print()}>Print / Save as PDF</button>
     </div>
   )
 }

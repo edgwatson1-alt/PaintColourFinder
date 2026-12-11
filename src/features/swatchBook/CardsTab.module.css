@@ -15,7 +15,7 @@
   min-height: 44px;
   padding: 0 14px;
   border: 1px solid var(--ink);
-  border-radius: 999px;
+  border-radius: 4px;
   background: #fff;
 }
 
@@ -23,9 +23,9 @@
 .pile { margin: 0 0 26px; }
 
 /* While a card is dragged, every pile shows where it can be dropped. */
-.dropTarget { margin: 0 -8px 18px; padding: 8px; border: 2px dashed transparent; border-radius: 14px; }
+.dropTarget { margin: 0 -8px 18px; padding: 8px; border: 2px dashed transparent; border-radius: 4px; }
 .dropTarget:has(.dragging) { border-color: var(--ink-soft); }
-.dropHere { padding: 18px 12px; border: 2px dashed var(--line); border-radius: 12px; text-align: center; }
+.dropHere { padding: 18px 12px; border: 2px dashed var(--line); border-radius: 4px; text-align: center; }
 
 .pileHead {
   display: flex;
@@ -89,7 +89,7 @@
   flex-direction: column;
   min-width: 0;
   border: 1px solid var(--ink);
-  border-radius: 10px;
+  border-radius: 4px;
   background: #fff;
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
@@ -147,7 +147,7 @@
   left: 8px;
   padding: 1px 9px;
   border: 1px solid var(--ink);
-  border-radius: 999px;
+  border-radius: 4px;
   background: var(--accent);
   color: #fff;
   font-size: 12px;
@@ -161,7 +161,7 @@
   min-height: 30px;
   padding: 3px 11px;
   border: 1px solid var(--ink);
-  border-radius: 999px;
+  border-radius: 4px;
   background: var(--card);
   color: var(--ink);
   font-size: 13px;

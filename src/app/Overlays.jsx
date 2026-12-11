@@ -10,7 +10,7 @@ export function CompareTray({ ids, onOpen, onClear }) {
       <div className={styles.trayPaints}>
         {ids.map(id => PAINTS_BY_ID.get(id)).filter(Boolean).map(p => <button key={p.id} style={{ background: p.hex }} onClick={() => onOpen(p)}>{p.name}<small>{p.brandName}</small></button>)}
       </div>
-      <button className="pill" onClick={onClear}>Clear</button>
+      <button className="text-link" onClick={onClear}>Clear</button>
     </aside>
   )
 }

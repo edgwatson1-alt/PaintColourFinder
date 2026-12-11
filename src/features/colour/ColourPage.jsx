@@ -37,7 +37,7 @@ function PaintGrid({ search, mainId, book, actions }) {
 }
 
 function NoMatches({ onClear }) {
-  return <div className="empty-small"><p>No colours match these filters.</p><button className="pill" onClick={onClear}>Clear filters</button></div>
+  return <div className="empty-small"><p>No colours match these filters.</p><button className="text-link" onClick={onClear}>Clear filters</button></div>
 }
 
 // The tip for this view, until the user has seen it: taking a card (search) or using the fan.
@@ -51,7 +51,7 @@ function ColourTip({ tips, view }) {
 // The page heading: step 1 of the wizard, or the Explore page on its own.
 function Heading({ standalone, onExample }) {
   if (standalone) return <div className={styles.heading}><h1>Explore colours</h1></div>
-  return <div className={styles.heading}><div><p className="eyebrow">Step 1</p><h1>A colour you like</h1></div><button className="pill" onClick={onExample}>See an example</button></div>
+  return <div className={styles.heading}><div><p className="eyebrow">Step 1</p><h1>A colour you like</h1></div><button className="text-link" onClick={onExample}>See an example</button></div>
 }
 
 // Step 1: find a colour you like, by searching or from the fan deck.

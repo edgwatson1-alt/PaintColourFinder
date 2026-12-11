@@ -17,7 +17,7 @@ export function Primer({ navigate, onStart, onExample }) {
 
         <div className={styles.actions}>
           <button className="primary" onClick={onStart}>Start</button>
-          <button className="pill" onClick={onExample}>See an example</button>
+          <button className="text-link" onClick={onExample}>See an example</button>
           <a href="#about" onClick={() => navigate('about')}>Learn more</a>
         </div>
         <p className="screen-note">Screen colours are indicative and will change in the light. As soon as you find colours you like, get physical samples to compare them in the actual light of the room.</p>

@@ -25,7 +25,7 @@
   min-width: 210px;
   padding: 6px;
   border: 1px solid var(--ink);
-  border-radius: 12px;
+  border-radius: 4px;
   background: var(--card);
   box-shadow: 0 4px 14px rgb(0 0 0 / 0.16);
 }

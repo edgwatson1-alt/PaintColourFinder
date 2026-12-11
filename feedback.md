@@ -22,7 +22,7 @@ Each is done one at a time, then committed and pushed. Ticked items are done, wi
    3. [x] **The bottom bar never covers content** (7.5). On the scheme page it hides the compass; add room underneath so nothing sits behind it.
    4. [x] **No pill badges** (6.4). "STEP 1", "SAVED IN THIS BROWSER" and the like become small grey labels.
    5. [x] **Hairline borders, no hard offset shadows** (6.1). 1px lines; drop the 3px solid shadows.
-   6. [ ] **Rectangular buttons** (6.2). 2–4px corners; secondary actions as underlined text links.
+   6. [x] **Rectangular buttons** (6.2). 2–4px corners; secondary actions as underlined text links.
    7. [ ] **A classic book serif for headings** (6.3). Sentence case, replacing Cooper Black.
    8. [ ] **No glyph icons; a wordmark logo** (6.9). Drop ⌕ ◔ ↻ ▲ from buttons; the logo becomes the name with a small drip mark.
    9. [ ] **One tip at a time, as a line of help text** (6.6, 7.4). Tip bubbles become one plain line under the heading.
