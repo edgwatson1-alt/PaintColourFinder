@@ -4,6 +4,7 @@ import './App.css'
 import { BRANDS, PAINTS } from './data/paints'
 import { WOOD_COLOURS } from './data/woods'
 import { nearest, labelDelta, relatedColours } from './colour/engine'
+import { nextShade } from './colour/shades'
 import { buildScheme, LIGHT } from './colour/scheme'
 import { shareSchemeToWhatsApp } from './share/schemeImage'
 import { removeAllAppData, readJSON, readText, removeKeys, writeJSON, writeText } from './storage'
@@ -275,7 +276,9 @@ function ColourPicker({ title, paints, extra, excludeIds = [], currentId, onPick
   )
 }
 
-function Swatch({ paint, selected = false, onOpen, size = 'medium', onCompare, onTake, compareLabel = 'Compare', taken = false }) {
+const FAMILY_ORDER = ['white', 'neutral', 'grey', 'blue', 'green', 'yellow', 'red', 'pink', 'dark']
+
+function Swatch({ paint, selected = false, onOpen, size = 'medium', onCompare, onTake, onShade, compareLabel = 'Compare', taken = false }) {
   if (!paint) return null
   return (
     <article className={`swatch swatch-${size}${selected ? ' selected' : ''}${taken ? ' taken' : ''}`}>
@@ -286,6 +289,10 @@ function Swatch({ paint, selected = false, onOpen, size = 'medium', onCompare, o
         <span>{paint.brandName || paint.brand} {paint.code}</span>
         {paint.undertone && <small>{paint.undertone.relative}, {paint.undertone.strength}</small>}
       </div>
+      {onShade && <div className="shade-steps" role="group" aria-label={`Shades of ${paint.name}`}>
+        <button type="button" onClick={() => onShade(paint, -1)} aria-label={`Shade darker than ${paint.name}`}><b aria-hidden="true">−</b> Shade darker</button>
+        <button type="button" onClick={() => onShade(paint, 1)} aria-label={`Shade lighter than ${paint.name}`}><b aria-hidden="true">+</b> Shade lighter</button>
+      </div>}
       <div className="swatch-actions">
         <button type="button" onClick={() => onOpen?.(paint)}>Details</button>
         <button type="button" onClick={() => onCompare?.(paint)}>{compareLabel}</button>
@@ -315,6 +322,13 @@ function App() {
   const [compare, setCompare] = useState([])
   const [expert, setExpert] = useState(false)
   const [confirmReset, setConfirmReset] = useState(false)
+  // Back to top: shown once you've scrolled a long way down the colours.
+  const [scrolledFar, setScrolledFar] = useState(false)
+  useEffect(() => {
+    const onScroll = () => setScrolledFar(window.scrollY > 900)
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
   // Phones show the Rework button above the colours.
   const narrow = useMediaQuery(PHONE_WIDTH_QUERY)
   const resetAllData = () => {
@@ -420,6 +434,12 @@ function App() {
   const openInspector = (paint) => {
     setInspector(paint)
   }
+  // One shade lighter (dir 1) or darker (dir -1), within the brands being browsed; opens its details.
+  const stepShade = (paint, dir) => {
+    const next = nextShade(brandsWithNames.filter(p => effectiveBrands.includes(p.brand)), paint, dir)
+    if (!next) { notify(`No ${dir > 0 ? 'lighter' : 'darker'} shade of ${paint.name} in your brands`); return }
+    setInspector(next)
+  }
 
   const choosePaint = (paint) => {
     setExample(false)
@@ -473,6 +493,8 @@ function App() {
       })
     }
     if (family !== 'all') list = list.filter(p => p.family === family)
+    // By family: families in the usual order, each running from light to dark like a colour strip.
+    if (sort === 'family') list = [...list].sort((a, b) => (FAMILY_ORDER.indexOf(a.family) - FAMILY_ORDER.indexOf(b.family)) || (b.lab[0] - a.lab[0]))
     if (sort === 'light') list = [...list].sort((a, b) => b.lab[0] - a.lab[0])
     if (sort === 'dark') list = [...list].sort((a, b) => a.lab[0] - b.lab[0])
     if (sort === 'brand') list = [...list].sort((a, b) => a.brandName.localeCompare(b.brandName))
@@ -761,7 +783,7 @@ function App() {
                 {main && <button onClick={() => setBrands([main.brand])}>Same brand only</button>}
               </div>
               <div className="filter-row">
-                <label>Sort <select value={sort} onChange={e => setSort(e.target.value)}><option value="family">By family</option><option value="light">Light to dark</option><option value="dark">Dark to light</option><option value="brand">By brand</option></select></label>
+                <label>Sort <select value={sort} onChange={e => setSort(e.target.value)}><option value="family">By family, light to dark</option><option value="light">Light to dark</option><option value="dark">Dark to light</option><option value="brand">By brand</option></select></label>
                 <button onClick={() => navigate('wall')}>Paint-shop colour wall</button>
               </div>
             </div>}
@@ -778,7 +800,7 @@ function App() {
             })()}
             {colourView === 'fan'
               ? <FanDeck paints={fanPaints} currentId={mainId} chooseLabel="See" onChoose={openInspector} />
-              : searchResults.length ? <div className="paint-grid">{searchResults.map(p => <Swatch key={p.id} paint={p} selected={p.id === mainId} onOpen={openInspector} onCompare={toggleCompare} onTake={toggleCard} taken={hasCard(book, p.id)} />)}</div> : <div className="empty-state"><p>No colours match these filters.</p><button onClick={() => { setQuery(''); setFamily('all'); setBrands(BRANDS.map(b => b.id)) }}>Clear filters</button></div>}
+              : searchResults.length ? <div className="paint-grid">{searchResults.map(p => <Swatch key={p.id} paint={p} selected={p.id === mainId} onOpen={openInspector} onCompare={toggleCompare} onTake={toggleCard} onShade={stepShade} taken={hasCard(book, p.id)} />)}</div> : <div className="empty-state"><p>No colours match these filters.</p><button onClick={() => { setQuery(''); setFamily('all'); setBrands(BRANDS.map(b => b.id)) }}>Clear filters</button></div>}
           </section>
         )}
 
@@ -1009,7 +1031,8 @@ function App() {
 
       {compare.length > 0 && <aside className="compare-tray"><div><strong>Compare tray</strong><span>{compare.length} of 4</span></div><div className="tray-paints">{compare.map(id => { const p = brandsWithNames.find(x => x.id === id); return p ? <button key={id} style={{ background: p.hex }} onClick={() => openInspector(p)}>{p.name}<small>{p.brandName}</small></button> : null })}</div>{compare.length > 0 && <button onClick={() => setCompare([])}>Clear</button>}</aside>}
 
-      {inspector && <aside className="inspector" ref={inspectorRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Colour inspector"><button className="close" onClick={() => setInspector(null)}>Close</button><h2>{inspector.name}</h2><p>{inspector.brandName || inspector.brand} {inspector.code}</p><div className="inspector-swatch" style={{ background: inspector.hex }}><button onClick={() => setFullScreen(inspector)}>Show full screen</button></div><dl><div><dt>Family</dt><dd>{inspector.family}</dd></div><div><dt>Undertone</dt><dd>{inspector.undertone?.family.replaceAll('-', ' ')}</dd></div><div><dt>Light level</dt><dd>{inspector.lab[0] >= 70 ? 'Light' : inspector.lab[0] >= 40 ? 'Mid' : 'Dark'}, L* {inspector.lab[0].toFixed(0)}</dd></div></dl><div className="inspector-actions"><button onClick={() => choosePaint(inspector)}>Use in scheme</button><button className="take-card" aria-pressed={hasCard(book, inspector.id)} onClick={e => toggleCard(inspector, e.currentTarget.closest('.inspector')?.querySelector('.inspector-swatch'))}>{hasCard(book, inspector.id) ? 'Put back' : 'Take a card'}</button><button onClick={() => setInspector({ ...inspector, similar: { same: nearest(brandsWithNames.filter(p => p.brand === inspector.brand && p.id !== inspector.id), inspector.lab, 4), other: nearest(brandsWithNames.filter(p => p.brand !== inspector.brand), inspector.lab, 4) } })}>Find similar</button><button onClick={() => navigator.clipboard?.writeText(`${inspector.name} (${inspector.brandName || inspector.brand}, ${inspector.code})`)}>Copy name</button></div>{inspector.similar && <div className="similar"><h3>Find similar</h3>{[['same', `From ${inspector.brandName || inspector.brand}`], ['other', 'From other brands']].map(([k, title]) => <section key={k} className="similar-group" aria-label={title}><h4>{title}</h4>{inspector.similar[k].length ? inspector.similar[k].map(p => <button key={p.id} onClick={() => openInspector(p)}><i className="bezel" style={{ '--swatch': p.hex }} />{p.name}<small>{p.brandName} · {labelDelta(p.delta)}</small></button>) : <p className="empty-small">No other colours.</p>}</section>)}</div>}<p className="screen-note">Similar on screen. Paints differ in pigment, depth and finish. Compare physical samples side by side.</p></aside>}
+      {route === 'colour' && scrolledFar && !inspector && <button className="back-to-top" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}><span aria-hidden="true">↑</span> Back to top</button>}
+      {inspector && <aside className="inspector" ref={inspectorRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Colour inspector"><button className="close" onClick={() => setInspector(null)}>Close</button><h2>{inspector.name}</h2><p>{inspector.brandName || inspector.brand} {inspector.code}</p><div className="inspector-swatch" style={{ background: inspector.hex }}><button onClick={() => setFullScreen(inspector)}>Show full screen</button></div><div className="shade-steps inspector-shades" role="group" aria-label="Shades"><button type="button" onClick={() => stepShade(inspector, -1)}><b aria-hidden="true">−</b> Shade darker</button><button type="button" onClick={() => stepShade(inspector, 1)}><b aria-hidden="true">+</b> Shade lighter</button></div><dl><div><dt>Family</dt><dd>{inspector.family}</dd></div><div><dt>Undertone</dt><dd>{inspector.undertone?.family.replaceAll('-', ' ')}</dd></div><div><dt>Light level</dt><dd>{inspector.lab[0] >= 70 ? 'Light' : inspector.lab[0] >= 40 ? 'Mid' : 'Dark'}, L* {inspector.lab[0].toFixed(0)}</dd></div></dl><div className="inspector-actions"><button onClick={() => choosePaint(inspector)}>Use in scheme</button><button className="take-card" aria-pressed={hasCard(book, inspector.id)} onClick={e => toggleCard(inspector, e.currentTarget.closest('.inspector')?.querySelector('.inspector-swatch'))}>{hasCard(book, inspector.id) ? 'Put back' : 'Take a card'}</button><button onClick={() => setInspector({ ...inspector, similar: { same: nearest(brandsWithNames.filter(p => p.brand === inspector.brand && p.id !== inspector.id), inspector.lab, 4), other: nearest(brandsWithNames.filter(p => p.brand !== inspector.brand), inspector.lab, 4) } })}>Find similar</button><button onClick={() => navigator.clipboard?.writeText(`${inspector.name} (${inspector.brandName || inspector.brand}, ${inspector.code})`)}>Copy name</button></div>{inspector.similar && <div className="similar"><h3>Find similar</h3>{[['same', `From ${inspector.brandName || inspector.brand}`], ['other', 'From other brands']].map(([k, title]) => <section key={k} className="similar-group" aria-label={title}><h4>{title}</h4>{inspector.similar[k].length ? inspector.similar[k].map(p => <button key={p.id} onClick={() => openInspector(p)}><i className="bezel" style={{ '--swatch': p.hex }} />{p.name}<small>{p.brandName} · {labelDelta(p.delta)}</small></button>) : <p className="empty-small">No other colours.</p>}</section>)}</div>}<p className="screen-note">Similar on screen. Paints differ in pigment, depth and finish. Compare physical samples side by side.</p></aside>}
 
       {picker && <ColourPicker title={picker.title} paints={shopPaints} extra={picker.extra} excludeIds={picker.excludeIds} currentId={picker.currentId} onPick={picker.onPick} onClose={() => setPicker(null)} view={colourView} setView={setColourView} />}
       {fullScreen && <div className="fullscreen" style={{ background: fullScreen.hex }} onClick={() => setFullScreen(null)}><button>{fullScreen.name} — {fullScreen.brandName || fullScreen.brand}</button></div>}

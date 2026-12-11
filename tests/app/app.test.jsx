@@ -1491,3 +1491,29 @@ describe('printing', () => {
     expect(sheet).toHaveTextContent('Hague Blue')
   })
 })
+
+describe('shades and sorting', () => {
+  test('Shade lighter on a card opens the next lighter shade, and the details panel can keep stepping', async () => {
+    const { user } = renderApp()
+    await user.type(screen.getByLabelText('Search by name or number'), 'Hague')
+    await user.click(screen.getAllByRole('button', { name: 'Shade lighter than Hague Blue' })[0])
+    const panel = screen.getByRole('dialog', { name: 'Colour inspector' })
+    const name = within(panel).getByRole('heading', { level: 2 }).textContent
+    expect(name).not.toBe('Hague Blue')
+    const first = PAINTS.find(p => p.name === name)
+    expect(first.lab[0]).toBeGreaterThan(PAINTS.find(p => p.id === 'farrow-ball-hague-blue').lab[0])
+    await user.click(within(panel).getByRole('button', { name: /Shade darker/ }))
+    const back = PAINTS.find(p => p.name === within(panel).getByRole('heading', { level: 2 }).textContent)
+    expect(back.lab[0]).toBeLessThan(first.lab[0])
+  })
+
+  test('by family, each family runs light to dark', async () => {
+    const { user, container } = renderApp()
+    await user.click(screen.getByRole('button', { name: 'blue'.replace(/^./, c => c.toUpperCase()) }))
+    const names = [...container.querySelectorAll('.paint-grid .swatch-caption strong')].map(e => e.textContent)
+    const blues = PAINTS.filter(p => p.family === 'blue')
+    const L = names.map(n => blues.find(p => p.name === n)?.lab[0]).filter(v => v !== undefined)
+    expect(L.length).toBeGreaterThan(3)
+    for (let i = 1; i < L.length; i++) expect(L[i]).toBeLessThanOrEqual(L[i - 1])
+  })
+})
