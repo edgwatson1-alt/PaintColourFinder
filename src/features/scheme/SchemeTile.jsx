@@ -25,13 +25,13 @@ function LockButton({ role, locked, onToggle }) {
 
 // What tapping a tile offers: change the colour, a shade lighter or darker, or keep it.
 // Each choice closes the list; so does Escape (handled by the tile).
-function TileChoices({ name, locked, hasPaint, on, onClose }) {
+function TileChoices({ name, locked, canShade, on, onClose }) {
   const choose = (action) => () => { onClose(); action() }
   return (
     <div className={styles.choices} role="group" aria-label={`Choices for ${name}`}>
       <button type="button" onClick={choose(on.swap)}>Change colour</button>
-      {hasPaint && <button type="button" onClick={choose(() => on.shade(1))} aria-label={`Shade lighter for ${name}`}>Lighter</button>}
-      {hasPaint && <button type="button" onClick={choose(() => on.shade(-1))} aria-label={`Shade darker for ${name}`}>Darker</button>}
+      {canShade && <button type="button" onClick={choose(() => on.shade(1))} aria-label={`Shade lighter for ${name}`}>Lighter</button>}
+      {canShade && <button type="button" onClick={choose(() => on.shade(-1))} aria-label={`Shade darker for ${name}`}>Darker</button>}
       <button type="button" onClick={choose(on.toggleLock)}>{locked ? 'Let it change' : 'Keep this one'}</button>
     </div>
   )
@@ -53,6 +53,8 @@ export function SchemeTile({ role, paint, why, dragging, oldHex, on }) {
   }, [choosing])
   const name = role.bar.toLowerCase()
   const locked = !!why.locked
+  // Any colour can be tuned or shaded, painted or not (e.g. window frames); only the floor is left as it is.
+  const tunable = !!paint.lab && role.key !== 'floor'
   const closeOnEscape = (e) => { if (choosing && e.key === 'Escape') { e.stopPropagation(); setChoosing(false) } }
   return (
     <div ref={ref} onKeyDown={closeOnEscape} data-role={role.key} data-brand={paint.brand || ''} className={cx(styles.tile, dragging && styles.dragging, oldHex && styles.justDropped)} style={{ background: paint.hex }}>
@@ -61,10 +63,10 @@ export function SchemeTile({ role, paint, why, dragging, oldHex, on }) {
         aria-label={`${role.bar}: ${paint.name}${paint.brandName ? ` by ${paint.brandName}` : ''}. Change, shade or keep`}>
         <span>{role.bar}</span><strong title={paint.name}>{paint.name}</strong>{paint.brandName && <small className={styles.brand}>{paint.brandName}</small>}
       </button>
-      {paint.id && <button className={styles.tune} onClick={on.tune} aria-label={`Tune ${name} colour`} title="Lighter, darker, warmer or cooler">
+      {tunable && <button className={styles.tune} onClick={on.tune} aria-label={`Tune ${name} colour`} title="Lighter, darker, warmer or cooler">
         <TuneIcon /><span>Tune</span>
       </button>}
-      {choosing && <TileChoices name={name} locked={locked} hasPaint={!!paint.id} on={on} onClose={() => setChoosing(false)} />}
+      {choosing && <TileChoices name={name} locked={locked} canShade={tunable} on={on} onClose={() => setChoosing(false)} />}
       {paint.id && <button className={styles.preview} onClick={on.preview} aria-label={`Preview ${paint.name}`} title="See this colour's details">Preview</button>}
       <div className={styles.tools}>
         <button className={styles.handle} aria-label={`Move ${name}`} title="Drag to move, or use the arrow keys"

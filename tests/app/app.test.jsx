@@ -1691,3 +1691,19 @@ describe("what's new", () => {
     expect(screen.getByRole('contentinfo')).toHaveTextContent(`Version ${versions[0].split(' ')[1]}`)
   })
 })
+
+describe('tuning windows and woodwork', () => {
+  test('windows and woodwork have Tune like any other colour; the floor does not', () => {
+    renderApp({ hash: '#scheme', mainId: 'farrow-ball-hague-blue' })
+    expect(screen.getByRole('button', { name: 'Tune windows colour' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Tune woodwork colour' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Tune floor colour' })).toBeNull()
+  })
+
+  test('tuning the window frames opens the tuner on them', async () => {
+    const { user } = renderApp({ hash: '#scheme', mainId: 'farrow-ball-hague-blue' })
+    await user.click(screen.getByRole('button', { name: 'Tune windows colour' }))
+    const tuner = screen.getByRole('dialog', { name: 'Tune windows' })
+    expect(within(tuner).getByRole('status')).toHaveTextContent('White window frames')
+  })
+})
