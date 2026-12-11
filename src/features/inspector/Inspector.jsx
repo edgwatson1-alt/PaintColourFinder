@@ -2,6 +2,7 @@ import { useMemo, useRef, useState } from 'react'
 import { labelDelta, nearest } from '../../domain/colour/engine.js'
 import { CATALOGUE, lightLevel, paintLabel } from '../../domain/paints/catalogue.js'
 import { TuneIcon } from '../../ui/icons.jsx'
+import { TechnicalInfo } from './TechnicalInfo.jsx'
 import { useDialogFocus } from '../../ui/useDialogFocus.js'
 import { cx } from '../../ui/cx.js'
 import styles from './Inspector.module.css'
@@ -46,6 +47,7 @@ export function Inspector({ paint, active, taken, onClose, onOpen, onTune, onFul
         <div><dt>Undertone</dt><dd>{paint.undertone?.family.replaceAll('-', ' ')}</dd></div>
         <div><dt>Light level</dt><dd>{lightLevel(paint)}</dd></div>
       </dl>
+      <TechnicalInfo key={paint.id} paint={paint} />
       <div className={styles.actions}>
         <button className="primary" onClick={() => onUse(paint)}>Use in scheme</button>
         <button className={cx('pill', 'take-card')} aria-pressed={taken} onClick={() => onTake(paint, swatchRef.current)}>{taken ? 'Put back' : 'Take a card'}</button>

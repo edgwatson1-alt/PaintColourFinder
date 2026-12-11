@@ -1,0 +1,30 @@
+.technical { margin: 12px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+
+.technical summary { min-height: 44px; padding: 12px 0; font-weight: 700; cursor: pointer; }
+
+.technical dl { display: grid; gap: 4px; margin: 0 0 10px; }
+
+.technical .row {
+  display: grid;
+  grid-template-columns: 64px 1fr auto;
+  align-items: center;
+  gap: 10px;
+}
+
+.technical dt { color: var(--ink-soft); font-size: 13px; font-weight: 700; }
+.technical dd { margin: 0; font: 15px ui-monospace, "SF Mono", Consolas, monospace; }
+
+.technical dl button {
+  min-height: 36px;
+  padding: 0 12px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.foot { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.foot span { color: var(--ink-soft); font-size: 13px; }
+.small { margin: 8px 0 12px; color: var(--ink-soft); font-size: 12px; }
