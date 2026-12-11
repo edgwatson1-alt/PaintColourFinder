@@ -135,7 +135,7 @@ describe('full journey', () => {
 
     await user.type(screen.getByLabelText('Search by name or number'), 'Hague')
     await user.click(screen.getByRole('button', { name: HAGUE }))
-    await user.click(screen.getByRole('button', { name: 'Use this colour' }))
+    await user.click(screen.getByRole('button', { name: 'Use in scheme' }))
 
     expect(heading('Your room')).toBeInTheDocument()
     expect(screen.getByText('Question 1 of 3')).toBeInTheDocument()
@@ -169,7 +169,7 @@ describe('full journey', () => {
     const { user, unmount } = renderApp()
     await user.type(screen.getByLabelText('Search by name or number'), 'Hague')
     await user.click(screen.getByRole('button', { name: HAGUE }))
-    await user.click(screen.getByRole('button', { name: 'Use this colour' }))
+    await user.click(screen.getByRole('button', { name: 'Use in scheme' }))
     await toQuestion(user, /main window face/)
     await user.click(screen.getByRole('radio', { name: 'South-facing' }))
     unmount()
@@ -341,7 +341,7 @@ describe('swapping scheme colours', () => {
     await goStep(user, /Colour/)
     await user.type(screen.getByLabelText('Search by name or number'), 'Red 03')
     await user.click(screen.getByRole('button', { name: /Details for Red 03/ }))
-    await user.click(screen.getByRole('button', { name: 'Use this colour' }))
+    await user.click(screen.getByRole('button', { name: 'Use in scheme' }))
     await user.click(within(progress()).getByRole('button', { name: /Scheme/ }))
     expect([...container.querySelectorAll('.scheme-bar .scheme-tile')][4].querySelector('strong').textContent).not.toBe(swapped)
   })

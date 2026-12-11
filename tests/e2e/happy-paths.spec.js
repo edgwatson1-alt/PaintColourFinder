@@ -22,7 +22,7 @@ test('primer, search, room, scheme and Explore More Colours happy path', async (
   await page.getByLabel('Search by name or number').fill('Hague')
   await expect(page.getByText('Hague Blue', { exact: true }).first()).toBeVisible()
   await page.getByRole('button', { name: 'Details for Hague Blue, Farrow & Ball' }).click()
-  await page.getByRole('button', { name: 'Use this colour' }).click()
+  await page.getByRole('button', { name: 'Use in scheme' }).click()
 
   await expect(page.getByRole('heading', { name: 'Your room' })).toBeVisible()
   await page.getByRole('group', { name: 'Room type' }).getByRole('button', { name: 'Living room' }).click()
