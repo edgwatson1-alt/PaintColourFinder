@@ -2,7 +2,7 @@ import { CogIcon, DripIcon } from '../ui/icons.jsx'
 import styles from './TopBar.module.css'
 
 function BrandButton({ navigate }) {
-  return <button className={styles.brand} onClick={() => navigate('colour')} aria-label="Paint Colour Finder, home"><DripIcon /><span>Paint Colour Finder</span></button>
+  return <button className={styles.brand} onClick={() => navigate('colour')} aria-label="Paint Colour Finder, home"><DripIcon /><span className={styles.wordmark}><span>Paint</span> <span>Colour</span> <span>Finder</span></span></button>
 }
 
 // The header: Explore (the fan deck and search on their own), Swatches, About and Settings.

@@ -36,7 +36,7 @@ Each is done one at a time, then committed and pushed. Ticked items are done, wi
 
 ## Later replies in the same email thread (11 Dec 2026, 17:45–18:56)
 
-10. [ ] **More replies to the feedback email.** One commit each, in this order:
+10. [x] **More replies to the feedback email.** One commit each, in this order:
    1. [x] **Version numbers and "What's new?"** Raise the version by 0.01 with every change (1.99 → 2.00). Settings gets a "What's new?" section with a scrollable list of versions.
    2. [x] **Remove the 60-30-10 note.** Take "This is a 60-30-10 proportion guide. It is a convention, not an empirical rule." off the scheme page and anywhere else it appears.
    3. [x] **Footer wording.** "Data notice: …" becomes "Practical tip: screen colours are indicative, once you find colours you like, get the real samples and try them in the room, to see how they react to the light. This web app was developed using AI software development tools."
@@ -48,4 +48,4 @@ Each is done one at a time, then committed and pushed. Ticked items are done, wi
    9. [x] **Clicking the page closes the colour details sidebar** on desktop, giving the page full focus.
    10. [x] **Pages with the fan deck start at the fan.** Scroll so the fan is in view when the page opens.
    11. [x] **Find similar scrolls into view.** Show as much of the similar colours as possible.
-   12. [ ] **A better phone logo.** The same drip, with the words stacked neatly beside it.
+   12. [x] **A better phone logo.** The same drip, with the words stacked neatly beside it.
