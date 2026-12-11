@@ -1,0 +1,157 @@
+Abstract Art|#396A88|13|current
+Afternoon Tea|#DED2C3|65.6|current
+Aftershow|#595C64|10.7|current
+Almond Cream|#E6DBC9|71.7|current
+Always Orchid|#B0908C|31.1|current
+Antique Cream|#E8E1D2|75.7|current
+Beige White|#EAE4D8|77.9|current
+Best China|#EEEFEA|85.9|current
+Blue Glaze|#BAC7D0|55.8|current
+Blue Gravel|#969CA4|32.9|current
+Botanical Extract|#E2EAE3|80.6|current
+Botany Bay|#6A8886|22.4|current
+Bright Bluejay|#47669E|13.3|current
+Button Box|#648186|20.1|current
+Calligraphy|#757572|17.7|current
+Candy Clay|#BF8878|30|current
+Canvas White|#F1EFE6|86.1|current
+Ceramic Kiln|#B06458|19|current
+Chalky White|#E9EBE9|82.6|current
+Chocolate|#8E7F74|22.2|current
+City Break|#7B8082|21.3|current
+Clay Like|#D5D0C9|63.5|current
+Clay White|#E9EBED|82.9|current
+Clean Slate|#C5C6CA|56.5|current
+Cloud Burst|#C7C3C1|55|current
+Collage|#4D6C66|13.3|current
+Collectors White|#F4F0E0|86.9|current
+Copper|#CE9C76|38.2|current
+Cotton Cloth|#E7E8E4|80.3|current
+Craft Fair|#9FAD9B|39.6|current
+Cream White|#F4EEE1|85.8|current
+Creme de la Rose|#F0E6E4|80.7|current
+Crimson Fox|#A45849|15.4|current
+Cross Stitch|#BD9A97|36.2|current
+Curiosity|#94A8AA|37.2|current
+Dark Grey|#747D80|19.9|current
+Dash Of Nutmeg|#D5D0C9|63.5|current
+Drawing Board|#C5BAAE|50|current
+Duck Egg|#9BB7BD|44.5|current
+Early Dawn|#E0E0DC|74.3|current
+East Village|#CDC1B4|54.4|current
+Egyptian Sand|#ECCCA0|63.6|current
+Emerald Vision|#21645D|10.2|current
+Endeavour|#435C64|9.8|current
+Entice|#BCB1A5|44.9|current
+Evergreen Echo|#8B927D|27.5|current
+Fairy Dust|#EED5DD|71|current
+Family Tree|#6F796B|18.1|current
+Fawn|#D7C7B6|58.7|current
+Feeling Free|#8EA2B2|34.8|current
+Fresh Coconut|#ECECE9|83.7|current
+Gallery Wall|#EBECEB|83.7|current
+Gentle Hush|#CDC8BC|57.9|current
+Genuine|#4A646D|11.7|current
+Granite Dust|#A6A6A4|38.1|current
+Granite Top|#696C6E|14.9|current
+Grape Escape|#7E6668|14.9|current
+Grey Putty|#C8C6BD|56.3|current
+Happy Daze|#FFDF85|75.7|current
+Hare|#CABBB4|51.4|current
+Indulgence|#536C7D|14|current
+Ivory Cream|#F5E8D4|81.9|current
+Ivy Grey|#77938E|26.7|current
+Jet Black|#393939|4.1|current
+Le Petit Palais|#DEBAB7|54.1|current
+Leatherbound|#514A4D|7.2|current
+Light Fern|#B5B09A|43.2|current
+Linen Blend|#D2C8BF|58.8|current
+Linen Cupboard|#C7C3C1|55|current
+Made With Love|#A96C76|20.5|current
+Magnolia|#F4E4CE|79.2|current
+Marble Top|#BDC7C4|55.7|current
+Market Day|#C3AEA3|44.5|current
+Mellow Sage|#B9C0B0|51.1|current
+Memory Lane|#A6A6A4|38.1|current
+Mid Grey|#8D96A0|30|current
+Midnight Navy|#3B4A5B|6.6|current
+Milk Bottle|#F1F4E9|89.3|current
+Milk White|#F2F4EC|89.6|current
+Millionaire|#B7946D|32.4|current
+Moonlight Bay|#CFDFEC|72.1|current
+Mulberry Mist|#D1C6C7|58.1|current
+Music Box|#D9CCCC|62.3|current
+Mustard Jar|#E7BD67|54.4|current
+Needles  Pins|#C0C4C3|54.6|current
+Neighbourhood|#BDBDB9|50.7|current
+New Chapter|#EBDFCF|74.9|current
+One of a Kind|#B19386|31.9|current
+Organic Cloth|#E7E1DB|76|current
+Overjoyed|#D3A764|42.4|current
+Pacific Oyster|#CACDCC|60.6|current
+Pale Gold|#F8D5A7|70.3|current
+Palm Springs|#00878C|19.2|current
+Pashmina|#E0CECC|64.3|current
+Pewter|#9CA2A7|35.7|current
+Picnic Basket|#B9A594|39.4|current
+Poetry|#D4D4C1|64.9|current
+Potted History|#A0958A|30.8|current
+Powder Blue|#B0CFE6|59.6|current
+Powdered Clay|#CEA89C|43.5|current
+Printworks|#4D5961|9.6|current
+Pure Brilliant White|#F3F3ED|89.3|current
+Quarried Stone|#918C89|26.6|current
+Quiet Space|#E4DED8|73.7|current
+Quiet Time|#DEDDDE|72.5|current
+Raspberry Souffle|#D1B7BD|51.1|current
+Rebel|#393939|4.1|current
+Recipe Book|#DAD3C8|65.7|current
+Reframed|#CEC3B2|55.4|current
+Rhubarb Rose|#B57378|23.4|current
+Rose Gold|#C99892|36.9|current
+Runaway|#627787|17.5|current
+Rustic Twine|#C5A887|41.6|current
+Saddle Stitch|#A77E65|24.1|current
+Sail White|#EEEBE5|83.3|current
+Salt Spray|#CCCDC9|60.7|current
+Scrapbook|#90AEB9|39.7|current
+Seldom Seen|#E4E7E2|79.1|current
+Sewing Bee|#D2B88F|50|current
+Simply Duck Egg|#94A8AA|37.2|current
+Sketch Pad|#D4D6D6|66.9|current
+Snowfall|#DED9D0|69.7|current
+Soaring Dove|#E3E1DB|75.3|current
+Soft Blossom|#CBC6CA|57.3|current
+Soft Cream|#FCE3C6|79.7|current
+Soft Duck Egg|#B3CEC5|57.8|current
+Soft Grey|#BCBAB9|49.3|current
+Soft Linen|#F8F3E0|89.4|current
+Soft Scribbles|#D3D0CB|63.3|current
+Soft Steel|#DCDFE1|73.4|current
+Soft Wave|#BBC9CC|56.7|current
+Softly Does It|#EBE2E1|77.5|current
+Sophistication|#CFD1D1|63.5|current
+Sow Good|#B9C0B0|51.1|current
+Spice Rack|#C5D0BE|60.7|current
+Splash Of Pepper|#DCDFE1|73.4|current
+Spotlight|#DDDAD9|70.5|current
+Stepping Stone|#AAC5C5|52.5|current
+Striking|#C8B290|46.1|current
+Sugar Bowl|#DADAD5|69.9|current
+Sunrise|#FFE6AB|80.8|current
+Swan Feather|#F1ECE1|84.1|current
+Taupe|#C3B0A0|45.2|current
+Teal|#4B8394|19.9|current
+Tin Bath|#707377|17|current
+Toasted Almond|#D9C8B8|59.5|current
+Vintage Crush|#B7A49F|39.1|current
+Watermark|#CAD6D7|65.6|current
+Wheatgrass|#DED2C3|65.6|current
+White Pepper|#DACEC2|62.9|current
+White|#FFFFFF|100|current
+Willow Breeze|#CFD6D0|65.9|current
+Woodland Wanderer|#535F55|10.7|current
+Work of Art|#525859|9.5|current
+Woven Calico|#EDEDE5|84.2|current
+Writing Paper|#E4E7E2|79.1|current
+Yarn|#CCA54F|40.3|current

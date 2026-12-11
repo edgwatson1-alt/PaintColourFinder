@@ -1,0 +1,195 @@
+Abstract Art|#396A88
+Afternoon Tea|#DED2C3
+Aftershow|#595C64
+Almond Cream|#E6DBC9
+Always Orchid|#B0908C
+Anthracite|#494D52
+Antique Cream|#E8E1D2
+Bay Tree|#A8AE99
+Beige White|#EAE4D8
+Best China|#EEEFEA
+Bitter Chocolate|#61554F
+Black|#393939
+Blue Glaze|#BAC7D0
+Blue Gravel|#969CA4
+Botanical Extract|#E2EAE3
+Botany Bay|#6A8886
+Brick Red|#925C4F
+Bright Bluejay|#47669E
+Button Box|#648186
+Calligraphy|#757572
+Candy Clay|#BF8878
+Canvas White|#F1EFE6
+Ceramic Kiln|#B06458
+Chalk Hill|#E6E1D6
+Chalky White|#E9EBE9
+Chestnut Brown|#5C443E
+Chocolate|#8E7F74
+City Break|#7B8082
+Classic Burgundy|#733539
+Clay Like|#D5D0C9
+Clay White|#E9EBED
+Clean Slate|#C5C6CA
+Cloud Burst|#C7C3C1
+Cloudy Day|#B7BCB7
+Collage|#4D6C66
+Collector's White|#F4F0E0
+Copper|#CE9C76
+Cornish Cream|#F5E8C5
+Cotton Belt|#F0EFE1
+Cotton Cloth|#E7E8E4
+Country Stone|#DFD0BC
+Craft Fair|#9FAD9B
+Cream White|#F4EEE1
+Crème de la Rose|#F0E6E4
+Crimson Fox|#A45849
+Cross Stitch|#BD9A97
+Curiosity|#94A8AA
+Dark Grey|#747D80
+Dark Stone|#9C9181
+Dash Of Nutmeg|#D5D0C9
+Drawing Board|#C5BAAE
+Duck Egg|#9BB7BD
+Early Dawn|#E0E0DC
+East Village|#CDC1B4
+Egyptian Sand|#ECCCA0
+Emerald Vision|#21645D
+Endeavour|#435C64
+Entice|#BCB1A5
+Evergreen Echo|#8B927D
+Fairy Dust|#EED5DD
+Family Tree|#6F796B
+Fawn|#D7C7B6
+Feeling Free|#8EA2B2
+Fern Canopy|#717A6F
+French Grey|#AFA692
+Fresh Coconut|#ECECE9
+Gallery Wall|#EBECEB
+Gentle Blue|#9BB7BD
+Gentle Hush|#CDC8BC
+Genuine|#4A646D
+Granite Dust|#A6A6A4
+Granite Top|#696C6E
+Grape Escape|#7E6668
+Gravel|#C7C3C1
+Grey Putty|#C8C6BD
+Happy Daze|#FFDF85
+Hare|#CABBB4
+Indulgence|#536C7D
+Ivory Cream|#F5E8D4
+Ivory Stone|#F0E2CB
+Ivy Grey|#77938E
+Jet Black|#393939
+Le Petit Palais|#DEBAB7
+Leatherbound|#514A4D
+Light Cream|#F2DABE
+Light Fern|#B5B09A
+Light Grey|#C1C0BA
+Linen Blend|#D2C8BF
+Linen Cupboard|#C7C3C1
+Made With Love|#A96C76
+Magnolia|#F4E4CE
+Marble Top|#BDC7C4
+Market Day|#C3AEA3
+Mellow Sage|#B9C0B0
+Memory Lane|#A6A6A4
+Mid Grey|#8D96A0
+Mid Stone|#BFAD96
+Midnight Navy|#3B4A5B
+Milk Bottle|#F1F4E9
+Milk White|#F2F4EC
+Millionaire|#B7946D
+Moonlight Bay|#CFDFEC
+Morning Sky|#B0C3D5
+Mulberry Mist|#D1C6C7
+Music Box|#D9CCCC
+Mustard Jar|#E7BD67
+Needles & Pins|#C0C4C3
+Neighbourhood|#BDBDB9
+New Chapter|#EBDFCF
+Olive|#8C907F
+One of a Kind|#B19386
+Organic Cloth|#E7E1DB
+Overjoyed|#D3A764
+Oxford Blue|#2F4C6C
+Pacific Oyster|#CACDCC
+Pale Gold|#F8D5A7
+Palm Springs|#00878C
+Pashmina|#E0CECC
+Peek-a-boo Blue|#4697C9
+Pewter|#9CA2A7
+Picnic Basket|#B9A594
+Pillar Box Red|#A8413C
+Plymouth Grey|#BDB8B2
+Poetry|#D4D4C1
+Potted History|#A0958A
+Powder Blue|#B0CFE6
+Powdered Clay|#CEA89C
+Printworks|#4D5961
+Pure Brilliant White|#F3F3ED
+Quarried Stone|#918C89
+Quiet Space|#E4DED8
+Quiet Time|#DEDDDE
+Racing Green|#3E4945
+Raspberry Souffle|#D1B7BD
+Rebel|#393939
+Recipe Book|#DAD3C8
+Reframed|#CEC3B2
+Rhubarb Rose|#B57378
+Rose Gold|#C99892
+Runaway|#627787
+Rustic Twine|#C5A887
+Saddle Stitch|#A77E65
+Sail White|#EEEBE5
+Salt Spray|#CCCDC9
+Sandblast|#E2D6C5
+Sandstone|#DBCAB5
+Scrapbook|#90AEB9
+Seclusion|#6B7376
+Seldom Seen|#E4E7E2
+Sewing Bee|#D2B88F
+Silver Blue|#8F9CAF
+Simply Duck Egg|#94A8AA
+Sketch Pad|#D4D6D6
+Slate Grey|#657175
+Smokey Grey|#5C5F60
+Snowfall|#DED9D0
+Soaring Dove|#E3E1DB
+Soft Blossom|#CBC6CA
+Soft Cream|#FCE3C6
+Soft Duck Egg|#B3CEC5
+Soft Grey|#BCBAB9
+Soft Linen|#F8F3E0
+Soft Scribbles|#D3D0CB
+Soft Steel|#DCDFE1
+Soft Wave|#BBC9CC
+Softly Does It|#EBE2E1
+Somerset Pink|#F6E5E5
+Sophistication|#CFD1D1
+Sow Good|#B9C0B0
+Spice Rack|#C5D0BE
+Splash Of Pepper|#DCDFE1
+Spotlight|#DDDAD9
+Stepping Stone|#AAC5C5
+Striking|#C8B290
+Sugar Bowl|#DADAD5
+Sunrise|#FFE6AB
+Swan Feather|#F1ECE1
+Taupe|#C3B0A0
+Teal|#4B8394
+Terracotta|#A85A53
+Tin Bath|#707377
+Toasted Almond|#D9C8B8
+Vermont Grey|#7B818C
+Vintage Crush|#B7A49F
+Vintage Pink|#BD9A97
+Watermark|#CAD6D7
+Wheatgrass|#DED2C3
+White Pepper|#DACEC2
+White|#FFFFFF
+Willow Breeze|#CFD6D0
+Woodland Wanderer|#535F55
+Work of Art|#525859
+Woven Calico|#EDEDE5
+Writing Paper|#E4E7E2
+Yarn|#CCA54F
