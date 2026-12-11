@@ -1,0 +1,21 @@
+/* Tick-box chips, used for brands. A chip looks ticked with the checked class. */
+.chips {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.chips legend { margin-bottom: 5px; font-weight: bold; }
+
+.chips label {
+  display: inline-block;
+  min-height: 44px;
+  margin: 0 4px 4px 0;
+  padding: 8px 12px;
+  border: 2px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+}
+
+.chips .checked { border-color: var(--ink); background: var(--sage); }
+.chips input { margin-right: 5px; }

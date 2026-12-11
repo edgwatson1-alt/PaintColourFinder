@@ -1,0 +1,141 @@
+.page {
+  margin: 8px 0 24px;
+  padding: 24px clamp(14px, 3vw, 32px) 32px;
+}
+
+.page h1 { font-size: clamp(30px, 4.5vw, 44px); }
+.page h2 { font-family: "Iowan Old Style", Georgia, serif; font-size: 20px; }
+.page button:focus-visible { outline: 3px solid var(--tomato); outline-offset: 3px; }
+.page > :global(.tip) { margin-top: 18px; font-size: 14px; }
+
+/* Buttons on this page press in when tapped. */
+.example button, .actions button, .removed button {
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.12s ease;
+}
+
+:is(.example, .actions, .removed) button:not(:global(.primary), [aria-pressed="true"]):hover { background: #fff6dd; }
+:is(.example, .actions, .removed) button:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+
+.example {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 16px;
+}
+
+.example button { padding: 0 18px; box-shadow: 3px 3px 0 var(--ink); }
+.example button[aria-pressed="true"] { background: var(--ink); color: var(--card); }
+.brandMode { display: inline-flex; }
+
+/* The compass and what the room's light does to colour. */
+.light {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 28px;
+  margin-bottom: 30px;
+  padding: 18px 22px;
+  border: 2px solid var(--ink);
+  border-radius: 22px;
+  background: var(--card);
+  box-shadow: 5px 5px 0 var(--ink);
+}
+
+.lightText { flex: 1 1 280px; }
+.lightText h2 { margin: 0 0 6px; }
+.note { max-width: 60ch; margin: 0 0 12px; color: var(--ink-soft); line-height: 1.55; }
+.note strong { color: var(--ink); }
+
+.roomType {
+  display: inline-block;
+  margin: 0 0 12px;
+  padding: 2px 12px;
+  border-radius: 999px;
+  background: var(--sage);
+  font-size: 14px;
+}
+
+/* The cards, side by side in a tray. */
+.bar {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 14px;
+  min-height: 300px;
+  padding: 18px 18px 20px;
+  border: 2px solid var(--ink);
+  border-radius: 26px;
+  background: #efe6d6;
+  box-shadow: 5px 5px 0 var(--ink);
+}
+
+.removed {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 22px;
+  color: var(--ink-soft);
+}
+
+.removed button { min-height: 36px; padding: 0 18px; border-style: dashed; }
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 18px 0 16px;
+}
+
+.whatsApp { display: none; }
+
+/* Wide screens: the page breaks out of the 960px column so seven cards fit. */
+@media (min-width: 1001px) {
+  .page {
+    --page-w: min(1240px, calc(100vw - 48px));
+    width: var(--page-w);
+    margin-left: calc((100% - var(--page-w)) / 2);
+  }
+
+  .bar { min-height: 360px; }
+}
+
+@media (min-width: 601px) and (max-width: 1000px) {
+  .bar { grid-auto-flow: row; grid-template-columns: repeat(4, minmax(0, 1fr)); min-height: 0; }
+}
+
+/* Phones: Rework and the colours come first; the light panel follows them. */
+@media (max-width: 600px) {
+  .page { display: flex; flex-direction: column; margin: 0 -12px; padding-bottom: 72px; }
+  .page > * { order: 3; }
+  .page > :is(h1, .example, .rework) { order: 0; }
+  .page > :is(.bar, .firstTip) { order: 1; }
+  .page > .light { order: 2; margin-top: 14px; }
+  .page > :is(:global(.eyebrow), :global(.back-button)) { display: none; }
+  .page > h1 { margin: 8px 0; font-size: 27px; }
+
+  .light { justify-content: center; padding: 14px; }
+
+  .bar {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-height: 0;
+    padding: 7px;
+    border-radius: 18px;
+  }
+
+  .removed { margin-top: 10px; }
+  .whatsApp { display: inline-flex; align-items: center; justify-content: center; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page *, .page *::after { transition: none !important; }
+}
+
+@media print {
+  .page { padding: 0; }
+  .bar { box-shadow: none !important; break-inside: avoid; }
+  .removed, .actions { display: none !important; }
+}

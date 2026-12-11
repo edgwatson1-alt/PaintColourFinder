@@ -3,18 +3,19 @@ import { KEEPING_KINDS, ROOM_QUESTIONS, ROOM_TYPES, keptItem, roomAnswerNotes, r
 import { addKept, answerRoom, changeMain, removeKept } from '../../domain/scheme/session.js'
 import { Compass } from '../../ui/Compass.jsx'
 import { ToggleButton } from '../../ui/ToggleButton.jsx'
+import styles from './RoomPage.module.css'
 
 // The colour the scheme is built around, or a prompt to choose one.
 function LikedColour({ main, onChange }) {
   return (
-    <div className="liked-colour">
+    <div className={styles.liked}>
       {main
-        ? <div className="liked-row">
+        ? <div className={styles.likedRow}>
           <span className="bezel" style={{ '--swatch': main.hex }} aria-hidden="true" />
           <div><small>Your colour</small><strong>{main.name}</strong><small>{main.brandName} {main.code}</small></div>
-          <button onClick={onChange}>Change colour</button>
+          <button className="pill" onClick={onChange}>Change colour</button>
         </div>
-        : <div className="question-card">
+        : <div className={styles.card}>
           <h2>First, choose a colour you like</h2>
           <p className="tip">Everything else in your scheme is chosen to go with it.</p>
           <button className="next-button" onClick={onChange}>Choose a colour you like</button>
@@ -26,13 +27,13 @@ function LikedColour({ main, onChange }) {
 // The questions already answered, each with a Change button.
 function AnsweredQuestions({ upTo, answers, notes, onChange }) {
   return (
-    <ol className="question-list">
-      {ROOM_QUESTIONS.map((item, i) => i < upTo && <li key={item.key} className="answered">
+    <ol className={styles.answers}>
+      {ROOM_QUESTIONS.map((item, i) => i < upTo && <li key={item.key}>
         <span>
-          <span className="tick" aria-hidden="true">✓</span> {item.short}: <strong>{answers[item.key]}</strong>
-          {notes[item.key] && <small className="answer-note">{notes[item.key]}</small>}
+          <span className={styles.tick} aria-hidden="true">✓</span> {item.short}: <strong>{answers[item.key]}</strong>
+          {notes[item.key] && <small className={styles.note}>{notes[item.key]}</small>}
         </span>
-        <button onClick={() => onChange(i)} aria-label={`Change ${item.short.toLowerCase()}`}>Change</button>
+        <button className={styles.link} onClick={() => onChange(i)} aria-label={`Change ${item.short.toLowerCase()}`}>Change</button>
       </li>)}
     </ol>
   )
@@ -40,18 +41,18 @@ function AnsweredQuestions({ upTo, answers, notes, onChange }) {
 
 function KeepingPanel({ kept, onRemove, onAdd }) {
   return (
-    <section className="keeping-panel" aria-labelledby="keeping-heading">
+    <section className={styles.keeping} aria-labelledby="keeping-heading">
       <h3 id="keeping-heading">Things you're keeping</h3>
       <p>Add each item, then pick its closest colour.</p>
-      <div className="keeping-list">
+      <div className={styles.kept}>
         {kept.map((item, i) => <div key={i}>
-          <span><i className="kept-chip bezel" style={{ '--swatch': item.hex }} />{item.name}{item.matchName && <small> · {item.matchName}</small>}</span>
-          <button onClick={() => onRemove(i)} aria-label={`Remove ${item.name}`}>Remove</button>
+          <span><i className="bezel" style={{ '--swatch': item.hex }} />{item.name}{item.matchName && <small> · {item.matchName}</small>}</span>
+          <button className={styles.link} onClick={() => onRemove(i)} aria-label={`Remove ${item.name}`}>Remove</button>
         </div>)}
         {!kept.length && <p className="empty-small">Nothing kept yet.</p>}
       </div>
-      <div className="keeping-actions" aria-label="Add something you're keeping">
-        {KEEPING_KINDS.map(k => <button key={k.kind} onClick={() => onAdd(k)}>Add {k.label.toLowerCase()}</button>)}
+      <div className={styles.add} aria-label="Add something you're keeping">
+        {KEEPING_KINDS.map(k => <button key={k.kind} className="pill" onClick={() => onAdd(k)}>Add {k.label.toLowerCase()}</button>)}
       </div>
     </section>
   )
@@ -63,7 +64,7 @@ function Question({ questionKey, headingProps, session, update, next, onAddKept 
   const set = (answers) => update(answerRoom, answers)
   if (questionKey === 'type') return <>
     <h2 id="room-question" {...headingProps}>Which room is it?</h2>
-    <div className="room-types" role="group" aria-label="Room type">
+    <div className={styles.choices} role="group" aria-label="Room type">
       {ROOM_TYPES.map(t => <ToggleButton key={t} on={roomType === t} onClick={() => { set({ roomType: t }); next() }}>{t}</ToggleButton>)}
     </div>
   </>
@@ -71,12 +72,12 @@ function Question({ questionKey, headingProps, session, update, next, onAddKept 
     <h2 id="room-question" {...headingProps}>Which way does the main window face?</h2>
     <p className="tip">Daylight changes how paint looks, so the scheme adjusts to suit it.</p>
     <Compass value={orientation} onChange={v => { set({ orientation: v || orientation, lightUnsure: false }); next() }} />
-    <ToggleButton className="not-sure" on={lightUnsure && !orientation} onClick={() => { set({ orientation: '', lightUnsure: true }); next() }}>Not sure</ToggleButton>
+    <ToggleButton className={styles.notSure} on={lightUnsure && !orientation} onClick={() => { set({ orientation: '', lightUnsure: true }); next() }}>Not sure</ToggleButton>
   </>
   return <>
     <h2 id="room-question" {...headingProps}>Are you keeping anything in the room that the colours should suit?</h2>
     <p className="tip">For example a floor, sofa or window frames.</p>
-    <div className="yes-no" role="group" aria-labelledby="room-question">
+    <div className={styles.yesNo} role="group" aria-labelledby="room-question">
       <ToggleButton on={hasKeeping === 'yes'} onClick={() => set({ hasKeeping: 'yes' })}>Yes</ToggleButton>
       <ToggleButton on={hasKeeping === 'no'} onClick={() => set({ hasKeeping: 'no' })}>No</ToggleButton>
     </div>
@@ -99,20 +100,20 @@ export function RoomPage({ main, session, update, pickColour, navigate }) {
     paint => update(addKept, keptItem(kind, paint)))
 
   return (
-    <section className="room-wizard">
+    <section className={styles.wizard}>
       <p className="eyebrow">Step 2</p><h1>Your room</h1>
       <LikedColour main={main} onChange={chooseLikedColour} />
       {main && <>
         <AnsweredQuestions upTo={question} answers={roomAnswers(session)} notes={roomAnswerNotes(session)} onChange={goTo} />
-        <section className="question-card" aria-labelledby="room-question">
-          <p className="question-count">Question {question + 1} of {ROOM_QUESTIONS.length}</p>
-          <div className="question-progress" aria-hidden="true">{ROOM_QUESTIONS.map((item, i) => <i key={item.key} className={i <= question ? 'on' : ''} />)}</div>
+        <section className={styles.card} aria-labelledby="room-question">
+          <p className={styles.count}>Question {question + 1} of {ROOM_QUESTIONS.length}</p>
+          <div className={styles.progress} aria-hidden="true">{ROOM_QUESTIONS.map((item, i) => <i key={item.key} className={i <= question ? styles.on : undefined} />)}</div>
           <Question questionKey={ROOM_QUESTIONS[question].key} headingProps={{ ref: heading, tabIndex: -1 }}
             session={session} update={update} next={() => goTo(question + 1)} onAddKept={chooseKeptColour} />
-          <div className="question-nav">
+          <div className={styles.nav}>
             {question > 0
-              ? <button className="back-step" onClick={() => goTo(question - 1)}><span aria-hidden="true">← </span>Back</button>
-              : <button className="back-step" onClick={() => navigate('colour')}><span aria-hidden="true">← </span>Back to colours</button>}
+              ? <button className={styles.link} onClick={() => goTo(question - 1)}><span aria-hidden="true">← </span>Back</button>
+              : <button className={styles.link} onClick={() => navigate('colour')}><span aria-hidden="true">← </span>Back to colours</button>}
             {last
               ? <button className="next-button" onClick={() => navigate('scheme')}>See my scheme <span aria-hidden="true">→</span></button>
               : <button className="next-button" onClick={() => goTo(question + 1)}>Next: {ROOM_QUESTIONS[question + 1].short.toLowerCase()} <span aria-hidden="true">→</span></button>}

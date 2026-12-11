@@ -1,0 +1,100 @@
+/* A paint chip: colour on top, a white label strip below, actions along the foot. */
+.swatch {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 3px 3px 0 var(--ink);
+  overflow: hidden;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.swatch:is(:hover, :focus-within) {
+  transform: translate(-1px, -2px);
+  box-shadow: 5px 5px 0 var(--ink);
+}
+
+.selected { outline: 3px solid var(--tomato); outline-offset: 2px; }
+
+.colour {
+  display: block;
+  width: 100%;
+  height: 112px;
+  border: 0;
+  box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.12);
+  print-color-adjust: exact;
+}
+
+.colour:focus-visible { outline: 3px solid var(--tomato); outline-offset: -6px; }
+.small .colour { height: 88px; }
+
+.caption { flex: 1; padding: 8px 10px 6px; }
+
+.caption strong {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--name-lines);
+  line-clamp: var(--name-lines);
+  min-height: calc(var(--name-lines) * var(--name-lh) * 1em);
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  line-height: var(--name-lh);
+}
+
+.caption :is(span, small) {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.caption span { color: #555; font-size: 12.5px; }
+.caption small { margin-top: 2px; color: #666; font-size: 11.5px; }
+
+/* Corner tag on chips already in the swatch book. */
+.tag {
+  position: absolute;
+  z-index: 1;
+  top: 8px;
+  right: -2px;
+  padding: 2px 8px 2px 10px;
+  border: 2px solid var(--ink);
+  border-right: 0;
+  border-radius: 999px 0 0 999px;
+  background: var(--butter);
+  font-size: 11px;
+  font-weight: 700;
+  pointer-events: none;
+}
+
+.actions { display: flex; border-top: 1px solid var(--line); }
+
+.actions button {
+  flex: 1;
+  min-height: 40px;
+  padding: 3px;
+  border: 0;
+  border-right: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.actions button:last-child { border-right: 0; }
+
+/* Stacked: two "Shade …" buttons don't fit side by side on a card. */
+.shades { grid-template-columns: 1fr; gap: 5px; padding: 0 8px 8px; }
+
+/* Narrow cards: "Take a card" stays on one line. */
+@media (max-width: 480px) {
+  .actions button { padding: 0 4px; font-size: 11.5px; letter-spacing: -0.01em; white-space: nowrap; }
+  .actions button:last-child { flex: 1.35; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .swatch { transition: none; }
+}

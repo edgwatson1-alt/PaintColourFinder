@@ -29,7 +29,7 @@ const toKeeping = (user) => toQuestion(user, /Are you keeping anything/)
 
 const heading = (name) => screen.getByRole('heading', { name, level: 1 })
 const schemeBar = () => screen.getByLabelText('60-30-10 scheme')
-const mainWall = () => schemeBar().querySelector('.tile-main')
+const mainWall = () => schemeBar().querySelector('[aria-label$="Swap colour"]')
 
 describe('primer', () => {
   test('first visit shows the primer and Start opens colour search', async () => {
@@ -169,7 +169,7 @@ describe('full journey', () => {
 
     await user.click(screen.getByRole('button', { name: 'See my scheme' }))
     expect(heading('Your scheme')).toBeInTheDocument()
-    expect(schemeBar().querySelectorAll('.scheme-tile')).toHaveLength(7)
+    expect(schemeBar().querySelectorAll('[data-role]')).toHaveLength(7)
     expect(mainWall()).toHaveTextContent('Hague Blue')
     expect(screen.queryByRole('button', { name: 'Get another example' })).not.toBeInTheDocument()
 
@@ -230,7 +230,7 @@ describe('example scheme', () => {
     const { user, container } = renderApp()
     await user.click(screen.getByRole('button', { name: 'See an example' }))
     for (let i = 0; i < 15; i++) {
-      const swatches = [...container.querySelectorAll('.scheme-bar .scheme-tile')]
+      const swatches = [...container.querySelectorAll('[data-role]')]
       expect(swatches).toHaveLength(7)
       const colours = swatches.map(b => b.style.background)
       const names = swatches.map(b => b.querySelector('strong').textContent)
@@ -253,7 +253,7 @@ describe('example scheme', () => {
 })
 
 describe('scheme sections are all different', () => {
-  const sectionsFor = (container) => [...container.querySelectorAll('.scheme-bar .scheme-tile')]
+  const sectionsFor = (container) => [...container.querySelectorAll('[data-role]')]
 
   // Every hand-checked paint, and a spread of the large high-street ranges.
   test.each(PAINTS.filter((p, i) => ['farrow-ball', 'little-greene', 'lick'].includes(p.brand) ? i % 3 === 0 : i % 40 === 0).map(p => [p.id]))('main paint %s', (id) => {
@@ -309,7 +309,7 @@ describe('things you are keeping', () => {
     await user.type(within(screen.getByRole('dialog')).getByLabelText('Filter colours'), 'Pointing')
     await user.click(within(screen.getByRole('dialog')).getAllByRole('button', { name: /Pointing/ })[0])
     await user.click(within(progress()).getByRole('button', { name: /Scheme/ }))
-    const floor = [...container.querySelectorAll('.scheme-bar .scheme-tile')][4]
+    const floor = [...container.querySelectorAll('[data-role]')][4]
     expect(floor).toHaveTextContent('Floor')
     expect(floor.style.background).not.toBe('rgb(184, 154, 115)') // not the default oak
   })
@@ -318,19 +318,19 @@ describe('things you are keeping', () => {
 describe('swapping scheme colours', () => {
   test('every colour tile carries a Swap colour label', () => {
     const { container } = renderApp({ hash: '#scheme', mainId: 'farrow-ball-hague-blue' })
-    const labels = [...container.querySelectorAll('.scheme-bar .scheme-tile')].map(b => !!b.querySelector('.swap-label'))
+    const labels = [...container.querySelectorAll('[data-role]')].map(b => !!b.querySelector('em'))
     expect(labels).toEqual(Array(7).fill(true))
     expect(screen.getAllByText('Swap colour')).toHaveLength(7)
   })
 
   test.each([['Floor', 4], ['Fabrics', 5]])('swapping %s replaces that section only', async (role, index) => {
     const { user, container } = renderApp({ hash: '#scheme', mainId: 'farrow-ball-hague-blue' })
-    const bar = () => [...container.querySelectorAll('.scheme-bar .scheme-tile')]
+    const bar = () => [...container.querySelectorAll('[data-role]')]
     const before = bar().map(b => b.querySelector('strong').textContent)
 
-    await user.click(bar()[index].querySelector('.tile-main'))
+    await user.click(bar()[index].querySelector('[aria-label$="Swap colour"]'))
     const picker = screen.getByRole('dialog', { name: `Swap ${role.toLowerCase()} colour` })
-    const choice = [...picker.querySelectorAll('.picker-grid button:not(:disabled)')]
+    const choice = [...picker.querySelectorAll('.grid button:not(:disabled)')]
       .find(b => !before.includes(b.querySelector('span').textContent))
     const chosen = choice.querySelector('span').textContent
     await user.click(choice)
@@ -343,9 +343,9 @@ describe('swapping scheme colours', () => {
 
   test('paints already used in the scheme cannot be picked', async () => {
     const { user, container } = renderApp({ hash: '#scheme', mainId: 'farrow-ball-hague-blue' })
-    await user.click([...container.querySelectorAll('.scheme-bar .scheme-tile')][5].querySelector('.tile-main'))
+    await user.click([...container.querySelectorAll('[data-role]')][5].querySelector('[aria-label$="Swap colour"]'))
     await user.type(screen.getByLabelText('Filter colours'), 'Hague')
-    const disabled = [...screen.getByRole('dialog').querySelectorAll('.picker-grid button:disabled')]
+    const disabled = [...screen.getByRole('dialog').querySelectorAll('.grid button:disabled')]
       .map(b => b.querySelector('span').textContent)
     expect(disabled).toContain('Hague Blue')
   })
@@ -353,22 +353,22 @@ describe('swapping scheme colours', () => {
   test('swaps are dropped when the main paint changes', async () => {
     const { user, container } = renderApp({ hash: '#scheme', mainId: 'farrow-ball-hague-blue' })
     await user.click(screen.getByRole('button', { name: /Floor: .*Swap colour/ }))
-    const first = screen.getByRole('dialog').querySelector('.picker-grid button:not(:disabled)')
+    const first = screen.getByRole('dialog').querySelector('.grid button:not(:disabled)')
     await user.click(first)
-    const swapped = [...container.querySelectorAll('.scheme-bar .scheme-tile')][4].querySelector('strong').textContent
+    const swapped = [...container.querySelectorAll('[data-role]')][4].querySelector('strong').textContent
 
     await goStep(user, /Colour/)
     await user.type(screen.getByLabelText('Search by name or number'), 'Red 03')
     await user.click(screen.getByRole('button', { name: /Details for Red 03/ }))
     await user.click(screen.getByRole('button', { name: 'Use in scheme' }))
     await user.click(within(progress()).getByRole('button', { name: /Scheme/ }))
-    expect([...container.querySelectorAll('.scheme-bar .scheme-tile')][4].querySelector('strong').textContent).not.toBe(swapped)
+    expect([...container.querySelectorAll('[data-role]')][4].querySelector('strong').textContent).not.toBe(swapped)
   })
 })
 
 describe('windows and removing sections', () => {
-  const tiles = (container) => [...container.querySelectorAll('.scheme-bar .scheme-tile')]
-  const roleNames = (container) => tiles(container).map(t => t.querySelector('.tile-main span').textContent)
+  const tiles = (container) => [...container.querySelectorAll('[data-role]')]
+  const roleNames = (container) => tiles(container).map(t => t.querySelector('button > span').textContent)
 
   test('Windows sits next to Floor and Fabrics', () => {
     const { container } = renderApp({ hash: '#scheme', mainId: 'farrow-ball-hague-blue' })
@@ -391,7 +391,7 @@ describe('windows and removing sections', () => {
 
   test('shade − / + on a scheme card steps that colour lighter or darker', async () => {
     const { user, container } = renderApp({ hash: '#scheme', mainId: 'farrow-ball-hague-blue' })
-    const accentName = () => container.querySelector('[data-role="accent"] .tile-main strong').textContent
+    const accentName = () => container.querySelector('[data-role="accent"] strong').textContent
     const L = (name) => PAINTS.find(p => p.name === name).lab[0]
     const before = accentName()
     await user.click(screen.getByRole('button', { name: 'Shade lighter for accent 10%' }))
@@ -459,14 +459,14 @@ describe('wood floor palette', () => {
     const { user, container } = renderApp({ hash: '#scheme', mainId: 'farrow-ball-hague-blue' })
     await user.click(screen.getByRole('button', { name: /Floor: .*Swap colour/ }))
     await user.click(within(screen.getByRole('region', { name: 'Common wood floors' })).getByRole('button', { name: /^Dark walnut/ }))
-    expect(container.querySelectorAll('.scheme-bar .scheme-tile')[4]).toHaveTextContent('Dark walnut')
+    expect(container.querySelectorAll('[data-role]')[4]).toHaveTextContent('Dark walnut')
   })
 })
 
 describe('explore more colours', () => {
-  const sections = (container) => [...container.querySelectorAll('.theory-section')].map(s => ({
+  const sections = (container) => [...container.querySelectorAll('section section')].map(s => ({
     name: s.querySelector('h3').textContent,
-    paints: [...s.querySelectorAll('.swatch-caption strong')].map(n => n.textContent),
+    paints: [...s.querySelectorAll('article strong')].map(n => n.textContent),
   }))
 
   test('sections are not all the same colours', () => {
@@ -521,13 +521,13 @@ describe('share on WhatsApp', () => {
 
   test('button is styled to show on phones only', () => {
     renderApp({ hash: '#scheme', mainId: 'farrow-ball-hague-blue' })
-    expect(screen.getByRole('button', { name: 'Share on WhatsApp' })).toHaveClass('whatsapp-share')
+    expect(screen.getByRole('button', { name: 'Share on WhatsApp' })).toHaveClass('whatsApp')
   })
 })
 
 describe('example brand mode', () => {
   const brandsInScheme = (container) =>
-    new Set([...container.querySelectorAll('.scheme-tile')].slice(0, 4).map(t => t.dataset.brand))
+    new Set([...container.querySelectorAll('[data-role]')].slice(0, 4).map(t => t.dataset.brand))
 
   test('defaults to one brand for every paint section', async () => {
     const { user, container } = renderApp()
@@ -556,7 +556,7 @@ describe('example brand mode', () => {
 
 
 describe('wallet (saved schemes)', () => {
-  const cards = () => screen.queryAllByRole('listitem').filter(li => li.classList.contains('scheme-card'))
+  const cards = () => screen.queryAllByRole('listitem').filter(li => li.hasAttribute('data-scheme'))
   const names = () => cards().map(c => within(c).getByRole('heading').textContent)
   const goWallet = async (user) => {
     await user.click(within(screen.getByRole('navigation', { name: 'Main navigation' })).getByRole('button', { name: /^Swatch book/ }))
@@ -587,7 +587,7 @@ describe('wallet (saved schemes)', () => {
     expect(names()).toEqual(['Living room – Hague Blue'])
     expect(cards()[0]).toHaveTextContent('Living room')
     expect(within(cards()[0]).getByRole('button', { name: /^Open Living room – Hague Blue: Walls 60% Hague Blue/ })).toBeInTheDocument()
-    expect(cards()[0].querySelectorAll('.chip-stack i')).toHaveLength(5)
+    expect(cards()[0].querySelectorAll('.stack i')).toHaveLength(5)
   })
 
   test('once saved, the scheme page offers Update saved scheme and Save as new', async () => {
@@ -650,13 +650,13 @@ describe('wallet (saved schemes)', () => {
     await user.click(screen.getByRole('button', { name: /Floor: .*Swap colour/ }))
     await user.click(within(screen.getByRole('region', { name: 'Common wood floors' })).getByRole('button', { name: /^Walnut/ }))
     await user.click(screen.getByRole('button', { name: 'Save scheme' }))
-    const savedNames = [...container.querySelectorAll('.scheme-bar .tile-main strong')].map(s => s.textContent)
+    const savedNames = [...container.querySelectorAll('[data-role] button > strong')].map(s => s.textContent)
 
     await user.click(screen.getByRole('button', { name: 'Add windows back' }))
     await goWallet(user)
     await user.click(screen.getByRole('button', { name: /^Open My room – Hague Blue/ }))
     expect(heading('Your scheme')).toBeInTheDocument()
-    expect([...container.querySelectorAll('.scheme-bar .tile-main strong')].map(s => s.textContent)).toEqual(savedNames)
+    expect([...container.querySelectorAll('[data-role] button > strong')].map(s => s.textContent)).toEqual(savedNames)
     expect(savedNames).toContain('Walnut')
     expect(screen.getByRole('button', { name: 'Update saved scheme' })).toBeInTheDocument()
   })
@@ -698,7 +698,7 @@ describe('swatch book', () => {
     await user.click(within(screen.getByRole('navigation', { name: 'Main navigation' })).getByRole('button', { name: /^Swatch book/ }))
     await user.click(screen.getByRole('tab', { name: /^Cards/ }))
   }
-  const bookNames = (container) => [...container.querySelectorAll('.book-card .book-label strong')].map(s => s.textContent)
+  const bookNames = (container) => [...container.querySelectorAll('[data-card] strong')].map(s => s.textContent)
   const menu = async (user, name, item) => {
     await user.click(screen.getByRole('button', { name: `Options for ${name}` }))
     await user.click(screen.getByRole('menuitem', { name: item }))
@@ -724,12 +724,12 @@ describe('swatch book', () => {
     const { user, container } = renderApp()
     await take(user, 'Hague', 'Hague Blue')
     await openBook(user)
-    expect(container.querySelector('.book-card')).toHaveTextContent('Farrow & Ball')
+    expect(container.querySelector('[data-card]')).toHaveTextContent('Farrow & Ball')
     await user.click(screen.getByRole('button', { name: 'Details for Hague Blue, Farrow & Ball' }))
     expect(screen.getByRole('dialog', { name: 'Colour inspector' })).toHaveTextContent('Hague Blue')
     await user.click(screen.getByRole('button', { name: 'Close' }))
     await menu(user, 'Hague Blue', 'Show full screen')
-    expect(container.querySelector('.fullscreen')).toBeInTheDocument()
+    expect(container.querySelector('[data-testid="fullscreen"]')).toBeInTheDocument()
   })
 
   test('piles: add, move cards in, rename, and delete keeps the cards', async () => {
@@ -801,7 +801,7 @@ describe('swatch book', () => {
 })
 
 describe('room type and kitchen cabinets', () => {
-  const roleNames = (container) => [...container.querySelectorAll('.scheme-bar .tile-main span')].map(s => s.textContent)
+  const roleNames = (container) => [...container.querySelectorAll('[data-role] button > span')].map(s => s.textContent)
 
   test('room page offers room types, one at a time', async () => {
     const { user } = renderApp({ hash: '#room', mainId: 'farrow-ball-hague-blue' })
@@ -826,7 +826,7 @@ describe('room type and kitchen cabinets', () => {
     await user.click(screen.getByRole('button', { name: 'Kitchen' }))
     await user.click(within(progress()).getByRole('button', { name: /Scheme/ }))
     expect(roleNames(container)).toContain('Cabinets')
-    expect(new Set([...container.querySelectorAll('.scheme-tile')].map(t => t.style.background)).size).toBe(8)
+    expect(new Set([...container.querySelectorAll('[data-role]')].map(t => t.style.background)).size).toBe(8)
   })
 
   test('cabinets can be swapped and removed', async () => {
@@ -835,7 +835,7 @@ describe('room type and kitchen cabinets', () => {
     await user.click(screen.getByRole('button', { name: /Cabinets: .*Swap colour/ }))
     await user.type(screen.getByLabelText('Filter colours'), 'Evergreen Echo')
     await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: /Evergreen Echo/ }))
-    expect(container.querySelector('.scheme-tile:last-child')).toHaveTextContent('Evergreen Echo')
+    expect(container.querySelector('[data-role]:last-child')).toHaveTextContent('Evergreen Echo')
     await user.click(screen.getAllByRole('button', { name: 'Remove cabinets' })[0])
     expect(roleNames(container)).not.toContain('Cabinets')
   })
@@ -844,12 +844,12 @@ describe('room type and kitchen cabinets', () => {
     localStorage.setItem('pc-roomtype', 'Kitchen')
     localStorage.setItem('pc-kept', JSON.stringify([{ name: 'Cabinets', kind: 'cabinets', hex: '#53665A', lab: [41.3, -9.3, 4.4], matchName: 'Evergreen Echo (Crown)' }]))
     const { container } = renderApp({ hash: '#scheme', mainId: 'farrow-ball-hague-blue' })
-    expect(container.querySelector('.scheme-tile:last-child')).toHaveStyle({ background: '#53665A' })
+    expect(container.querySelector('[data-role]:last-child')).toHaveStyle({ background: '#53665A' })
   })
 })
 
 describe('rework around what you are keeping', () => {
-  const paintNames = (container) => [...container.querySelectorAll('.scheme-bar .tile-main strong')].map(s => s.textContent)
+  const paintNames = (container) => [...container.querySelectorAll('[data-role] button > strong')].map(s => s.textContent)
 
   test('each rework uses the next colour-wheel method, and undo restores the scheme', async () => {
     const { user, container } = renderApp({ hash: '#scheme', mainId: 'farrow-ball-hague-blue' })
@@ -944,7 +944,7 @@ describe('rework around what you are keeping', () => {
     expect(after[4]).toBe(before[4])               // kept floor stays
     expect(after[2]).not.toBe(before[2])           // accent now echoes the terracotta sofa
     expect(after.slice(1, 4)).not.toEqual(before.slice(1, 4))
-    expect(new Set([...container.querySelectorAll('.scheme-tile')].map(t => t.style.background)).size).toBe(7)
+    expect(new Set([...container.querySelectorAll('[data-role]')].map(t => t.style.background)).size).toBe(7)
     expect(screen.getAllByRole('note').find(n => /Method \d of 6/.test(n.textContent))).toHaveTextContent('Sofa (Terracotta Dream (Dulux))')
 
     await user.click(screen.getByRole('button', { name: 'Undo rework' }))
@@ -1008,10 +1008,10 @@ describe('inspector', () => {
     await user.type(screen.getByLabelText('Search by name or number'), 'Hague')
     await user.click(screen.getByRole('button', { name: HAGUE }))
     await user.click(screen.getByRole('button', { name: 'Show full screen' }))
-    expect(container.querySelector('.fullscreen')).toBeInTheDocument()
+    expect(container.querySelector('[data-testid="fullscreen"]')).toBeInTheDocument()
 
     await user.keyboard('{Escape}')
-    expect(container.querySelector('.fullscreen')).not.toBeInTheDocument()
+    expect(container.querySelector('[data-testid="fullscreen"]')).not.toBeInTheDocument()
     expect(screen.getByRole('dialog', { name: 'Colour inspector' })).toBeInTheDocument()
 
     await user.keyboard('{Escape}')
@@ -1032,20 +1032,20 @@ describe('compare tray', () => {
     const compareButtons = screen.getAllByRole('button', { name: 'Compare' })
     for (const b of compareButtons.slice(0, 5)) await user.click(b)
 
-    const tray = container.querySelector('.compare-tray')
+    const tray = container.querySelector('[aria-label="Compare tray"]')
     expect(tray).toHaveTextContent('4 of 4')
 
     await user.click(within(tray).getByRole('button', { name: 'Clear' }))
-    expect(container.querySelector('.compare-tray')).not.toBeInTheDocument()
+    expect(container.querySelector('[aria-label="Compare tray"]')).not.toBeInTheDocument()
   })
 
   test('is for this visit only: nothing is remembered after a reload', async () => {
     const { user, container, unmount } = renderApp()
     await user.click(screen.getAllByRole('button', { name: 'Compare' })[0])
-    expect(container.querySelector('.compare-tray')).toBeInTheDocument()
+    expect(container.querySelector('[aria-label="Compare tray"]')).toBeInTheDocument()
     unmount()
     const again = renderApp()
-    expect(again.container.querySelector('.compare-tray')).toBeNull()
+    expect(again.container.querySelector('[aria-label="Compare tray"]')).toBeNull()
   })
 })
 
@@ -1064,7 +1064,7 @@ describe('other pages', () => {
     const { user, container } = renderApp({ hash: '#wall' })
     await user.click(screen.getByRole('button', { name: 'Light to dark' }))
     const lightest = [...PAINTS].sort((a, b) => b.lab[0] - a.lab[0])[0]
-    expect(container.querySelector('.paint-wall button')).toHaveTextContent(lightest.name)
+    expect(container.querySelector('.wall button')).toHaveTextContent(lightest.name)
   })
 
   test('Through the house has been removed', () => {
@@ -1092,7 +1092,7 @@ describe('other pages', () => {
 describe('your room: liked colour and keeping question', () => {
   test('asks one question at a time, in a bordered card, with clear Next and Back', async () => {
     const { user } = renderApp({ hash: '#room', mainId: 'farrow-ball-hague-blue' })
-    const card = () => screen.getByText(/^Question \d of 3$/).closest('.question-card')
+    const card = () => screen.getByText(/^Question \d of 3$/).closest('section')
     expect(within(card()).getByRole('heading', { name: 'Which room is it?' })).toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: /main window face/ })).toBeNull()
     expect(screen.queryByRole('heading', { name: /Are you keeping anything/ })).toBeNull()
@@ -1139,7 +1139,7 @@ describe('your room: liked colour and keeping question', () => {
     await user.type(screen.getByLabelText('Filter colours'), 'Hague')
     await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: /Hague Blue/ }))
     expect(screen.getByRole('button', { name: 'Change colour' })).toBeInTheDocument()
-    expect(screen.getByText('Hague Blue', { selector: '.liked-row strong' })).toBeInTheDocument()
+    expect(screen.getByText('Hague Blue', { selector: '.likedRow strong' })).toBeInTheDocument()
   })
 
   test('the liked colour is the main wall of the scheme', async () => {
@@ -1189,7 +1189,7 @@ describe('scheme compass', () => {
 
   test('north and south light pick different supporting colours', async () => {
     const { user, container } = renderApp({ hash: '#scheme', mainId: 'farrow-ball-hague-blue' })
-    const names = () => [...container.querySelectorAll('.scheme-bar .tile-main strong')].map(s => s.textContent)
+    const names = () => [...container.querySelectorAll('[data-role] button > strong')].map(s => s.textContent)
     await user.click(screen.getByRole('radio', { name: 'North-facing' }))
     const north = names()
     await user.click(screen.getByRole('radio', { name: 'South-facing' }))
@@ -1200,7 +1200,7 @@ describe('scheme compass', () => {
 })
 
 describe('scheme tiles', () => {
-  const roles = (container) => [...container.querySelectorAll('.scheme-tile')].map(t => t.dataset.role)
+  const roles = (container) => [...container.querySelectorAll('[data-role]')].map(t => t.dataset.role)
 
   test('each colour has a ? tooltip naming the method that chose it', () => {
     renderApp({ hash: '#scheme', mainId: 'farrow-ball-hague-blue' })
@@ -1234,7 +1234,7 @@ describe('scheme tiles', () => {
   test('the scheme has no table, only tiles', () => {
     const { container } = renderApp({ hash: '#scheme', mainId: 'farrow-ball-hague-blue' })
     expect(container.querySelector('table')).toBeNull()
-    expect(container.querySelectorAll('.scheme-tile')).toHaveLength(7)
+    expect(container.querySelectorAll('[data-role]')).toHaveLength(7)
   })
 })
 
@@ -1358,12 +1358,12 @@ describe("today's colour and the mood board", () => {
 
   test('swapping a colour on the scheme page slides the old card off', async () => {
     const { user, container } = renderApp({ hash: '#scheme', mainId: 'farrow-ball-hague-blue' })
-    expect(container.querySelector('.card-leave')).toBeNull()
+    expect(container.querySelector('.leave')).toBeNull()
     await user.click(screen.getByRole('button', { name: /Floor: .*Swap colour/ }))
     await user.click(within(screen.getByRole('region', { name: 'Common wood floors' })).getByRole('button', { name: /^Walnut/ }))
     const floor = container.querySelector('[data-role="floor"]')
-    expect(floor).toHaveClass('just-dropped')
-    expect(floor.querySelector('.card-leave')).toBeInTheDocument()
+    expect(floor).toHaveClass('justDropped')
+    expect(floor.querySelector('.leave')).toBeInTheDocument()
   })
 })
 
@@ -1375,7 +1375,7 @@ describe('fan deck', () => {
     expect(screen.getByRole('button', { name: 'Search' })).toHaveAttribute('aria-pressed', 'true')
     await toFan(user)
     expect(screen.queryByLabelText('Search by name or number')).toBeNull()
-    expect(container.querySelectorAll('.fan-card').length).toBeGreaterThan(150)
+    expect(container.querySelectorAll('[data-key]').length).toBeGreaterThan(150)
     expect(screen.getByText('Tap a card to see the paints behind it.')).toBeInTheDocument()
     unmount()
     renderApp()
@@ -1393,7 +1393,7 @@ describe('fan deck', () => {
     const hague = within(panel).getByRole('button', { name: 'See Hague Blue, Farrow & Ball' })
     expect(hague).toHaveTextContent('Farrow & Ball')
     within(panel).getAllByRole('button').forEach(b => expect(b.querySelector('small').textContent).not.toBe(''))
-    expect(container.querySelector('.fan-card.active')).toHaveClass('mine')
+    expect(container.querySelector('[data-key][aria-pressed="true"]')).toHaveClass('mine')
     await user.click(hague)
     expect(screen.getByRole('dialog', { name: 'Colour inspector' })).toHaveTextContent('Hague Blue')
   })
@@ -1401,11 +1401,11 @@ describe('fan deck', () => {
   test('arrow keys move between cards', async () => {
     const { user, container } = renderApp({ mainId: 'farrow-ball-hague-blue' })
     await toFan(user)
-    const start = container.querySelector('.fan-card[tabindex="0"]')
+    const start = container.querySelector('[data-key][tabindex="0"]')
     start.focus()
     await user.keyboard('{ArrowRight}')
     expect(document.activeElement).not.toBe(start)
-    expect(document.activeElement).toHaveClass('fan-card')
+    expect(document.activeElement).toHaveClass('card')
     expect(document.activeElement).toHaveAttribute('aria-pressed', 'true')
   })
 
@@ -1422,7 +1422,7 @@ describe('fan deck', () => {
   test('the neutrals in the middle of the fan are labelled', async () => {
     const { user, container } = renderApp()
     await toFan(user)
-    expect(container.querySelector('.fan-neutral-label')).toHaveTextContent('NEUTRALS')
+    expect(container.querySelector('text')).toHaveTextContent('NEUTRALS')
   })
 
   test('the swap picker has the same switch; choosing from the fan deck swaps the colour', async () => {
@@ -1437,16 +1437,16 @@ describe('fan deck', () => {
     const name = pick.querySelector('strong').textContent
     await user.click(pick)
     expect(screen.queryByRole('dialog')).toBeNull()
-    expect(container.querySelector('[data-role="secondary"] .tile-main strong')).toHaveTextContent(name)
+    expect(container.querySelector('[data-role="secondary"] strong')).toHaveTextContent(name)
   })
 
   test('the picker keeps its search and families in a pinned header above the colours', async () => {
     const { user, container } = renderApp({ hash: '#scheme', mainId: 'farrow-ball-hague-blue' })
     await user.click(screen.getByRole('button', { name: /Other walls 30%: .*Swap colour/ }))
-    const top = container.querySelector('.picker-top')
+    const top = container.querySelector('.top')
     expect(top).toContainElement(screen.getByLabelText('Filter colours'))
     expect(top).toContainElement(screen.getByLabelText('Picker families'))
-    expect(container.querySelector('.picker-body .picker-grid')).toBeInTheDocument()
+    expect(container.querySelector('.body .grid')).toBeInTheDocument()
   })
 })
 
@@ -1511,9 +1511,9 @@ describe('your brands (settings)', () => {
 describe('printing', () => {
   test('the scheme page adds a one-page print sheet listing every colour', () => {
     renderApp({ hash: '#scheme', mainId: 'farrow-ball-hague-blue' })
-    const sheet = document.body.querySelector(':scope > .print-sheet')
+    const sheet = document.body.querySelector(':scope > .sheet')
     expect(sheet).not.toBeNull()
-    expect(sheet.querySelectorAll('li').length).toBe(document.querySelectorAll('.scheme-bar .scheme-tile').length)
+    expect(sheet.querySelectorAll('li').length).toBe(document.querySelectorAll('[data-role]').length)
     expect(sheet).toHaveTextContent('Hague Blue')
   })
 })
@@ -1536,7 +1536,7 @@ describe('shades and sorting', () => {
   test('by family, each family runs light to dark', async () => {
     const { user, container } = renderApp()
     await user.click(screen.getByRole('button', { name: 'blue'.replace(/^./, c => c.toUpperCase()) }))
-    const names = [...container.querySelectorAll('.paint-grid .swatch-caption strong')].map(e => e.textContent)
+    const names = [...container.querySelectorAll('article strong')].map(e => e.textContent)
     const blues = PAINTS.filter(p => p.family === 'blue')
     const L = names.map(n => blues.find(p => p.name === n)?.lab[0]).filter(v => v !== undefined)
     expect(L.length).toBeGreaterThan(3)

@@ -1,0 +1,57 @@
+.heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.searchLabel { display: block; margin-bottom: 6px; font-weight: bold; }
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px 12px;
+}
+
+.fanBrands {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 6px 10px;
+  margin: 4px 0 12px;
+}
+
+.fanBrands legend { font-size: 14px; }
+
+/* The chosen colour and the way on, following you down the page (not while filters are open). */
+.nextBar {
+  position: sticky;
+  z-index: 5;
+  bottom: calc(12px + var(--safe-bottom));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 12px 0;
+  padding: 10px 12px 10px 16px;
+  border: 2px solid var(--ink);
+  border-radius: 18px;
+  background: var(--card);
+  box-shadow: 4px 4px 0 var(--ink);
+}
+
+.static { position: static; }
+.nextBar > span { display: flex; align-items: center; gap: 12px; }
+.nextBar i { width: 40px; height: 40px; }
+.nextBar :is(strong, small) { display: block; }
+.nextBar small { color: var(--ink-soft); font-size: 12px; }
+
+@media (max-width: 640px) {
+  .nextBar > button { flex: 1 1 100%; }
+}
+
+@media (max-width: 600px) {
+  .heading { flex-wrap: wrap; gap: 12px; }
+  .heading button { padding: 0 14px; }
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 8px; }
+}

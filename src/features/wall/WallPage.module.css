@@ -1,0 +1,28 @@
+.controls { display: flex; gap: 8px; }
+
+.wall {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 4px;
+  overflow: auto;
+}
+
+.chip {
+  position: relative;
+  min-width: 96px;
+  height: 96px;
+  border: 1px solid #777;
+}
+
+.chip span {
+  position: absolute;
+  left: 2px;
+  bottom: 2px;
+  padding: 1px;
+  background: rgba(255, 255, 255, 0.85);
+  font-size: 11px;
+}
+
+@media (max-width: 600px) {
+  .wall { grid-template-columns: repeat(4, 96px); }
+}

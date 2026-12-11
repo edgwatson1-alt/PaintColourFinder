@@ -18,12 +18,14 @@ import { RoomPreview } from './RoomPreview.jsx'
 import { schemeSaver } from './saveScheme.js'
 import { SchemeTile } from './SchemeTile.jsx'
 import { useChangedColours } from './useChangedColours.js'
+import { cx } from '../../ui/cx.js'
+import styles from './SchemePage.module.css'
 
 function ExampleControls({ sameBrand, setSameBrand, onAnother }) {
   return (
-    <div className="example-controls">
-      <button className="another-example" onClick={onAnother}>Get another example</button>
-      <div className="brand-mode" role="group" aria-label="Example brands">
+    <div className={styles.example}>
+      <button className="pill" onClick={onAnother}>Get another example</button>
+      <div className={styles.brandMode} role="group" aria-label="Example brands">
         <ToggleButton on={sameBrand} onClick={() => setSameBrand(true)}>Same brand</ToggleButton>
         <ToggleButton on={!sameBrand} onClick={() => setSameBrand(false)}>Mix brands</ToggleButton>
       </div>
@@ -34,14 +36,14 @@ function ExampleControls({ sameBrand, setSameBrand, onAnother }) {
 // The compass and what the room's light does to colour.
 function LightPanel({ orientation, roomType, onOrientation }) {
   return (
-    <div className="scheme-top">
+    <div className={styles.light}>
       <Compass value={orientation} onChange={onOrientation} />
-      <div className="scheme-light">
+      <div className={styles.lightText}>
         <h2>Light in the room</h2>
         {orientation
-          ? <p role="note" className="light-note"><strong>{orientationName(orientation)}-facing.</strong> {LIGHT[orientation].note}</p>
-          : <p className="light-note">Click the compass to say which way the main window faces. Unlocked colours adjust to suit the light.</p>}
-        {roomType && <p className="room-type-note"><strong>Room:</strong> {roomType}</p>}
+          ? <p role="note" className={styles.note}><strong>{orientationName(orientation)}-facing.</strong> {LIGHT[orientation].note}</p>
+          : <p className={styles.note}>Click the compass to say which way the main window faces. Unlocked colours adjust to suit the light.</p>}
+        {roomType && <p className={styles.roomType}><strong>Room:</strong> {roomType}</p>}
       </div>
     </div>
   )
@@ -49,15 +51,15 @@ function LightPanel({ orientation, roomType, onOrientation }) {
 
 function SchemeTip({ tips }) {
   const tip = tips.first(['swap', 'lock', 'rework'])
-  if (tip === 'swap') return <Tip onDone={() => tips.done('swap')}>tap a colour to swap it for another paint.</Tip>
-  if (tip === 'lock') return <Tip arrow="right" onDone={() => tips.done('lock')}>tap the <strong>padlock</strong> on a colour to lock it, so it stays put. Tap it again to unlock. Locked padlocks are red.</Tip>
-  if (tip === 'rework') return <Tip onDone={() => tips.done('rework')}><strong>Rework unlocked colours</strong> finds new suggestions for every unlocked colour. Locked colours stay as they are.</Tip>
+  if (tip === 'swap') return <Tip className={styles.firstTip} onDone={() => tips.done('swap')}>tap a colour to swap it for another paint.</Tip>
+  if (tip === 'lock') return <Tip className={styles.firstTip} arrow="right" onDone={() => tips.done('lock')}>tap the <strong>padlock</strong> on a colour to lock it, so it stays put. Tap it again to unlock. Locked padlocks are red.</Tip>
+  if (tip === 'rework') return <Tip className={styles.firstTip} onDone={() => tips.done('rework')}><strong>Rework unlocked colours</strong> finds new suggestions for every unlocked colour. Locked colours stay as they are.</Tip>
   return null
 }
 
 function RemovedRoles({ removed, onRestore }) {
   if (!removed.length) return null
-  return <p className="removed-roles">Removed: {SCHEME_ROLES.filter(r => removed.includes(r.key)).map(r => <button key={r.key} onClick={() => onRestore(r.key)}>Add {r.bar.toLowerCase()} back</button>)}</p>
+  return <p className={styles.removed}>Removed: {SCHEME_ROLES.filter(r => removed.includes(r.key)).map(r => <button key={r.key} className="pill" onClick={() => onRestore(r.key)}>Add {r.bar.toLowerCase()} back</button>)}</p>
 }
 
 function SchemeActions({ title, scheme, roles, saver, onExplore }) {
@@ -67,13 +69,13 @@ function SchemeActions({ title, scheme, roles, saver, onExplore }) {
     rows: roles.map(r => ({ role: r.bar, name: scheme[r.key].name, detail: [scheme[r.key].brandName, scheme[r.key].code].filter(Boolean).join(' '), hex: scheme[r.key].hex })),
   })
   return (
-    <div className="scheme-actions">
-      <button className="whatsapp-share" onClick={share}>Share on WhatsApp</button>
+    <div className={styles.actions}>
+      <button className={cx('pill', styles.whatsApp)} onClick={share}>Share on WhatsApp</button>
       <button className="primary" onClick={onExplore}>Explore More Colours</button>
       {saver.active
-        ? <><button onClick={saver.updateActive}>Update saved scheme</button><button onClick={saver.saveNew}>Save as new</button></>
-        : <button onClick={saver.saveNew}>Save scheme</button>}
-      <button onClick={() => window.print()}>Print / Save as PDF</button>
+        ? <><button className="pill" onClick={saver.updateActive}>Update saved scheme</button><button className="pill" onClick={saver.saveNew}>Save as new</button></>
+        : <button className="pill" onClick={saver.saveNew}>Save scheme</button>}
+      <button className="pill" onClick={() => window.print()}>Print / Save as PDF</button>
     </div>
   )
 }
@@ -119,8 +121,8 @@ function SchemeBoard({ scheme, session, update, roles, setOrder, paints, savedSc
   return <>
     <LightPanel orientation={session.orientation} roomType={session.roomType} onOrientation={v => update(Session.answerRoom, { orientation: v })} />
     <SchemeTip tips={tips} />
-    <ReworkPanel scheme={scheme} roles={roles} orientation={session.orientation} onRework={() => update(Session.rework)} onUndo={() => update(Session.undoRework)} />
-    <div className="scheme-bar" aria-label="60-30-10 scheme">
+    <ReworkPanel className={styles.rework} scheme={scheme} roles={roles} orientation={session.orientation} onRework={() => update(Session.rework)} onUndo={() => update(Session.undoRework)} />
+    <div className={styles.bar} aria-label="60-30-10 scheme">
       {roles.map(r => <SchemeTile key={r.key} role={r} paint={scheme[r.key]} why={scheme.why[r.key] || {}} dragging={drag.dragging === r.key}
         oldHex={changed[r.key]} expert={expert} on={handlers(r)} />)}
     </div>
@@ -150,11 +152,11 @@ export function SchemePage({ scheme, session, update, brands, savedSchemes, setS
     update(Session.anotherExample, pick, COMPASS_POINTS[Math.floor(Math.random() * COMPASS_POINTS.length)])
   }
   return (
-    <section className="scheme-page">
+    <section className={styles.page}>
       {!example && <button className="back-button" onClick={() => actions.navigate('room')}><span aria-hidden="true">← </span>Back to your room</button>}
       <p className="eyebrow">Step 3</p><h1>{example ? 'Example room scheme' : 'Your scheme'}</h1>
       {example && <ExampleControls sameBrand={session.exampleSameBrand} setSameBrand={v => update(Session.answerRoom, { exampleSameBrand: v })} onAnother={anotherExample} />}
-      {!scheme && <p>Choose a paint first. <button onClick={() => actions.navigate('colour')}>Choose a colour</button></p>}
+      {!scheme && <p>Choose a paint first. <button className="pill" onClick={() => actions.navigate('colour')}>Choose a colour</button></p>}
       {scheme && <SchemeBoard scheme={scheme} session={session} update={update} roles={roles} setOrder={setOrder} paints={brands.browsedPaints}
         savedSchemes={savedSchemes} setSavedSchemes={setSavedSchemes} tips={tips} expert={expert} isMobile={isMobile} actions={actions} />}
     </section>

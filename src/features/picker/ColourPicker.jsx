@@ -1,10 +1,12 @@
 import { useRef, useState } from 'react'
-import { FAMILY_FILTERS, familyLabel, filterPicker } from '../../domain/paints/search.js'
+import { filterPicker } from '../../domain/paints/search.js'
 import { useDialogFocus } from '../../ui/useDialogFocus.js'
 import { ShowMore } from '../../ui/ShowMore.jsx'
 import { usePaged } from '../../ui/usePaged.js'
 import { ViewToggle } from '../../ui/ViewToggle.jsx'
 import { FanDeck } from '../../ui/FanDeck.jsx'
+import { FamilyRow } from '../../ui/FamilyRow.jsx'
+import styles from './ColourPicker.module.css'
 
 // One colour to choose in the picker. Colours already in the scheme are shown but can't be chosen.
 function PickerChoice({ paint, used, title, onChoose }) {
@@ -28,21 +30,21 @@ export function ColourPicker({ title, paints, extra, excludeIds = [], currentId,
   const choose = (paint) => { onPick(paint); onClose() }
 
   return (
-    <div className="picker-backdrop" onClick={onClose}>
-      <div className="picker" ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={title} onClick={e => e.stopPropagation()}>
+    <div className={styles.backdrop} onClick={onClose}>
+      <div className={styles.picker} ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={title} onClick={e => e.stopPropagation()}>
         {/* Pinned: title, view switch, search and families never scroll away or sit under the colours. */}
-        <div className="picker-top">
-          <div className="picker-head"><h2>{title}</h2><button onClick={onClose}>Cancel</button></div>
-          <ViewToggle view={view} setView={setView} />
+        <div className={styles.top}>
+          <div className={styles.head}><h2>{title}</h2><button className="pill" onClick={onClose}>Cancel</button></div>
+          <ViewToggle className={styles.toggle} view={view} setView={setView} />
           {view === 'search' && <>
             <input className="search" aria-label="Filter colours" placeholder="Filter by name, brand or number" value={query} onChange={e => setQuery(e.target.value)} autoFocus />
-            <div className="family-row" aria-label="Picker families">{FAMILY_FILTERS.map(f => <button key={f} className={family === f ? 'active' : ''} onClick={() => setFamily(f)}>{familyLabel(f)}</button>)}</div>
+            <FamilyRow className={styles.families} label="Picker families" value={family} onChange={setFamily} />
           </>}
         </div>
-        <div className="picker-body">
-          {extra && <section className="picker-extra" aria-label={extra.title}>
+        <div className={styles.body}>
+          {extra && <section aria-label={extra.title}>
             <h3>{extra.title}</h3>
-            <div className="picker-grid">
+            <div className={styles.grid}>
               {extra.items.filter(p => !term || p.name.toLowerCase().includes(term)).map(p =>
                 <PickerChoice key={p.id} paint={p} used={excludeIds.includes(p.id)} title={p.name} onChoose={choose} />)}
             </div>
@@ -50,7 +52,7 @@ export function ColourPicker({ title, paints, extra, excludeIds = [], currentId,
           </section>}
           {view === 'fan'
             ? <FanDeck paints={paints} currentId={currentId} excludeIds={excludeIds} chooseLabel="Choose" onChoose={choose} />
-            : <div className="picker-grid">
+            : <div className={styles.grid}>
               {list.slice(0, paged.limit).map(p => {
                 const used = excludeIds.includes(p.id)
                 return <PickerChoice key={p.id} paint={p} used={used} title={used ? 'Already used in this scheme' : `${p.name} — ${p.brandName}`} onChoose={choose} />

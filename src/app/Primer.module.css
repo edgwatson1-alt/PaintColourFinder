@@ -1,0 +1,33 @@
+.primer {
+  max-width: 640px;
+  margin: 64px auto;
+  padding: 0 20px;
+}
+
+.primer h1 { margin: 12px 0 14px; font-size: 38px; }
+
+.lead {
+  margin: 0 0 10px;
+  font-size: 18px;
+  line-height: 1.55;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 28px;
+}
+
+.actions a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
+}
+
+@media (max-width: 600px) {
+  .primer { margin: 30px auto; }
+  .primer h1 { font-size: 30px; }
+  .actions { flex-wrap: wrap; }
+}

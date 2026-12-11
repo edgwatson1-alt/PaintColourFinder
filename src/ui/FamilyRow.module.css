@@ -1,0 +1,20 @@
+/* One sideways-scrolling row of pills; on phones it fades at the edge to show there's more. */
+.row {
+  display: flex;
+  gap: 4px;
+  padding: 4px 0 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.row button { flex: none; }
+
+@media (max-width: 600px) {
+  .row {
+    padding-right: 32px;
+    scroll-snap-type: x proximity;
+    mask-image: linear-gradient(90deg, #000 85%, transparent);
+  }
+
+  .row button { scroll-snap-align: start; }
+}

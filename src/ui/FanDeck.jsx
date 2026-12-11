@@ -1,5 +1,7 @@
 import { useMemo, useRef, useState } from 'react'
 import { buildFanDeck, cardHolding, describeCard, RINGS, SECTORS } from '../domain/colour/fanDeck.js'
+import { cx } from './cx.js'
+import styles from './FanDeck.module.css'
 
 const SIZE = 520, C = SIZE / 2, R = C - 8, R0 = SIZE * 0.17
 const rad = d => (d - 90) * Math.PI / 180
@@ -69,41 +71,41 @@ export function FanDeck({ paints, currentId, onChoose, excludeIds = [], chooseLa
   const cardProps = (card) => ({
     'data-key': card.key, role: 'button', tabIndex: card.key === focusKey ? 0 : -1, 'aria-label': label(card),
     'aria-pressed': card.key === active?.key, onClick: () => select(card, { reveal: true }), onKeyDown: e => onKeyDown(e, card),
-    className: `fan-card${card.key === active?.key ? ' active' : ''}${card.key === mine?.key ? ' mine' : ''}`,
+    className: cx(styles.card, card.key === mine?.key && styles.mine),
   })
 
   if (!all.length) return <p className="empty-small">No colours match these filters.</p>
 
   return (
-    <div className="fan-deck">
-      <div className="fan-tools">
+    <div className={styles.deck}>
+      <div className={styles.tools}>
         {mine && <button type="button" onClick={() => select(mine, { focus: true, reveal: true })}>Where's my colour?</button>}
-        <span className="fan-zoom" role="group" aria-label="Zoom">
+        <span className={styles.zoom} role="group" aria-label="Zoom">
           <button type="button" onClick={() => setZoom(z => Math.max(1, z - 0.5))} disabled={zoom <= 1} aria-label="Zoom out">−</button>
           <button type="button" onClick={() => setZoom(z => Math.min(2.5, z + 0.5))} disabled={zoom >= 2.5} aria-label="Zoom in">+</button>
         </span>
-        <span className="fan-hint">{deck.cards.length + deck.neutralCards.length} cards · {paints.length} paints</span>
+        <span className={styles.hint}>{deck.cards.length + deck.neutralCards.length} cards · {paints.length} paints</span>
       </div>
-      <div className={`fan-viewport${zoom > 1 ? ' zoomed' : ''}`}>
-        <svg ref={svgRef} className="fan-wheel" viewBox={`0 0 ${SIZE} ${SIZE}`} style={{ width: `${zoom * 100}%` }} role="group" aria-label="Fan deck of paint colours. Use the arrow keys to move between cards.">
-          <circle cx={C} cy={C} r={R + 5} className="fan-ring" />
+      <div className={cx(styles.viewport, zoom > 1 && styles.zoomed)}>
+        <svg ref={svgRef} className={styles.wheel} viewBox={`0 0 ${SIZE} ${SIZE}`} style={{ width: `${zoom * 100}%` }} role="group" aria-label="Fan deck of paint colours. Use the arrow keys to move between cards.">
+          <circle cx={C} cy={C} r={R + 5} className={styles.ring} />
           {deck.cards.map(card => <path key={card.key} d={cardPath(card.sector, card.ring)} fill={card.rep.hex} {...cardProps(card)} />)}
-          {deck.neutralCards.length > 0 && <text className="fan-neutral-label" x={C} y={C - 1.5 * NH - 9} textAnchor="middle" aria-hidden="true">NEUTRALS</text>}
+          {deck.neutralCards.length > 0 && <text className={styles.neutrals} x={C} y={C - 1.5 * NH - 9} textAnchor="middle" aria-hidden="true">NEUTRALS</text>}
           {deck.neutralCards.map(card => { const b = neutralBox(card.index); return <rect key={card.key} x={b.x} y={b.y} width={b.w} height={b.h} rx="3" fill={card.rep.hex} {...cardProps(card)} /> })}
         </svg>
       </div>
-      <section className="fan-panel" ref={panelRef} aria-live="polite" aria-label="Paints like this">
+      <section className={styles.panel} ref={panelRef} aria-live="polite" aria-label="Paints like this">
         {active
           ? <>
             <h3>{active.paints.length} {active.paints.length === 1 ? 'paint' : 'paints'} like this <small>{describeCard(active)}</small></h3>
-            <ul className="fan-paints">{active.paints.map(p => {
+            <ul className={styles.paints}>{active.paints.map(p => {
               const used = excludeIds.includes(p.id)
               return <li key={p.id}><button type="button" disabled={used} onClick={() => onChoose(p)} aria-label={`${chooseLabel} ${p.name}, ${p.brandName}${used ? ' (in use)' : ''}`}>
                 <i style={{ background: p.hex }} /><strong>{p.name}</strong><small>{used ? 'In use' : `${p.brandName}${p.code ? ` ${p.code}` : ''}`}</small>
               </button></li>
             })}</ul>
           </>
-          : <p className="fan-empty">Tap a card to see the paints behind it.</p>}
+          : <p className={styles.empty}>Tap a card to see the paints behind it.</p>}
       </section>
     </div>
   )

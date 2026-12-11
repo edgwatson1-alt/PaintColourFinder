@@ -1,0 +1,42 @@
+/* Shared by the Cards and Schemes tabs. */
+
+.hint { color: var(--ink-soft); }
+
+.empty {
+  padding: 26px 16px 34px;
+  border: 2px dashed var(--line);
+  border-radius: 18px;
+  text-align: center;
+}
+
+.rename {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0 6px;
+}
+
+.rename input {
+  flex: 1 1 140px;
+  min-height: 40px;
+  padding: 0 10px;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+}
+
+.rename button { min-height: 40px; }
+
+/* The round drag handle on a card. */
+.handle {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--ink);
+  cursor: grab;
+  touch-action: none;
+}

@@ -1,0 +1,48 @@
+.tools {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 12px 0;
+}
+
+.toggle[aria-expanded="true"] { background: var(--ink); color: #fff; }
+
+/* The first-visit tip hangs below the Filters button, pointing up at it. */
+.coachmark {
+  position: absolute;
+  z-index: 60;
+  top: calc(100% + 12px);
+  right: 0;
+  width: min(280px, calc(100vw - 32px));
+  margin: 0;
+}
+
+@media (max-width: 600px) {
+  .tools { align-items: flex-end; }
+}
+
+.more {
+  margin: 0 0 12px;
+  padding: 12px 14px;
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+  background: var(--card);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 8px;
+}
+
+.row + .row { margin-top: 10px; }
+
+.more select {
+  min-height: 44px;
+  margin-left: 6px;
+  padding: 5px 8px;
+  border: 1px solid #777;
+  background: #fff;
+}

@@ -1,0 +1,18 @@
+.shell {
+  min-height: 100vh;
+  padding-bottom: calc(72px + var(--safe-bottom));
+}
+
+.content {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 12px 12px 32px;
+}
+
+@media (max-width: 600px) {
+  .content { padding: 8px 14px calc(24px + var(--safe-bottom)); }
+}
+
+@media print {
+  .content { max-width: none; }
+}

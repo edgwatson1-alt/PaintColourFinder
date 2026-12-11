@@ -1,0 +1,35 @@
+/* Cards | Schemes: two halves of one pill, like the view switch. */
+.tabs {
+  display: inline-flex;
+  margin: 4px 0 22px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--card);
+  box-shadow: 3px 3px 0 var(--ink);
+  overflow: hidden;
+}
+
+.tabs button {
+  min-height: 44px;
+  padding: 9px 20px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.tabs button + button { border-left: 2px solid var(--ink); }
+.tabs [aria-selected="true"] { background: var(--ink); color: #fff; }
+
+.count {
+  display: inline-block;
+  min-width: 22px;
+  margin-left: 4px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--butter);
+  color: var(--ink);
+  font-size: 12px;
+  line-height: 20px;
+}

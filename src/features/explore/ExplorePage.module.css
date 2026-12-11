@@ -1,0 +1,30 @@
+.relationships {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+}
+
+.section {
+  padding-top: 8px;
+  border-top: 1px solid #aaa;
+}
+
+/* An open tooltip sits in front of the neighbouring sections. */
+.section:has([aria-expanded="true"], button:hover, button:focus-visible) {
+  position: relative;
+  z-index: 999;
+}
+
+.head { display: flex; align-items: center; gap: 8px; }
+.head h3 { margin: 0; }
+
+.strip {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+@media (max-width: 600px) {
+  .relationships { grid-template-columns: 1fr; }
+  .strip { gap: 4px; }
+}

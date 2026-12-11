@@ -1,0 +1,36 @@
+.dial {
+  position: relative;
+  flex: none;
+  width: 180px;
+  height: 180px;
+}
+
+.dial svg { position: absolute; inset: 0; }
+
+.ring { fill: #fff3d6; stroke: var(--ink); stroke-width: 2.5; }
+.inner { fill: none; stroke: #d9c9a8; stroke-dasharray: 3 4; }
+.needle { stroke: var(--tomato); stroke-width: 4; stroke-linecap: round; }
+.hub { fill: var(--ink); }
+
+.point {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+  transition: transform 0.12s ease, background-color 0.12s ease;
+}
+
+.major { font-size: 14px; }
+.point:is(:hover, :focus-visible) { background: var(--butter); transform: translate(-50%, -50%) scale(1.08); }
+.point[aria-checked="true"] { background: var(--ink); color: var(--card); }
+
+@media print {
+  .dial { display: none !important; }
+}

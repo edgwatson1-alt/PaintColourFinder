@@ -1,0 +1,116 @@
+.deck { margin-top: 8px; }
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.tools button {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.tools button:disabled { opacity: 0.4; cursor: default; }
+
+.zoom { display: inline-flex; gap: 4px; }
+.zoom button { width: 40px; padding: 0; font-size: 20px; line-height: 1; }
+
+.hint { margin-left: auto; color: var(--ink-soft); font-size: 13px; }
+
+.viewport {
+  max-width: 560px;
+  margin: 0 auto;
+  border-radius: 50%;
+  overflow: auto;
+}
+
+.zoomed { max-height: 70vh; border: 2px solid var(--line); border-radius: 18px; }
+
+.wheel { display: block; height: auto; touch-action: manipulation; }
+.ring { fill: var(--card); stroke: var(--ink); stroke-width: 2.5; }
+
+.card { stroke: rgba(43, 38, 34, 0.5); stroke-width: 0.8; cursor: pointer; outline: none; }
+.card:hover { stroke: var(--ink); stroke-width: 2; }
+.card:focus-visible { stroke: var(--ink); stroke-width: 3.5; }
+.mine { stroke: var(--tomato); stroke-width: 2.5; stroke-dasharray: 4 2; }
+.card[aria-pressed="true"] { stroke: var(--tomato); stroke-width: 4; stroke-dasharray: none; }
+
+.neutrals {
+  font: 700 11px system-ui, sans-serif;
+  letter-spacing: 0.12em;
+  fill: var(--ink);
+  pointer-events: none;
+}
+
+/* Paints behind the chosen card: every one with its name and brand. */
+.panel {
+  margin-top: 14px;
+  padding: 14px;
+  border: 2px solid var(--ink);
+  border-radius: 16px;
+  background: var(--card);
+  box-shadow: 3px 3px 0 var(--ink);
+}
+
+.panel h3 { margin: 0 0 10px; font-size: 16px; }
+.panel h3 small { margin-left: 6px; color: var(--ink-soft); font-weight: 400; }
+.empty { color: var(--ink-soft); }
+
+.paints {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 10px;
+  max-height: 340px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-y: auto;
+}
+
+.paints button {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+}
+
+.paints button:focus-visible { outline: none; }
+.paints button:disabled { opacity: 0.45; cursor: default; }
+
+.paints i {
+  display: block;
+  height: 60px;
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  box-shadow: 2px 2px 0 var(--ink);
+}
+
+.paints button:is(:hover, :focus-visible) i { outline: 3px solid var(--tomato); outline-offset: 1px; }
+.paints strong { margin-top: 5px; font-size: 12px; line-height: 1.2; overflow-wrap: anywhere; }
+.paints small { color: var(--ink-soft); font-size: 11px; }
+
+/* Phones: the panel reads like a sheet under the deck, its paints in one sideways row. */
+@media (max-width: 600px) {
+  .hint { width: 100%; margin-left: 0; }
+  .panel { border-radius: 20px 20px 12px 12px; scroll-margin-bottom: 12px; }
+  .paints {
+    grid-auto-flow: column;
+    grid-template-columns: none;
+    grid-auto-columns: 92px;
+    max-height: none;
+    padding-bottom: 4px;
+    overflow: auto hidden;
+  }
+}

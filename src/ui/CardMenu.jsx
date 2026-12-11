@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import styles from './CardMenu.module.css'
 
 const EDGE = 8
 
@@ -36,7 +37,7 @@ export function CardMenu({ label, items }) {
   }, [open])
   useLayoutEffect(() => {
     if (!open) return
-    const list = ref.current?.querySelector('.card-menu-list')
+    const list = ref.current?.querySelector('[role=menu]')
     if (!list) return
     const place = () => keepOnScreen(list, buttonRef.current)
     place()
@@ -53,9 +54,9 @@ export function CardMenu({ label, items }) {
     }
   }
   return (
-    <div className="card-menu" ref={ref} onKeyDown={onKeyDown}>
-      <button ref={buttonRef} type="button" className="card-menu-button" aria-haspopup="menu" aria-expanded={open} aria-label={label} onClick={() => setOpen(o => !o)}>⋯</button>
-      {open && <div className="card-menu-list" role="menu" aria-label={label}>
+    <div className={styles.menu} ref={ref} onKeyDown={onKeyDown}>
+      <button ref={buttonRef} type="button" className={styles.button} aria-haspopup="menu" aria-expanded={open} aria-label={label} onClick={() => setOpen(o => !o)}>⋯</button>
+      {open && <div className={styles.list} role="menu" aria-label={label}>
         {items.filter(Boolean).map(item => <button key={item.label} type="button" role="menuitem" disabled={item.disabled}
           onClick={() => { setOpen(false); buttonRef.current?.focus(); item.onSelect() }}>{item.label}</button>)}
       </div>}

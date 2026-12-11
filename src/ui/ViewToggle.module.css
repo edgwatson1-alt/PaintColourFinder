@@ -1,0 +1,22 @@
+/* Two halves of one pill; the chosen half is ink. */
+.toggle {
+  display: inline-flex;
+  margin: 4px 0 14px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--card);
+  overflow: hidden;
+}
+
+.toggle button {
+  min-height: 42px;
+  padding: 0 18px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.toggle button + button { border-left: 2px solid var(--ink); }
+.toggle button[aria-pressed="true"] { background: var(--ink); color: #fff; }

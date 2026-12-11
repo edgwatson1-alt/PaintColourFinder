@@ -1,0 +1,49 @@
+.infotip {
+  position: relative;
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.button {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid #555;
+  border-radius: 50%;
+  background: #fff;
+  color: #111;
+  font: italic 700 14px/1 Georgia, serif;
+  cursor: help;
+}
+
+/* The tooltip shows on hover and keyboard focus, and toggles on tap. */
+.text {
+  position: absolute;
+  z-index: 1000;
+  top: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(320px, 80vw);
+  padding: 10px 12px;
+  border-radius: 4px;
+  background: #111;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.45;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 0.12s;
+}
+
+.infotip:hover .text,
+.button:focus-visible + .text,
+.open .text {
+  visibility: visible;
+  opacity: 1;
+}
+
+@media (max-width: 600px) {
+  .text { left: 0; transform: none; }
+}

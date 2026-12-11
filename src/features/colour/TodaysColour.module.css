@@ -1,0 +1,44 @@
+/* Today's colour: the featured card on the stand by the door. */
+.today {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 6px 0 18px;
+  padding: 12px 14px;
+  border: 2px solid var(--ink);
+  border-radius: 16px;
+  background: var(--card);
+  box-shadow: 4px 4px 0 var(--ink);
+}
+
+.chip {
+  flex: none;
+  width: 64px;
+  height: 80px;
+  padding: 0;
+  border: 2px solid var(--ink);
+  border-bottom: 14px solid #fff;
+  border-radius: 6px;
+  box-shadow: 2px 2px 0 var(--ink);
+  transform: rotate(-4deg);
+}
+
+.chip:focus-visible { outline: 3px solid var(--tomato); outline-offset: 3px; }
+
+.text { flex: 1; min-width: 0; }
+.text :global(.eyebrow) { margin-bottom: 4px; }
+.text strong { display: block; font: 700 19px/1.2 "Iowan Old Style", Georgia, serif; }
+.text small { color: var(--ink-soft); }
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+@media (max-width: 600px) {
+  .today { flex-wrap: wrap; }
+  .actions { width: 100%; justify-content: flex-start; }
+  .actions button { flex: 1; }
+}

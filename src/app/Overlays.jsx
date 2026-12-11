@@ -1,30 +1,31 @@
 import { useEffect, useState } from 'react'
 import { PAINTS_BY_ID } from '../domain/paints/catalogue.js'
+import styles from './Overlays.module.css'
 
 // Up to four paints to compare, for this visit only.
 export function CompareTray({ ids, onOpen, onClear }) {
   if (!ids.length) return null
   return (
-    <aside className="compare-tray"><div><strong>Compare tray</strong><span>{ids.length} of 4</span></div>
-      <div className="tray-paints">
+    <aside className={styles.tray} aria-label="Compare tray"><div><strong>Compare tray</strong><span>{ids.length} of 4</span></div>
+      <div className={styles.trayPaints}>
         {ids.map(id => PAINTS_BY_ID.get(id)).filter(Boolean).map(p => <button key={p.id} style={{ background: p.hex }} onClick={() => onOpen(p)}>{p.name}<small>{p.brandName}</small></button>)}
       </div>
-      <button onClick={onClear}>Clear</button>
+      <button className="pill" onClick={onClear}>Clear</button>
     </aside>
   )
 }
 
 export function Toast({ toast, onDismiss }) {
   return (
-    <div className="toast-region" role="status">{toast && <div className="toast" key={toast.at}><span>{toast.message}</span>
+    <div role="status">{toast && <div className={styles.toast} key={toast.at}><span>{toast.message}</span>
       {toast.undo && <button onClick={() => { toast.undo(); onDismiss() }}>Undo</button>}
       {toast.action && <button onClick={() => { toast.action.run(); onDismiss() }}>{toast.action.label}</button>}
-      <button className="toast-close" onClick={onDismiss} aria-label="Dismiss">×</button></div>}</div>
+      <button className={styles.close} onClick={onDismiss} aria-label="Dismiss">×</button></div>}</div>
   )
 }
 
 export function FullScreenColour({ paint, onClose }) {
-  return <div className="fullscreen" style={{ background: paint.hex }} onClick={onClose}><button>{paint.name} — {paint.brandName || paint.brand}</button></div>
+  return <div className={styles.fullscreen} data-testid="fullscreen" style={{ background: paint.hex }} onClick={onClose}><button>{paint.name} — {paint.brandName || paint.brand}</button></div>
 }
 
 // Shown once you've scrolled a long way down the colours.
@@ -36,17 +37,17 @@ export function BackToTop() {
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
   if (!far) return null
-  return <button className="back-to-top" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}><span aria-hidden="true">↑</span> Back to top</button>
+  return <button className={styles.backToTop} onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}><span aria-hidden="true">↑</span> Back to top</button>
 }
 
 // The bar pinned to the bottom of the scheme, explore and wall pages.
 export function ThumbBar({ label, onClick }) {
-  return <div className="thumb-bar"><button onClick={onClick}>{label}</button></div>
+  return <div className={styles.thumbBar} data-testid="thumb-bar"><button onClick={onClick}>{label}</button></div>
 }
 
 export function SiteFooter({ navigate }) {
   return (
-    <footer>
+    <footer className={styles.footer}>
       <button onClick={() => navigate('about')}>About</button>
       <span>Data notice: screen colours are indicative. This website was developed using AI software development tools.</span>
       <span>Version 1.8</span>
@@ -55,5 +56,5 @@ export function SiteFooter({ navigate }) {
 }
 
 export function NotFound({ navigate }) {
-  return <section><h1>Page not found</h1><p>The address does not match a page in this app.</p><button onClick={() => navigate('colour')}>Find a colour</button></section>
+  return <section><h1>Page not found</h1><p>The address does not match a page in this app.</p><button className="pill" onClick={() => navigate('colour')}>Find a colour</button></section>
 }

@@ -1,0 +1,72 @@
+.progress {
+  max-width: 960px;
+  margin: 12px auto 4px;
+  padding: 0 12px;
+}
+
+.steps {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.steps li { display: flex; flex: 0 0 auto; align-items: center; }
+.steps li + li { flex: 1 1 0; }
+
+/* The connecting lines stretch so the steps spread evenly. */
+.line {
+  flex: 1 1 auto;
+  width: 28px;
+  min-width: 10px;
+  height: 2px;
+  margin: 0 4px;
+  background: #b9ad9c;
+}
+
+.steps button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 6px 8px;
+  border: 0;
+  background: none;
+  color: var(--ink-soft);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.steps b {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  font-size: 13px;
+}
+
+.done .line, .current .line { background: var(--ink); }
+.done button { color: var(--ink); }
+.done b { background: #d8ead2; }
+.current button { color: var(--ink); text-decoration: underline 3px; text-underline-offset: 6px; }
+.current b { background: var(--ink); border-color: var(--ink); color: #fff; }
+
+/* Phones: three even columns, the number above the label, lines running behind the numbers. */
+@media (max-width: 600px) {
+  .progress { margin-top: 8px; padding: 0 8px; }
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); overflow: visible; }
+  .steps li { position: relative; justify-content: center; min-width: 0; }
+  .line { position: absolute; top: 19px; left: calc(-50% + 18px); right: calc(50% + 18px); width: auto; margin: 0; }
+  .steps button { flex-direction: column; gap: 3px; width: 100%; min-height: 52px; padding: 4px 2px; font-size: 13px; text-decoration: none; }
+  .current button { font-weight: 800; }
+  .steps b { position: relative; z-index: 1; }
+}
+
+@media print {
+  .progress { display: none !important; }
+}

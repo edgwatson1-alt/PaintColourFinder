@@ -1,0 +1,36 @@
+.setting {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+}
+
+.surround { margin-top: 16px; }
+.surround label { display: inline-block; margin-right: 16px; }
+
+/* Each group of settings is a card. */
+.card {
+  max-width: 560px;
+  margin: 24px 0 0;
+  padding: 16px 18px;
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+  background: var(--card);
+}
+
+.card legend { padding: 0 6px; font-size: 18px; font-weight: 800; }
+.card h2 { margin: 0 0 6px; }
+.card > p { margin: 0 0 12px; }
+.card > button { margin-top: 8px; }
+
+.danger { background: var(--tomato); color: #fff; }
+
+.warning {
+  padding: 12px 14px;
+  border: 2px solid var(--tomato);
+  border-radius: 10px;
+  background: #fdebe6;
+}
+
+.warning p { margin: 0 0 12px; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; }

@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 import { sharePhotoWithPrompt } from '../../share/roomPreview.js'
+import { cx } from '../../ui/cx.js'
+import styles from './RoomPreview.module.css'
 
 const copyText = (text) => navigator.clipboard?.writeText(text).then(() => true, () => false) ?? Promise.resolve(false)
 
@@ -31,19 +33,19 @@ export function RoomPreview({ prompt }) {
     if (message) setStatus(message)
   }
   return (
-    <section className="room-preview" aria-labelledby="room-preview-heading">
+    <section className={styles.preview} aria-labelledby="room-preview-heading">
       <h2 id="room-preview-heading">See it in your room</h2>
       <p>Take a photo of your room and send it to your AI tool with a ready-made prompt listing these paints. It will show roughly how the walls could look.</p>
-      <label className="next-button room-preview-photo">
+      <label className={cx('next-button', styles.photo)}>
         <input type="file" accept="image/*" capture="environment" onChange={choose} />
         {photo ? 'Retake photo' : 'Take or choose a photo'}
       </label>
       {photo && <>
-        <img className="room-preview-thumb" src={photo.url} alt="Your room photo" />
+        <img className={styles.thumb} src={photo.url} alt="Your room photo" />
         <button className="next-button" onClick={send}>Send to my AI tool</button>
-        {status && <p className="room-preview-status" role="status">{status}</p>}
+        {status && <p className={styles.status} role="status">{status}</p>}
       </>}
-      <details className="room-preview-prompt"><summary>See the prompt</summary><pre>{prompt}</pre></details>
+      <details className={styles.prompt}><summary>See the prompt</summary><pre>{prompt}</pre></details>
       <p className="screen-note">Your photo only leaves your phone when you send it, and goes to the app you choose. AI images are a rough idea, not an exact colour match.</p>
     </section>
   )

@@ -1,0 +1,66 @@
+/* A dark bubble pointing down at what it explains. */
+.tip {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 6px 0 16px;
+  padding: 10px 12px 10px 14px;
+  border-radius: 14px;
+  background: var(--ink);
+  color: #fff;
+  box-shadow: 3px 3px 0 var(--tomato);
+  animation: arrive 0.25s ease-out;
+}
+
+.tip::after {
+  content: "";
+  position: absolute;
+  bottom: -8px;
+  left: 28px;
+  border: 8px solid transparent;
+  border-bottom: 0;
+  border-top-color: var(--ink);
+}
+
+.right::after { left: auto; right: 30px; }
+
+/* Pointing up, at what sits above it. */
+.up::after {
+  top: -8px;
+  bottom: auto;
+  left: auto;
+  right: 34px;
+  border: 8px solid transparent;
+  border-top: 0;
+  border-bottom-color: var(--ink);
+}
+
+.tip p {
+  flex: 1;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.tip strong { color: var(--butter); }
+.tip p > strong:first-child { color: #fff; }
+
+.tip button {
+  flex: none;
+  min-height: 36px;
+  padding: 4px 12px;
+  border: 2px solid #fff;
+  border-radius: 999px;
+  background: var(--butter);
+  color: var(--ink);
+  font-weight: 700;
+}
+
+@keyframes arrive {
+  from { opacity: 0; transform: translateY(-6px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tip { animation: none; }
+}

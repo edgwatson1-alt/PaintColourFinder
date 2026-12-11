@@ -28,7 +28,7 @@ export function BinIcon() {
 // The logo: a happy tester pot.
 export function LogoIcon() {
   return (
-    <svg className="logo-icon" width="30" height="30" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+    <svg width="30" height="30" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
       <g stroke="#2b2622" strokeWidth="5" strokeLinejoin="round" strokeLinecap="round">
         <rect x="22" y="38" width="56" height="50" rx="13" fill="#f2b8a8" />
         <path d="M64 40 v14 a4 4 0 0 0 8 0 v-14" fill="#e0583e" />

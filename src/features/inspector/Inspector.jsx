@@ -3,6 +3,8 @@ import { labelDelta, nearest } from '../../domain/colour/engine.js'
 import { CATALOGUE, lightLevel, paintLabel } from '../../domain/paints/catalogue.js'
 import { ShadeSteps } from '../../ui/ShadeSteps.jsx'
 import { useDialogFocus } from '../../ui/useDialogFocus.js'
+import { cx } from '../../ui/cx.js'
+import styles from './Inspector.module.css'
 
 // The closest paints to this one: four from its own brand and four from the others.
 function findSimilar(paint) {
@@ -16,8 +18,8 @@ function SimilarPaints({ paint, onOpen }) {
   const similar = useMemo(() => findSimilar(paint), [paint])
   const groups = [['same', `From ${paint.brandName || paint.brand}`], ['other', 'From other brands']]
   return (
-    <div className="similar"><h3>Find similar</h3>
-      {groups.map(([key, title]) => <section key={key} className="similar-group" aria-label={title}><h4>{title}</h4>
+    <div className={styles.similar}><h3>Find similar</h3>
+      {groups.map(([key, title]) => <section key={key} className={styles.group} aria-label={title}><h4>{title}</h4>
         {similar[key].length
           ? similar[key].map(p => <button key={p.id} onClick={() => onOpen(p)}><i className="bezel" style={{ '--swatch': p.hex }} />{p.name}<small>{p.brandName} · {labelDelta(p.delta)}</small></button>)
           : <p className="empty-small">No other colours.</p>}
@@ -29,25 +31,26 @@ function SimilarPaints({ paint, onOpen }) {
 // Details of one paint, in a side panel (a sheet on phones).
 export function Inspector({ paint, active, taken, onClose, onOpen, onShade, onFullScreen, onUse, onTake }) {
   const ref = useRef(null)
+  const swatchRef = useRef(null)
   useDialogFocus(ref, active)
   const [similarFor, setSimilarFor] = useState(null) // the paint id "Find similar" was pressed for
   return (
-    <aside className="inspector" ref={ref} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Colour inspector">
-      <button className="close" onClick={onClose}>Close</button>
+    <aside className={styles.inspector} ref={ref} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Colour inspector">
+      <button className={cx('pill', styles.close)} onClick={onClose}>Close</button>
       <h2>{paint.name}</h2>
       <p>{paint.brandName || paint.brand} {paint.code}</p>
-      <div className="inspector-swatch" style={{ background: paint.hex }}><button onClick={() => onFullScreen(paint)}>Show full screen</button></div>
-      <ShadeSteps className="shade-steps inspector-shades" groupLabel="Shades" onShade={dir => onShade(paint, dir)} />
+      <div ref={swatchRef} className={styles.swatch} style={{ background: paint.hex }}><button className="pill" onClick={() => onFullScreen(paint)}>Show full screen</button></div>
+      <ShadeSteps className={styles.shades} groupLabel="Shades" onShade={dir => onShade(paint, dir)} />
       <dl>
         <div><dt>Family</dt><dd>{paint.family}</dd></div>
         <div><dt>Undertone</dt><dd>{paint.undertone?.family.replaceAll('-', ' ')}</dd></div>
         <div><dt>Light level</dt><dd>{lightLevel(paint)}</dd></div>
       </dl>
-      <div className="inspector-actions">
-        <button onClick={() => onUse(paint)}>Use in scheme</button>
-        <button className="take-card" aria-pressed={taken} onClick={e => onTake(paint, e.currentTarget.closest('.inspector')?.querySelector('.inspector-swatch'))}>{taken ? 'Put back' : 'Take a card'}</button>
-        <button onClick={() => setSimilarFor(paint.id)}>Find similar</button>
-        <button onClick={() => navigator.clipboard?.writeText(paintLabel(paint))}>Copy name</button>
+      <div className={styles.actions}>
+        <button className="primary" onClick={() => onUse(paint)}>Use in scheme</button>
+        <button className={cx('pill', 'take-card')} aria-pressed={taken} onClick={() => onTake(paint, swatchRef.current)}>{taken ? 'Put back' : 'Take a card'}</button>
+        <button className="pill" onClick={() => setSimilarFor(paint.id)}>Find similar</button>
+        <button className="pill" onClick={() => navigator.clipboard?.writeText(paintLabel(paint))}>Copy name</button>
       </div>
       {similarFor === paint.id && <SimilarPaints paint={paint} onOpen={onOpen} />}
       <p className="screen-note">Similar on screen. Paints differ in pigment, depth and finish. Compare physical samples side by side.</p>

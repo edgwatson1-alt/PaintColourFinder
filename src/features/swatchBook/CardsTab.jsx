@@ -3,14 +3,17 @@ import { CardMenu } from '../../ui/CardMenu.jsx'
 import { DragIcon } from '../../ui/icons.jsx'
 import { addPile, cardsInPile, deletePile, moveCard, moveCardTo, renamePile, returnCard, restoreCard, setCardPile, LAYOUT_ROLES } from '../../domain/swatchBook/swatchBook.js'
 import { usePressToDrag } from './usePressToDrag.js'
+import { cx } from '../../ui/cx.js'
+import shared from './book.module.css'
+import styles from './CardsTab.module.css'
 
 const ARROW_STEPS = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }
 const cardCount = (n) => `${n} ${n === 1 ? 'card' : 'cards'}`
 
 function EmptyBook({ onBrowse }) {
   return (
-    <div className="book-empty">
-      <div className="book-empty-cards" aria-hidden="true"><i /><i /><i /></div>
+    <div className={shared.empty}>
+      <div className={styles.emptyCards} aria-hidden="true"><i /><i /><i /></div>
       <p><strong>Your swatch book's empty.</strong> Pick up a few cards on your way round: tap <em>Take a card</em> on any colour.</p>
       <button className="primary" onClick={onBrowse}>Browse colours</button>
     </div>
@@ -22,22 +25,22 @@ function Toolbar({ selecting, chosenCount, cardTotal, onStartLayout, onFinishLay
   const [newPile, setNewPile] = useState('')
   const submit = (e) => { e.preventDefault(); if (onAddPile(newPile)) setNewPile('') }
   if (selecting) return (
-    <div className="book-toolbar">
-      <p className="book-hint" role="status">Choose 2 to 5 cards. The first one you choose becomes the main walls. <strong>{chosenCount} chosen.</strong></p>
-      <div className="book-toolbar-actions">
+    <div className={styles.toolbar}>
+      <p className={shared.hint} role="status">Choose 2 to 5 cards. The first one you choose becomes the main walls. <strong>{chosenCount} chosen.</strong></p>
+      <div className={styles.actions}>
         <button className="primary" onClick={onFinishLayout} disabled={chosenCount < 2}>Lay out scheme{chosenCount ? ` (${chosenCount})` : ''}</button>
-        <button onClick={onCancelLayout}>Cancel</button>
+        <button className="pill" onClick={onCancelLayout}>Cancel</button>
       </div>
     </div>
   )
   return (
-    <div className="book-toolbar">
-      <p className="book-hint">{cardCount(cardTotal)}. Tap a card to see its details. Drag cards to reorder them (on a phone, press and hold first).</p>
-      <div className="book-toolbar-actions">
-        <button onClick={onStartLayout} disabled={cardTotal < 2}>Lay out a scheme from these cards</button>
-        <form className="new-pile" onSubmit={submit}>
+    <div className={styles.toolbar}>
+      <p className={shared.hint}>{cardCount(cardTotal)}. Tap a card to see its details. Drag cards to reorder them (on a phone, press and hold first).</p>
+      <div className={styles.actions}>
+        <button className="pill" onClick={onStartLayout} disabled={cardTotal < 2}>Lay out a scheme from these cards</button>
+        <form className={styles.newPile} onSubmit={submit}>
           <input aria-label="New pile name" placeholder="New pile, e.g. Bedroom" value={newPile} onChange={e => setNewPile(e.target.value)} />
-          <button type="submit" disabled={!newPile.trim()}>Add pile</button>
+          <button type="submit" className="pill" disabled={!newPile.trim()}>Add pile</button>
         </form>
       </div>
     </div>
@@ -48,16 +51,16 @@ function Toolbar({ selecting, chosenCount, cardTotal, onStartLayout, onFinishLay
 function PileHead({ pile, title, headingId, count, onRename, onDelete }) {
   const [renaming, setRenaming] = useState(null) // the name being typed
   if (pile && renaming !== null) return (
-    <div className="pile-head">
-      <form className="rename-form" onSubmit={e => { e.preventDefault(); onRename(renaming); setRenaming(null) }}>
+    <div className={styles.pileHead}>
+      <form className={shared.rename} onSubmit={e => { e.preventDefault(); onRename(renaming); setRenaming(null) }}>
         <input aria-label="Pile name" value={renaming} autoFocus onChange={e => setRenaming(e.target.value)} onKeyDown={e => { if (e.key === 'Escape') { e.stopPropagation(); setRenaming(null) } }} />
-        <button type="submit">Save name</button><button type="button" onClick={() => setRenaming(null)}>Cancel</button>
+        <button type="submit" className="pill">Save name</button><button type="button" className="pill" onClick={() => setRenaming(null)}>Cancel</button>
       </form>
     </div>
   )
   return (
-    <div className="pile-head">
-      <h3 id={headingId}>{pile && <span className="paperclip" aria-hidden="true" />}{title} <small>{cardCount(count)}</small></h3>
+    <div className={styles.pileHead}>
+      <h3 id={headingId}>{pile && <span className={styles.paperclip} aria-hidden="true" />}{title} <small>{cardCount(count)}</small></h3>
       {pile && <CardMenu label={`Pile options for ${pile.name}`} items={[
         { label: 'Rename pile', onSelect: () => setRenaming(pile.name) },
         { label: 'Delete pile', onSelect: onDelete },
@@ -80,18 +83,18 @@ function BookCard({ paint, index, groupSize, selecting, chosenAt, canChoose, dra
     ...otherPiles.map(p => ({ label: `Move to ${p.name}`, onSelect: () => on.moveToPile(p.id) })),
   ]
   return (
-    <li data-card={paint.id} className={`book-card${dragging ? ' dragging' : ''}${chosen ? ' chosen' : ''}`} style={{ '--i': index, '--n': groupSize }} {...dragHandlers}>
-      <span className="punch" aria-hidden="true" />
+    <li data-card={paint.id} className={cx(styles.card, dragging && styles.dragging, chosen && styles.chosen)} style={{ '--i': index, '--n': groupSize }} {...dragHandlers}>
+      <span className={styles.punch} aria-hidden="true" />
       {selecting
-        ? <label className="book-chip" style={{ background: paint.hex }}>
+        ? <label className={styles.chip} style={{ background: paint.hex }}>
           <input type="checkbox" checked={chosen} onChange={on.choose} aria-label={`Choose ${paint.name}, ${paint.brandName}`} disabled={!chosen && !canChoose} />
-          {chosen && <b className="chosen-badge" aria-hidden="true">{chosenAt === 0 ? 'Main' : chosenAt + 1}</b>}
+          {chosen && <b className={styles.badge} aria-hidden="true">{chosenAt === 0 ? 'Main' : chosenAt + 1}</b>}
         </label>
-        : <button className="book-chip" style={{ background: paint.hex }} onClick={on.open} aria-label={`Details for ${paint.name}, ${paint.brandName}`} />}
-      {!selecting && <button className="book-remove" onClick={on.remove} aria-label={`Remove ${paint.name}`}>Remove</button>}
-      <div className="book-label"><strong title={paint.name}>{paint.name}</strong><span>{paint.brandName} {paint.code}</span></div>
-      {!selecting && <div className="book-tools">
-        <button className="drag-handle" aria-label={`Move ${paint.name}`} title="Drag to move, or use the arrow keys"
+        : <button className={styles.chip} style={{ background: paint.hex }} onClick={on.open} aria-label={`Details for ${paint.name}, ${paint.brandName}`} />}
+      {!selecting && <button className={styles.remove} data-no-drag onClick={on.remove} aria-label={`Remove ${paint.name}`}>Remove</button>}
+      <div className={styles.label}><strong title={paint.name}>{paint.name}</strong><span>{paint.brandName} {paint.code}</span></div>
+      {!selecting && <div className={styles.tools} data-no-drag>
+        <button className={shared.handle} aria-label={`Move ${paint.name}`} title="Drag to move, or use the arrow keys"
           onPointerDown={e => { e.preventDefault(); on.startDrag() }}
           onKeyDown={e => { const d = ARROW_STEPS[e.key]; if (d) { e.preventDefault(); on.move(d) } }}><DragIcon /></button>
         <CardMenu label={`Options for ${paint.name}`} items={menu} />
@@ -148,18 +151,18 @@ export function CardsTab({ book, setBook, paintsById, compare, notify, onOpen, o
   })
 
   return (
-    <div className={`swatch-book${selecting ? ' selecting' : ''}`}>
+    <div className={cx(styles.book, selecting && styles.selecting)}>
       {!selecting && tip}
       <Toolbar selecting={selecting} chosenCount={chosen.length} cardTotal={cards.length}
         onStartLayout={() => setSelecting(true)} onFinishLayout={finishLayout} onCancelLayout={stopChoosing} onAddPile={addNewPile} />
       {groups.map(({ pile, cards: group }) => {
         const headingId = `pile-${pile?.id || 'loose'}`
-        return <section key={pile?.id || 'loose'} className="pile" aria-labelledby={headingId}>
+        return <section key={pile?.id || 'loose'} className={styles.pile} aria-labelledby={headingId}>
           <PileHead pile={pile} title={pile ? pile.name : book.piles.length ? 'Loose cards' : 'Your cards'} headingId={headingId} count={group.length}
             onRename={name => setBook(b => renamePile(b, pile.id, name))} onDelete={() => removePile(pile)} />
           {group.length === 0
             ? <p className="empty-small">No cards in this pile yet. Use a card's ⋯ menu and choose “Move to {pile.name}”.</p>
-            : <ul className="book-cards">{group.map((card, i) => {
+            : <ul className={styles.cards}>{group.map((card, i) => {
               const paint = paintsById.get(card.id)
               return <BookCard key={card.id} paint={paint} index={i} groupSize={group.length} selecting={selecting}
                 chosenAt={chosen.indexOf(card.id)} canChoose={chosen.length < LAYOUT_ROLES.length} dragging={drag.dragging === card.id}

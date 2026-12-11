@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { FAMILY_FILTERS, familyLabel } from '../../domain/paints/search.js'
 import { ShowMore } from '../../ui/ShowMore.jsx'
 import { usePaged } from '../../ui/usePaged.js'
 import { Swatch } from '../../ui/Swatch.jsx'
@@ -9,11 +8,14 @@ import { BrandChips } from './BrandChips.jsx'
 import { FiltersBar, MoreFilters } from './ColourFilters.jsx'
 import { FanDeck } from '../../ui/FanDeck.jsx'
 import { TodaysColour } from './TodaysColour.jsx'
+import { FamilyRow } from '../../ui/FamilyRow.jsx'
+import { cx } from '../../ui/cx.js'
+import styles from './ColourPage.module.css'
 
 // The chosen colour, with the way on to step 2.
 function NextBar({ main, isStatic, onNext }) {
   return (
-    <div className={`next-bar${isStatic ? ' static' : ''}`} role="region" aria-label="Next step">
+    <div className={cx(styles.nextBar, isStatic && styles.static)} role="region" aria-label="Next step">
       <span><i className="bezel" style={{ '--swatch': main.hex }} aria-hidden="true" /><span><small>Your colour</small><strong>{main.name}</strong><small>{main.brandName}</small></span></span>
       <button className="next-button" onClick={onNext}>Next: your room <span aria-hidden="true">→</span></button>
     </div>
@@ -24,7 +26,7 @@ function PaintGrid({ search, mainId, book, actions }) {
   const paged = usePaged(search.listKey)
   const { results } = search
   return <>
-    <div className="paint-grid">{results.slice(0, paged.limit).map(p =>
+    <div className={styles.grid}>{results.slice(0, paged.limit).map(p =>
       <Swatch key={p.id} paint={p} selected={p.id === mainId} onOpen={actions.openInspector} onCompare={actions.toggleCompare}
         onTake={book.toggleCard} onShade={actions.stepShade} taken={book.has(p.id)} />)}</div>
     <ShowMore total={results.length} paged={paged} />
@@ -32,7 +34,7 @@ function PaintGrid({ search, mainId, book, actions }) {
 }
 
 function NoMatches({ onClear }) {
-  return <div className="empty-state"><p>No colours match these filters.</p><button onClick={onClear}>Clear filters</button></div>
+  return <div className="empty-small"><p>No colours match these filters.</p><button className="pill" onClick={onClear}>Clear filters</button></div>
 }
 
 // The tip for this view, until the user has seen it: taking a card (search) or using the fan.
@@ -53,21 +55,19 @@ export function ColourPage({ brands, search, view, setView, main, today, book, t
 
   return (
     <section>
-      <div className="step-heading"><div><p className="eyebrow">Step 1</p><h1>A colour you like</h1></div><button onClick={actions.startExample}>See an example</button></div>
+      <div className={styles.heading}><div><p className="eyebrow">Step 1</p><h1>A colour you like</h1></div><button className="pill" onClick={actions.startExample}>See an example</button></div>
       {today && <TodaysColour paint={today} taken={book.has(today.id)} onOpen={actions.openInspector} onTake={book.toggleCard} onStart={actions.choosePaint} />}
       <ViewToggle view={view} setView={setView} />
       {!fan && <>
-        <label className="search-label" htmlFor="paint-search">Search by name or number</label>
+        <label className={styles.searchLabel} htmlFor="paint-search">Search by name or number</label>
         <input id="paint-search" className="search" value={search.query} onChange={e => search.setQuery(e.target.value)} placeholder="Try Hague, Red 03 or No. 30" />
-        <div className="family-row" aria-label="Colour families">
-          {FAMILY_FILTERS.map(f => <button key={f} className={search.family === f ? 'active' : ''} onClick={() => search.setFamily(f)}>{familyLabel(f)}</button>)}
-        </div>
+        <FamilyRow label="Colour families" value={search.family} onChange={search.setFamily} />
       </>}
       <FiltersBar count={fan ? brands.browsedPaints.length : search.results.length} open={filtersOpen} setOpen={setFiltersOpen} activeCount={activeFilters}
         showTip={!tips.isSeen('filters')} onTipDone={() => tips.done('filters')} />
       {filtersOpen && <MoreFilters brands={brands} search={search} showBrandChips={!fan} main={main} onOpenWall={() => actions.navigate('wall')} />}
       {main && <NextBar main={main} isStatic={filtersOpen} onNext={() => actions.navigate('room')} />}
-      {fan && <div className="fan-brands"><BrandChips brands={brands} />{brands.isFiltered && <button onClick={brands.showAllBrands}>All brands</button>}</div>}
+      {fan && <div className={styles.fanBrands}><BrandChips brands={brands} />{brands.isFiltered && <button className="pill" onClick={brands.showAllBrands}>All brands</button>}</div>}
       <ColourTip tips={tips} view={view} />
       {fan
         ? <FanDeck paints={brands.browsedPaints} currentId={main?.id} chooseLabel="See" onChoose={actions.openInspector} />

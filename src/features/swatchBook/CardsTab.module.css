@@ -1,0 +1,226 @@
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  margin-bottom: 18px;
+}
+
+.actions, .newPile { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.newPile { flex-wrap: nowrap; gap: 6px; }
+
+.newPile input {
+  width: 200px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: #fff;
+}
+
+/* Piles: a heading with a paperclip, then the cards. */
+.pile { margin: 0 0 26px; }
+
+.pileHead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.pileHead:has([role="menu"]) { z-index: 50; }
+
+.pileHead h3 {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0;
+  font-family: "Iowan Old Style", Georgia, serif;
+  font-size: 21px;
+}
+
+.pileHead small { color: var(--ink-soft); font-size: 13px; font-weight: 400; }
+
+.paperclip {
+  align-self: center;
+  width: 10px;
+  height: 22px;
+  border: 2.5px solid #8b8f94;
+  border-radius: 6px;
+  transform: rotate(18deg);
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A sample card: drag anywhere on it; a Remove button in the corner. */
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 3px 3px 0 var(--ink);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card:has([role="menu"]) { z-index: 50; }
+.chosen { outline: 3px solid var(--tomato); outline-offset: 2px; }
+
+.book:not(.selecting) .card {
+  cursor: grab;
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+
+.book .dragging { z-index: 60; opacity: 0.6; transform: scale(1.04); cursor: grabbing; }
+
+/* The punched hole for the binder ring. */
+.punch {
+  position: absolute;
+  z-index: 1;
+  top: 8px;
+  left: 8px;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--paper);
+  pointer-events: none;
+}
+
+.chip {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 120px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px 8px 0 0;
+  box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.12);
+  cursor: pointer;
+}
+
+.chip:is(:focus-visible, :focus-within) { outline: 3px solid var(--tomato); outline-offset: -6px; }
+
+.chip input {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 24px;
+  height: 24px;
+  accent-color: var(--tomato);
+}
+
+.badge {
+  position: absolute;
+  bottom: 8px;
+  left: 8px;
+  padding: 1px 9px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--tomato);
+  color: #fff;
+  font-size: 12px;
+}
+
+.remove {
+  position: absolute;
+  z-index: 2;
+  top: 6px;
+  right: 6px;
+  min-height: 30px;
+  padding: 3px 11px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  box-shadow: 2px 2px 0 var(--ink);
+}
+
+.remove:is(:hover, :focus-visible) { background: var(--tomato); color: #fff; }
+
+.label { min-width: 0; padding: 8px 10px 4px; }
+
+.label strong {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--name-lines);
+  line-clamp: var(--name-lines);
+  min-height: calc(var(--name-lines) * var(--name-lh) * 1em);
+  overflow: hidden;
+  font-size: 14px;
+  line-height: var(--name-lh);
+}
+
+.label span {
+  display: block;
+  color: var(--ink-soft);
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 8px 8px;
+}
+
+/* An empty book: three cards fanned out. */
+.emptyCards { display: flex; justify-content: center; margin-bottom: 16px; }
+
+.emptyCards i {
+  width: 54px;
+  height: 72px;
+  margin: 0 -8px;
+  border: 2px solid var(--ink);
+  border-bottom-width: 14px;
+  border-radius: 6px;
+  background: var(--sage);
+  box-shadow: 2px 2px 0 var(--ink);
+}
+
+.emptyCards i:nth-child(1) { transform: rotate(-10deg); background: var(--peach); }
+.emptyCards i:nth-child(3) { transform: rotate(10deg); background: var(--butter); }
+
+/* Wide screens: each pile fans out like a deck of sample cards; hovering lifts a card. */
+@media (min-width: 900px) {
+  .book:not(.selecting) .cards { display: flex; flex-wrap: wrap; gap: 22px 0; padding-left: 8px; }
+
+  .book:not(.selecting) .card {
+    width: 158px;
+    margin-left: -8px;
+    transform: rotate(calc((var(--i) - (var(--n) - 1) / 2) * 1.6deg));
+  }
+
+  .book:not(.selecting) .card:is(:hover, :focus-within) {
+    z-index: 20;
+    transform: translateY(-12px) rotate(0deg);
+    box-shadow: 6px 8px 0 var(--ink);
+  }
+}
+
+@media (max-width: 600px) {
+  .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .chip { height: 96px; }
+  .actions, .newPile, .newPile input { width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card { transition: none; }
+}

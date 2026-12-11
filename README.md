@@ -53,7 +53,7 @@ src/
   share/             Talking to the platform: WhatsApp image sharing, sending a photo to an AI tool.
   ui/                Small reusable components and hooks with no app knowledge (icons, tips, swatch
                      card, fan deck, compass, paging, drag to reorder, dialog focus).
-  styles/            base.css and app.css.
+  styles/            global.css: the palette, element defaults and a few shared classes.
 ```
 
 Dependencies point one way: `app` → `features` → `state` → `domain` → `data`. Features don't import
@@ -86,5 +86,24 @@ maths and empty session to build paint and session objects (a data mapper).
 - Something isn't remembered after a reload: `data/storage.js` (`KEYS`) and `data/sessionStore.js`.
 - Paint data: `data/brands/*.js`, one paint per line. See `scripts/colour-data/README.md`.
 
-The styles in `styles/app.css` have grown by addition and depend on their order. Splitting them by
-feature is the next clean-up.
+### Styles
+
+Each component's styles sit next to it in a CSS Module: `SchemeTile.jsx` uses `SchemeTile.module.css`,
+imported as `styles` (`className={styles.tile}`; `cx()` in `ui/cx.js` joins several). Class names are
+local to their file, so two files can both have a `.card` and nothing leaks between pages. In the
+browser they read `SchemeTile_tile`, so DevTools shows which file a rule comes from.
+
+`styles/global.css` holds only what everything shares:
+
+- **The palette** as custom properties: `--paper`, `--card`, `--ink`, `--butter`, `--tomato`…
+- **Element defaults** in `@layer base`, so any module class beats them.
+- **A few shared classes**, used as plain strings: `pill` (the one outlined button style; pressed
+  toggles turn ink), `primary` and `next-button` (the main action), `back-button`, `eyebrow`, `tip`,
+  `screen-note`, `empty-small`, `search`, `bezel`, `take-card`, `sr-only`. Inside a module, refer to
+  one as `:global(.pill)`.
+
+Rules of thumb: state shows through ARIA where there is one (`[aria-pressed="true"]`,
+`[aria-current]`, `[aria-expanded]`), so the look can't drift from what screen readers hear. A parent
+styles a child component by passing it a `className`, never by reaching into its classes. Tests find
+things by role, label or `data-` attribute; the few that check a look use the module's local class
+name (tests run without CSS, so `styles.justDropped` is just `justDropped`).

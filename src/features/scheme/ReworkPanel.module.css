@@ -1,0 +1,61 @@
+/* The Rework button, just above the cards; a true neutral grey so it never competes with the paint. */
+.panel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 4px 0 14px;
+}
+
+.panel button {
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.12s ease;
+}
+
+.panel button:hover { background: #fff6dd; }
+.panel button:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+
+.rework {
+  border-color: #262626;
+  background: #5c5c5c;
+  color: #fff;
+  box-shadow: 3px 3px 0 #262626;
+}
+
+.rework:hover { background: #4a4a4a; }
+
+.hint, .note { color: var(--ink-soft); font-size: 14px; }
+.hint { flex: 1 1 320px; }
+
+/* After a rework: what it did and why. */
+.note {
+  flex: 1 1 100%;
+  margin: 4px 0 0;
+  padding: 12px 14px;
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--ink);
+  line-height: 1.45;
+}
+
+.roles { margin: 8px 0; padding-left: 18px; }
+.roles li { margin: 2px 0; }
+.note .light { margin-bottom: 4px; }
+.locked { color: #555; }
+
+/* Phones: Rework is the obvious next move, full width. */
+@media (max-width: 600px) {
+  .panel { gap: 8px; }
+  .rework { flex: 1 1 100%; min-height: 50px; font-size: 18px; font-weight: 800; }
+  .hint, .roles { display: none; }
+  .note { margin: 0; font-size: 13px; line-height: 1.35; }
+}
+
+/* Phones: the Rework tip explains this on first use, so the hint goes to keep every colour on screen. */
+@media (max-width: 600px) {
+  .hint { display: none; }
+}
+
+@media print {
+  .panel { display: none !important; }
+}

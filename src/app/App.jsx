@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import '../styles/app.css'
+import layout from './layout.module.css'
 import { KEYS, RETIRED_KEYS, readText, removeKeys, writeText } from '../data/storage.js'
 import { nextShade } from '../domain/colour/shades.js'
 import { LAYOUT_ROLES } from '../domain/swatchBook/swatchBook.js'
@@ -106,10 +106,10 @@ export default function App() {
   const { inspector, picker, fullScreen } = overlays
   const thumbBar = main && ['scheme', 'explore', 'wall'].includes(route)
   return (
-    <div className="app-shell">
+    <div className={layout.shell}>
       <TopBar route={route} navigate={navigate} bookCount={book.count + savedSchemes.length} bookRef={book.navTarget} />
       <ProgressSteps route={route} navigate={navigate} hasMain={!!main} showExplore={showExplore} />
-      <main className="content">{page ? page() : <NotFound navigate={navigate} />}</main>
+      <main className={layout.content}>{page ? page() : <NotFound navigate={navigate} />}</main>
 
       <CompareTray ids={compare} onOpen={openInspector} onClear={() => setCompare([])} />
       {route === 'colour' && !inspector && <BackToTop />}

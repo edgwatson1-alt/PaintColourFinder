@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 // (so a quick swipe still scrolls the page). Taps still open the card.
 // While dragging, onOver(draggedId, overId) is called whenever the pointer is over another card
 // (cards carry data-card="<id>"). enabled: false while cards are being chosen for a layout.
+// Presses on anything marked data-no-drag (the card's buttons) never start a drag.
 export function usePressToDrag(onOver, enabled) {
   const [dragging, setDragging] = useState(null) // the card id being dragged
   const press = useRef(null) // a press on a card that may turn into a drag: { id, x, y, touch, timer }
@@ -30,7 +31,7 @@ export function usePressToDrag(onOver, enabled) {
   }, [dragging, onOver])
 
   const startPress = (e, id) => {
-    if (!enabled || e.button > 0 || e.target.closest('.book-tools, .book-remove, .card-menu')) return
+    if (!enabled || e.button > 0 || e.target.closest('[data-no-drag]')) return
     const p = { id, x: e.clientX, y: e.clientY, touch: e.pointerType !== 'mouse' }
     if (p.touch) p.timer = setTimeout(() => { if (press.current === p) { press.current = null; navigator.vibrate?.(15); setDragging(id) } }, 350)
     press.current = p

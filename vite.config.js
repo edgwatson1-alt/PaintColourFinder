@@ -8,10 +8,17 @@ const repo = process.env.GITHUB_REPOSITORY?.split('/')[1] || 'PaintColourFinder'
 export default defineConfig({
   plugins: [react()],
   base: `/${repo}/`,
+  // CSS Modules keep readable class names: SchemeTile.module.css's .tile becomes SchemeTile_tile.
+  css: {
+    modules: {
+      generateScopedName: (name, filename) => `${filename.split(/[\\/]/).pop().replace('.module.css', '')}_${name}`,
+    },
+  },
   test: {
     environment: 'jsdom',
     setupFiles: ['./tests/setup.js'],
     include: ['tests/unit/**/*.test.{js,jsx}', 'tests/app/**/*.test.{js,jsx}'],
-    css: false,
+    // No styles in tests (jsdom would hide display:none elements); module class names stay readable.
+    css: { include: [], modules: { classNameStrategy: 'non-scoped' } },
   },
 })

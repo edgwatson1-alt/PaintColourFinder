@@ -1,6 +1,8 @@
+import styles from './AboutPage.module.css'
+
 export function AboutPage() {
   return (
-    <section className="longform"><p className="eyebrow">Learn</p><h1>About</h1>
+    <section className={styles.longform}><p className="eyebrow">Learn</p><h1>About</h1>
       <h2>What a colour is</h2>
       <p>Hue describes position around a colour wheel. Lightness describes how pale or dark a colour appears. Chroma describes how strong or muted it is. CIELAB expresses these ideas numerically for comparison.</p>
       <h2>Light in a room</h2>

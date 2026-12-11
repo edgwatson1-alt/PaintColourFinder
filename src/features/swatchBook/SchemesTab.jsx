@@ -3,6 +3,9 @@ import { copyOf, insertAfter, moveItem, moveSchemeOnto, renameScheme, restoreSch
 import { CardMenu } from '../../ui/CardMenu.jsx'
 import { DragIcon } from '../../ui/icons.jsx'
 import { useDragOver } from '../../ui/useDragOver.js'
+import { cx } from '../../ui/cx.js'
+import shared from './book.module.css'
+import styles from './SchemesTab.module.css'
 
 const ARROW_STEPS = { ArrowUp: -1, ArrowLeft: -1, ArrowDown: 1, ArrowRight: 1 }
 
@@ -14,8 +17,8 @@ const savedDate = (iso) => {
 
 function NoSchemes({ onBuild }) {
   return (
-    <div className="book-empty wallet-empty">
-      <div className="wallet-empty-holder" aria-hidden="true"><i /><i /></div>
+    <div className={shared.empty}>
+      <div className={styles.emptyHolder} aria-hidden="true"><i /><i /></div>
       <p><strong>No schemes yet.</strong> Build a scheme, then tap <em>Save scheme</em> to keep it here.</p>
       <button className="primary" onClick={onBuild}>Build a scheme</button>
     </div>
@@ -25,9 +28,9 @@ function NoSchemes({ onBuild }) {
 function RenameForm({ name, onSave }) {
   const [value, setValue] = useState(name)
   return (
-    <form className="rename-form" onSubmit={e => { e.preventDefault(); onSave(value) }}>
+    <form className={shared.rename} onSubmit={e => { e.preventDefault(); onSave(value) }}>
       <input aria-label="Scheme name" value={value} autoFocus onChange={e => setValue(e.target.value)} onKeyDown={e => { if (e.key === 'Escape') { e.stopPropagation(); onSave(null) } }} />
-      <button type="submit">Save name</button><button type="button" onClick={() => onSave(null)}>Cancel</button>
+      <button type="submit" className="pill">Save name</button><button type="button" className="pill" onClick={() => onSave(null)}>Cancel</button>
     </form>
   )
 }
@@ -39,20 +42,20 @@ function SavedSchemeCard({ scheme, index, total, active, dragging, on }) {
   const chips = (scheme.sections || []).slice(0, 5)
   const saveName = (name) => { if (name !== null) on.rename(name); setRenaming(false) }
   return (
-    <li data-scheme={scheme.id} className={`scheme-card${dragging ? ' dragging' : ''}${active ? ' active' : ''}`} style={{ '--i': index }}>
-      <button className="scheme-card-open" onClick={on.open} aria-label={`Open ${scheme.name}: ${chips.map(x => `${x.role} ${x.name}`).join(', ')}`}>
-        <span className="chip-stack" aria-hidden="true">
+    <li data-scheme={scheme.id} className={cx(styles.card, dragging && styles.dragging, active && styles.active)} style={{ '--i': index }}>
+      <button className={styles.open} onClick={on.open} aria-label={`Open ${scheme.name}: ${chips.map(x => `${x.role} ${x.name}`).join(', ')}`}>
+        <span className={styles.stack} aria-hidden="true">
           {chips.map((x, j) => <i key={j} style={{ background: x.hex, '--j': j, '--k': chips.length }} />)}
-          <b className="bulldog-clip" />
+          <b className={styles.clip} />
         </span>
       </button>
-      <div className="scheme-card-label">
-        {renaming ? <RenameForm name={scheme.name} onSave={saveName} /> : <h3 className="name-tag">{scheme.name}</h3>}
-        <p className="saved-meta">{[scheme.roomType, savedDate(scheme.savedAt)].filter(Boolean).join(' · ')}{active ? ' · Open now' : ''}</p>
-        <p className="saved-colours">{chips.map(x => x.name).join(', ')}</p>
+      <div className={styles.label}>
+        {renaming ? <RenameForm name={scheme.name} onSave={saveName} /> : <h3 className={styles.tag}>{scheme.name}</h3>}
+        <p className={styles.meta}>{[scheme.roomType, savedDate(scheme.savedAt)].filter(Boolean).join(' · ')}{active ? ' · Open now' : ''}</p>
+        <p className={styles.colours}>{chips.map(x => x.name).join(', ')}</p>
       </div>
-      <div className="scheme-card-tools">
-        <button className="drag-handle" aria-label={`Move ${scheme.name}`} title="Drag to move, or use the arrow keys"
+      <div className={styles.tools}>
+        <button className={shared.handle} aria-label={`Move ${scheme.name}`} title="Drag to move, or use the arrow keys"
           onPointerDown={e => { e.preventDefault(); on.startDrag() }}
           onKeyDown={e => { const d = ARROW_STEPS[e.key]; if (d) { e.preventDefault(); on.move(d) } }}><DragIcon /></button>
         <CardMenu label={`Options for ${scheme.name}`} items={[
@@ -92,9 +95,9 @@ export function SchemesTab({ schemes, setSchemes, activeId, notify, onOpen, onBu
   })
 
   return (
-    <div className="wallet">
-      <p className="book-hint">{schemes.length} {schemes.length === 1 ? 'scheme' : 'schemes'}. Tap a scheme to open it.</p>
-      <ul className="wallet-slots">
+    <div>
+      <p className={shared.hint}>{schemes.length} {schemes.length === 1 ? 'scheme' : 'schemes'}. Tap a scheme to open it.</p>
+      <ul className={styles.slots}>
         {schemes.map((s, i) => <SavedSchemeCard key={s.id} scheme={s} index={i} total={schemes.length} active={activeId === s.id} dragging={drag.dragging === s.id} on={actions(s, i)} />)}
       </ul>
     </div>

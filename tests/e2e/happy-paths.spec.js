@@ -101,17 +101,17 @@ test('inspector, compare tray, full screen and find similar', async ({ page }) =
   await expect(page.getByRole('region', { name: 'From other brands' }).getByRole('button')).toHaveCount(4)
 
   await page.getByRole('button', { name: 'Full screen' }).click()
-  await expect(page.locator('.fullscreen')).toBeVisible()
+  await expect(page.getByTestId('fullscreen')).toBeVisible()
   await page.keyboard.press('Escape')
-  await expect(page.locator('.fullscreen')).toBeHidden()
+  await expect(page.getByTestId('fullscreen')).toBeHidden()
 
   await page.keyboard.press('Escape')
   await expect(page.getByRole('dialog', { name: 'Colour inspector' })).toBeHidden()
 
   await page.getByRole('button', { name: 'Compare', exact: true }).first().click()
-  await expect(page.locator('.compare-tray')).toBeVisible()
+  await expect(page.getByRole('complementary', { name: 'Compare tray' })).toBeVisible()
   await page.getByRole('button', { name: 'Clear' }).click()
-  await expect(page.locator('.compare-tray')).toBeHidden()
+  await expect(page.getByRole('complementary', { name: 'Compare tray' })).toBeHidden()
 })
 
 test('mobile: room questions lead to the scheme, thumb bar offers Explore', async ({ page, isMobile }) => {
@@ -121,12 +121,12 @@ test('mobile: room questions lead to the scheme, thumb bar offers Explore', asyn
   await page.getByText('Red 03', { exact: true }).first().click()
 
   await expect(page.getByRole('heading', { name: 'Your room' })).toBeVisible()
-  await expect(page.locator('.thumb-bar')).toBeHidden()
+  await expect(page.getByTestId('thumb-bar')).toBeHidden()
   await page.getByRole('group', { name: 'Room type' }).getByRole('button', { name: 'Living room' }).click()
   await page.getByRole('button', { name: /South\s*S/ }).click()
   await page.getByRole('button', { name: 'See my scheme' }).click()
   await expect(page.getByRole('heading', { name: 'Your scheme' })).toBeVisible()
-  await page.locator('.thumb-bar').getByRole('button', { name: 'Explore More Colours' }).click()
+  await page.getByTestId('thumb-bar').getByRole('button', { name: 'Explore More Colours' }).click()
   await expect(page.getByRole('heading', { name: 'Explore more colours' })).toBeVisible()
 })
 
@@ -141,7 +141,7 @@ test('scheme compass, lock, rework and method tooltips', async ({ page }) => {
   await page.evaluate(() => { localStorage.setItem('pc-main', 'farrow-ball-hague-blue'); localStorage.setItem('pc-primer', '1') })
   await page.goto('/#scheme')
   await page.reload()
-  const tiles = page.locator('.scheme-bar .scheme-tile')
+  const tiles = page.locator('[data-role]')
   await expect(tiles).toHaveCount(7)
 
   await page.getByRole('radio', { name: 'North-facing' }).click()
