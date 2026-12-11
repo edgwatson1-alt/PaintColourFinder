@@ -1,14 +1,19 @@
 /* Print / Save as PDF: a dedicated sheet that always fits exactly one A4 page. Hidden on screen. */
 .sheet { display: none; }
 
+/* A4 with 12mm margins. The sheet is 250mm tall so it still fits one page on US Letter or with
+   wider printer margins; where the page has room (A4) it grows to fill it. */
+@page { size: A4; margin: 12mm; }
+
 @media print {
   :global(body):has(> .sheet) > :not(.sheet) { display: none !important; }
 
   .sheet {
     display: flex;
     flex-direction: column;
-    width: 186mm;
-    height: 272mm;
+    width: 100%;
+    max-width: 186mm;
+    height: 250mm;
     overflow: hidden;
     break-inside: avoid;
     break-after: avoid;
@@ -53,4 +58,8 @@
   .sheet strong { font-size: 14pt; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .sheet em { color: #444; font-size: 10pt; font-style: normal; }
   .foot { margin: 4mm 0 0; color: #555; font-size: 9pt; }
+}
+
+@media print and (min-height: 270mm) {
+  .sheet { height: 272mm; }
 }
