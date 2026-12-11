@@ -96,6 +96,7 @@ export default function App() {
 
   const pages = {
     colour: () => <ColourPage brands={brands} search={search} view={colourView} setView={setColourView} main={main} today={today} book={book} tips={tips} actions={pageActions} />,
+    browse: () => <ColourPage standalone brands={brands} search={search} view={colourView} setView={setColourView} main={main} book={book} tips={tips} actions={pageActions} />,
     room: () => <RoomPage main={main} session={session} update={update} pickColour={pickColour} navigate={navigate} />,
     scheme: () => <SchemePage scheme={scheme} session={session} update={update} brands={brands}
       savedSchemes={savedSchemes} setSavedSchemes={setSavedSchemes} tips={tips} expert={expert} isMobile={isMobile}
@@ -116,11 +117,11 @@ export default function App() {
   return (
     <div className={layout.shell}>
       <TopBar route={route} navigate={navigate} bookCount={book.count + savedSchemes.length} bookRef={book.navTarget} />
-      <ProgressSteps route={route} navigate={navigate} hasMain={!!main} showExplore={showExplore} />
+      {route !== 'browse' && <ProgressSteps route={route} navigate={navigate} hasMain={!!main} showExplore={showExplore} />}
       <main className={layout.content}>{page ? page() : <NotFound navigate={navigate} />}</main>
 
       <CompareTray ids={compare} onOpen={openInspector} onClear={() => setCompare([])} />
-      {route === 'colour' && !inspector && <BackToTop />}
+      {['colour', 'browse'].includes(route) && !inspector && <BackToTop />}
       {inspector && <Inspector paint={inspector} active={!picker && !tuner && !fullScreen} taken={book.has(inspector.id)} onClose={() => overlays.setInspector(null)}
         onOpen={openInspector} onTune={openTuner} onShade={stepShade} onFullScreen={overlays.setFullScreen} onUse={choosePaint} onTake={book.toggleCard} />}
       {picker && <ColourPicker {...picker} paints={brands.shopPaints} onClose={() => overlays.setPicker(null)} view={colourView} setView={setColourView} />}

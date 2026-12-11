@@ -11,7 +11,7 @@ Each is done one at a time, then committed and pushed. Ticked items are done, wi
 4. [x] **Fan deck: open the card for your colour.** Clicking "Your colour" on the fan deck opens the full colour card (the inspector), like everywhere else in the app.
 5. [x] **Reorder piles.** Piles of cards in Swatches can be moved up and down: up and down buttons on each pile, and Move pile up / down in its ⋯ menu.
 6. [x] **Print / PDF fits one A4 sheet.** "Print / Save as PDF" always gives a single A4 page, never two.
-7. [ ] **Explore page in the top nav.** Add "Explore" next to Swatches: the fan deck / search part of step 1, on its own page, without the wizard steps.
+7. [x] **Explore page in the top nav.** Add "Explore" next to Swatches: the fan deck / search part of step 1, on its own page, without the wizard steps.
 
 ## Carried over from earlier requests
 

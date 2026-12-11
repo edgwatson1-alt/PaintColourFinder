@@ -690,6 +690,19 @@ describe('wallet (saved schemes)', () => {
   })
 })
 
+describe('explore page', () => {
+  test('Explore in the nav opens the fan deck and search on their own, without the wizard', async () => {
+    const { user } = renderApp({ mainId: 'farrow-ball-hague-blue', hash: '#scheme' })
+    await user.click(within(screen.getByRole('navigation', { name: 'Main navigation' })).getByRole('button', { name: 'Explore' }))
+    expect(heading('Explore colours')).toBeInTheDocument()
+    expect(screen.queryByRole('navigation', { name: 'Progress' })).toBeNull()
+    expect(screen.queryByRole('region', { name: 'Next step' })).toBeNull()
+    expect(screen.getByLabelText('Search by name or number')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Fan deck' }))
+    expect(screen.getByRole('group', { name: /Fan deck of paint colours/ })).toBeInTheDocument()
+  })
+})
+
 describe('your colour bar', () => {
   test('tapping your colour opens its card, in the fan deck view too', async () => {
     const { user } = renderApp({ mainId: 'farrow-ball-hague-blue' })

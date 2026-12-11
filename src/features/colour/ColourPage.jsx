@@ -48,9 +48,17 @@ function ColourTip({ tips, view }) {
   return null
 }
 
+// The page heading: step 1 of the wizard, or the Explore page on its own.
+function Heading({ standalone, onExample }) {
+  if (standalone) return <div className={styles.heading}><h1>Explore colours</h1></div>
+  return <div className={styles.heading}><div><p className="eyebrow">Step 1</p><h1>A colour you like</h1></div><button className="pill" onClick={onExample}>See an example</button></div>
+}
+
 // Step 1: find a colour you like, by searching or from the fan deck.
+// standalone: the Explore page, just the fan deck and search, without the wizard's heading,
+// today's colour or the way on to step 2.
 // actions: openInspector, toggleCompare, openTuner, choosePaint, startExample, navigate.
-export function ColourPage({ brands, search, view, setView, main, today, book, tips, actions }) {
+export function ColourPage({ brands, search, view, setView, main, today, book, tips, actions, standalone = false }) {
   const [filtersOpen, setFiltersOpen] = useState(false)
   const fan = view === 'fan'
   const activeFilters = (brands.isFiltered ? 1 : 0) + (search.sort !== 'family' ? 1 : 0)
@@ -58,8 +66,8 @@ export function ColourPage({ brands, search, view, setView, main, today, book, t
 
   return (
     <section>
-      <div className={styles.heading}><div><p className="eyebrow">Step 1</p><h1>A colour you like</h1></div><button className="pill" onClick={actions.startExample}>See an example</button></div>
-      {today && <TodaysColour paint={today} taken={book.has(today.id)} onOpen={actions.openInspector} onTake={book.toggleCard} onStart={actions.choosePaint} />}
+      <Heading standalone={standalone} onExample={actions.startExample} />
+      {today && !standalone && <TodaysColour paint={today} taken={book.has(today.id)} onOpen={actions.openInspector} onTake={book.toggleCard} onStart={actions.choosePaint} />}
       <ViewToggle view={view} setView={setView} />
       {!fan && <>
         <label className={styles.searchLabel} htmlFor="paint-search">Search by name or number</label>
@@ -69,7 +77,7 @@ export function ColourPage({ brands, search, view, setView, main, today, book, t
       <FiltersBar count={fan ? brands.browsedPaints.length : search.results.length} open={filtersOpen} setOpen={setFiltersOpen} activeCount={activeFilters}
         showTip={!tips.isSeen('filters')} onTipDone={() => tips.done('filters')} />
       {filtersOpen && <MoreFilters brands={brands} search={search} showBrandChips={!fan} main={main} onOpenWall={() => actions.navigate('wall')} />}
-      {main && <NextBar main={main} isStatic={filtersOpen} onOpen={actions.openInspector} onNext={() => actions.navigate('room')} />}
+      {main && !standalone && <NextBar main={main} isStatic={filtersOpen} onOpen={actions.openInspector} onNext={() => actions.navigate('room')} />}
       {fan && <div className={styles.fanBrands}><BrandChips brands={brands} />{brands.isFiltered && <button className="pill" onClick={brands.showAllBrands}>All brands</button>}</div>}
       <ColourTip tips={tips} view={view} />
       {fan
