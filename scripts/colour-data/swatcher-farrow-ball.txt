@@ -1,0 +1,301 @@
+Acid Drop|#C2C365|51.4|current
+All White|#F7F7F5|92.9|current
+Ammonite|#D9D6CE|67.3|current
+Ancona Blue|#A6BDBA|48|current
+Archive|#D7C5B2|57.6|current
+Arsenic|#85B39F|39.7|current
+Ash Grey|#B9B8A3|47.2|current
+Au Lait|#EAE6DE|79.4|current
+Babouche|#EAC267|57.1|current
+Ball Green|#B9B49A|45.3|current
+Ballroom Blue|#8CAAA7|37.1|current
+Bamboozle|#A65445|14.9|current
+Bancha|#5F664A|12.4|current
+Barrow Blue|#6D7C80|19.2|current
+Bay Area Blue|#7EAACB|37.5|current
+Beetle Black|#585C5D|10.5|current
+Belvedere Blue|#5E85A3|21.8|current
+Berrington Blue|#7A9298|27|current
+Beverly|#4D5B4B|9.6|current
+Bible Black|#464354|6|current
+Biscuit|#B9A683|39.2|current
+Bisque|#DF7560|29.3|current
+Black Blue|#404145|5.3|current
+Blackened|#DBDBDB|70.8|current
+Blanc De Chine|#CED1CB|63|current
+Blanc De Treillage|#E0DACA|70.3|current
+Blazer|#AE524A|15.5|current
+Blooth Pink|#E7A79B|47|current
+Blue Gray|#AEB3A6|44|current
+Blue Ground|#9FC5C8|51.5|current
+Blue Maize|#404666|6.4|current
+Bombazine|#E8D6A8|68.1|current
+Bone|#C5C0AB|52.5|current
+Book Room Red|#A6665A|18.3|current
+Borrowed Light|#D1DADB|68.8|current
+Bothy Blue|#7E9BCA|32.1|current
+Brassica|#8D838D|23.8|current
+Breakfast Room Green|#91A58A|34.8|current
+Brinjal|#5D4448|6.9|current
+Broccoli Brown|#827363|17.9|current
+Buff|#B59E84|35.9|current
+Butterweed|#EAE393|74.5|current
+Cabbage White|#EAECEB|83.5|current
+Calamine|#E3D0CB|65.8|current
+Calke Green|#76856C|21.7|current
+Calluna|#CAC6CE|57.4|current
+Cane|#C9A46C|40.1|current
+Card Room Green|#868F7E|26.2|current
+Cardamom|#66604D|11.7|current
+Carriage Green|#434D47|7|current
+Castle Gray|#8A968E|29.2|current
+Cats Paw|#C4AF8B|44.3|current
+Chappell Green|#8FA398|34.3|current
+Charleston Gray|#9A9085|28.5|current
+Charlottes Locks|#D05E3E|21.8|current
+Chemise|#989185|28.6|current
+Chine Green|#48514E|7.8|current
+Chinese Blue|#6893A6|26.6|current
+Churlish Green|#C7C089|51.6|current
+Ciara Yellow|#E0C482|56.9|current
+Cinder Rose|#C3A2A6|40.2|current
+Citrona|#DBCA7B|58.7|current
+Citron|#EECF83|64.4|current
+Clunch|#E2DCCA|71.6|current
+Cola|#4D403D|5.6|current
+Cooking Apple Green|#C2C2A5|52.8|current
+Cooks Blue|#6A8FB3|26|current
+Copenhagen Roof|#C55A4A|19.7|current
+Coppice Blue|#49636A|11.4|current
+Cord|#D1C2A0|54.7|current
+Cornforth White|#CECAC5|59.4|current
+Corngold|#E0BE6C|53.8|current
+Cream|#E0CDA8|62.3|current
+Crimson Red|#A97577|22.5|current
+Cromarty|#C5C5BA|55.3|current
+Danish Lawn|#407F4C|16.8|current
+Dauphin|#928169|22.8|current
+Dayroom Yellow|#F2E0A2|74.8|current
+De Nimes|#6C7B7F|18.9|current
+Dead Salmon|#B29B8F|34.9|current
+Deep Reddish Brown|#69453F|7.6|current
+Dibber|#7E775B|18.4|current
+Dimity|#EAE1D4|76.1|current
+Dimpse|#D4D4D2|65.7|current
+Dinnerware|#445B81|10.3|current
+Dix Blue|#96B0AC|40.5|current
+Dorset Cream|#E8D0A1|64.8|current
+Double Cream|#DFC7A6|59.3|current
+Douter|#656F69|15.2|current
+Dove Tale|#B7AFAB|43.7|current
+Down Pipe|#616566|12.8|current
+Drab|#99896E|25.8|current
+Drawing Room Blue|#485273|8.7|current
+Drop Cloth|#BCB6A3|46.8|current
+Duck Green|#445242|7.7|current
+Duster|#BB9C69|35.4|current
+Dutch Orange|#E79F43|42.2|current
+Dutch Pink|#D5B08A|47|current
+Dyrehaven|#647262|15.6|current
+Eating Room Red|#8C4C4F|11.3|current
+Eddy|#CACBB8|58.7|current
+Elephants Breath|#C7BFB4|52.7|current
+Emerald Green|#72A471|31.3|current
+Entrance Hall Pink|#C59E80|37.9|current
+Etruscan Red|#7F5449|11.3|current
+Faded Terracotta|#DFB797|51.8|current
+Fake Tan|#D1A785|42.9|current
+Farrows Cream|#E9D7B4|69.2|current
+Farrows White|#E9E5D6|78.2|current
+Fawn|#C7BEA6|51.7|current
+Folly Green|#90AA86|36.4|current
+Folly Pink|#BF866C|29.2|current
+Fowler Pink|#D7A687|43.5|current
+Fox Red|#AB715E|21.3|current
+French Gray|#ABAA96|39.6|current
+Fruit Fool|#C58279|29.2|current
+Gervase Yellow|#DBCB91|59.8|current
+Grate Black|#454342|5.7|current
+Graupel|#C2CDE9|61|current
+Great White|#E4DFDF|74.6|current
+Green Blue|#ACBDB3|48.4|current
+Green Ground|#D9D7B8|66.8|current
+Green Smoke|#727A71|18.7|current
+Green Stone|#A49C7D|33.2|current
+Grove Green|#4B5957|9.3|current
+Hague Blue|#3E4D55|7|current
+Hardwick White|#B2ADA1|41.9|current
+Harissa|#AE5143|15.3|current
+Hay|#D8C496|56.3|current
+Hazy|#AFC3CA|52.4|current
+Hog Plum|#E1E49A|73.8|current
+Hopper Head|#515357|8.6|current
+Hound Lemon|#E4D5A6|66.8|current
+House White|#EEE5C8|78.4|current
+Imperial Purple|#51516A|8.7|current
+Incarnadine|#9B4446|11.5|current
+Inchyra Blue|#526464|11.8|current
+India Yellow|#C59D5F|36.8|current
+James White|#EAE8D8|80.2|current
+Jitney|#B9A99A|41|current
+Joas White|#DCCFBC|63.5|current
+Kakelugn|#C5D1DA|62.5|current
+Kittiwake|#99ABBA|39.4|current
+Lake Red|#BC4C6B|16.9|current
+Lamp Room Gray|#B1B0AC|43.4|current
+Lancaster Yellow|#F2EAB8|81.2|current
+Lichen|#9CA08A|34|current
+Light Blue|#B5BAB4|48.2|current
+Light Gray|#B0A692|38.6|current
+Light Sand|#E3D6C1|68.3|current
+Light Stone|#CDC0A0|53.2|current
+Lime White|#E2DDC6|72|current
+Liquorice|#4A4748|6.4|current
+Lobster|#58A7BA|33.3|current
+Loggia|#AF6D5D|20.8|current
+London Clay|#726561|13.7|current
+London Stone|#B4A28F|37.5|current
+Lulworth Blue|#9FB6C7|45|current
+Mahogany|#534746|6.8|current
+Manor House Gray|#9EA19D|35.2|current
+Marmelo|#A46E4C|19.6|current
+Matchstick|#E3D5BA|67.5|current
+Menagerie|#CB9074|33.9|current
+Mere Green|#497271|14.6|current
+Middle Ground|#BCCDC5|58.4|current
+Middleton Pink|#F7E5E4|81.4|current
+Minster Green|#5A6655|12.3|current
+Mizzle|#BFC1B7|52.6|current
+Moles Breath|#817D7A|20.7|current
+Monkey Puzzle|#4B5957|9.3|current
+Mortar Pink|#D7B593|49.6|current
+Mouses Back|#958875|25.3|current
+Nancys Blushes|#EAAEB0|50.9|current
+Naperon|#D9A289|42.4|current
+New White|#EDE6CF|79.1|current
+Octagon Yellow|#D2B073|46|current
+Off-Black|#454749|6.3|current
+Off-White|#DAD5BE|66.2|current
+Ointment Pink|#C9977D|36|current
+Old White|#C7BFAB|52.3|current
+Olive|#8E8C6F|25.7|current
+Orange Coloured White|#E5D5B8|67.7|current
+Orangery|#E0B06E|48|current
+Oval Room Blue|#889A9B|30.7|current
+Oxford Stone|#D0C1AD|54.6|current
+Paean Black|#423E46|5|current
+Pale Hound|#E3DDB9|71.5|current
+Pale Powder|#D5DCD0|69.9|current
+Palm|#C3CFBB|59.8|current
+Pantalon|#6C6857|13.8|current
+Parma Gray|#B0BFC6|50.6|current
+Pavilion Blue|#E0E5DF|77.2|current
+Pavilion Gray|#C4C1BB|53.5|current
+Pea Flower Tea|#4380B9|20.1|current
+Pea Green|#829A7B|29.3|current
+Peignoir|#CFBFBC|54.2|current
+Pelt|#544451|6.6|current
+Picture Gallery Red|#9C5950|14.8|current
+Pigeon|#999F94|33.7|current
+Pink Cup|#E8BEAA|56.9|current
+Pink Drab|#CDB5AF|49.1|current
+Pink Ground|#EAD3C6|68.2|current
+Pitch Black|#3D3B3B|4.4|current
+Pitch Blue|#616E8E|15.6|current
+Planter|#B5A087|36.7|current
+Plummett|#8B8E8D|26.8|current
+Pointing|#F3EFE3|86.3|current
+Pond Green|#9FB0A6|41.2|current
+Porphyry Pink|#B3786C|24.1|current
+Potted Shrimp|#DABAAE|53.1|current
+Powder Blue|#A8B9B3|46.3|current
+Preference Red|#633D45|6.4|current
+Print Room Yellow|#DBB879|50.7|current
+Purbeck Stone|#B8B4AC|45.8|current
+Radicchio|#934851|11.4|current
+Railings|#45494C|6.6|current
+Rangwali|#B7768A|24.9|current
+Raw Tomatillo|#6F9D62|28.4|current
+Rectory Red|#A0414C|11.8|current
+Red Earth|#C07A6B|26.2|current
+Reduced Green|#5C574B|9.6|current
+Ringwold Ground|#EADCC1|72.5|current
+Roasted Macadamia|#C7B9A9|49.7|current
+Romesco|#BA4846|15.5|current
+Salon Drab|#716657|13.7|current
+Salt|#E6E4E0|77.7|current
+Sand|#BA9367|32.3|current
+Sap Green|#767C55|18.9|current
+Sardine|#90A4A8|35.3|current
+Savage Ground|#D5C6A9|57.4|current
+Saxon Green|#98A782|35.9|current
+Scallop|#DAC8BA|59.8|current
+School House White|#DFD8C8|69|current
+Selvedge|#7C9097|26.5|current
+Serge|#414A67|7|current
+Setting Plaster|#DABFAF|55.3|current
+Shaded White|#D2CBBE|60.1|current
+Shadow Gray|#CDC8BC|57.9|current
+Shadow White|#D7D1BE|63.8|current
+Shallot|#D6A2BB|43.7|current
+Sherbert Lemon|#F5DC87|72.3|current
+Singed Red|#9A574C|14.2|current
+Single Cream|#E2CFB7|64.2|current
+Sizing|#DEE7E8|78.5|current
+Skimmed Milk White|#D0CAB5|59|current
+Skimming Stone|#DDD5CC|67.3|current
+Skylight|#CBCECD|61.2|current
+Slipper Satin|#E7E0D3|75|current
+Sloe Blue|#5B7983|17.5|current
+Smelt Black|#3D3D3D|4.7|current
+Smoked Trout|#BDA795|40.6|current
+St Giles Blue|#599CC0|29.7|current
+Stiffkey Blue|#495B69|9.9|current
+Stirabout|#D8CFC4|63.2|current
+Stoke|#94908A|28.1|current
+Stone Blue|#7295A0|27.6|current
+Stone White|#B0AC8E|40.7|current
+Stony Ground|#CABFAC|52.8|current
+Straw|#DAB781|50.4|current
+String|#D9CBAE|60.5|current
+Strong White|#E5E1DC|75.7|current
+Studio Green|#464D4B|7.1|current
+Sudbury Yellow|#D8B575|48.9|current
+Suffield Green|#8A9D80|31.1|current
+Sugar Bag Light|#7E9E9C|31.3|current
+Sugared Almond|#D0C0CC|55.5|current
+Sulking Room Pink|#A08380|25.3|current
+Sutcliffe Green|#889678|28.4|current
+Tack Room Door|#9E8068|23.7|current
+Tailor Tack|#F4E7DE|81.7|current
+Tallow|#F6ECD6|84.4|current
+Tanners Brown|#504A4A|7.1|current
+Tar|#545454|8.9|current
+Templa White|#E9D7AD|68.9|current
+Templeton Pink|#CFB09D|46.8|current
+Teresas Green|#BECBC2|57.6|current
+Terre d Egypte|#A5574D|15.4|current
+Titmouse Blue|#3E3F4C|5.1|current
+Treron|#808274|21.8|current
+Tunsgate Green|#E7E7CE|78.6|current
+Turret White|#D3CAB6|59.5|current
+Ultra Marine Blue|#57789A|17.8|current
+Vardo|#437D82|17.5|current
+Verdigris Green|#3C8266|17.9|current
+Vert de Terre|#B7BAA7|48|current
+Vichyssoise|#D0D0B7|61.9|current
+Vitty Green|#ADAB9E|40.5|current
+Wainscot|#7C624D|13.6|current
+Wall White|#C3BBA7|49.9|current
+Wet Sand|#BD8D60|30.7|current
+Wevet|#E7E4DE|77.7|current
+Whirlybird|#AFBCA3|47.7|current
+White Tie|#EFE9D9|81.6|current
+Wimborne White|#F4F1E9|88|current
+Wine Dark|#5C6576|12.9|current
+Worsted|#9C9691|30.9|current
+Yard Blue|#6690A4|25.5|current
+Yeabridge Green|#8A9A72|29.7|current
+Yellow Ground|#EECB8A|62.7|current
+Yellowcake|#E9DF65|71|current
+Yonder|#8FB2C6|41.8|current

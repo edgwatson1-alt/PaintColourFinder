@@ -1,0 +1,204 @@
+Acorn|#E0E3C4|74.8|current
+Adventurer|#5D3A40|5.7|current
+Air Force Blue|#558799|21.6|current
+Ambleside|#738478|21.5|current
+Apple|#CBC687|54.8|current
+Aquamarine - Deep|#85A486|33.3|current
+Aquamarine - Mid|#C6D6CA|64.4|current
+Aquamarine|#A8BBA0|46.4|current
+Arras|#744442|8.2|current
+Ashes of Marigold|#CB8741|30.4|current
+Ashes of Roses|#945E5C|15.1|current
+Atomic Red|#BD2520|12.2|current
+Attic II|#5A5247|8.7|current
+Baked Cherry|#611117|3|current
+Baluster|#89847E|23.3|current
+Barge Stone - Dark|#BBB9A1|47.8|current
+Barge Stone - Mid|#E1E2CE|74.9|current
+Barge Stone - Pale|#EEEFDE|85.2|current
+Barge Stone|#D4D3BB|64.2|current
+Basalt|#0C1B24|1|current
+Bassoon|#C09F66|37|current
+Bath Stone|#CDB684|48.1|current
+Beauvais Lilac|#E9DAC3|71.4|current
+Blue Verditer|#659AB2|29.1|current
+Blush|#AE8A82|28.8|current
+Bombolone|#C29C64|36.2|current
+Bone China Blue - Faint|#C2D0D2|61.2|current
+Bone China Blue - Mid|#D0D4D0|65.1|current
+Bone China Blue - Pale|#E2E6E2|78.3|current
+Bone China Blue|#A8B9BD|46.7|current
+Book Room Green|#C2BCA2|50|current
+Boringdon Green|#A8AF96|41.2|current
+Boxington - Deep|#E0D7A9|67.3|current
+Boxington - Mid|#EBE6C7|78.4|current
+Boxington - Pale|#F2EFD8|85.6|current
+Boxington|#B3A761|38.1|current
+Brighton|#BFD5CB|63|current
+Bronze Red|#6C2322|4.5|current
+Brûlée|#AC8534|25.8|current
+Canton|#236D6F|12.4|current
+Carmine|#D5666C|24.7|current
+Castell Pink|#E0C8B2|60.4|current
+Celestial Blue - Deep|#BBCAC5|56.8|current
+Celestial Blue - Mid|#D5E2E0|73.9|current
+Celestial Blue - Pale|#EBF3F2|88.2|current
+Celestial Blue|#A4B6AF|44.4|current
+Ceviche|#E0DBCF|71|current
+Chemise|#F5E8E6|82.8|current
+China Clay - Dark|#CBB1A2|46.7|current
+China Clay - Deep|#DAC2B4|56.8|current
+China Clay - Mid|#ECD9CB|71.8|current
+China Clay|#F7EDE0|85.7|current
+Chocolate Colour|#1E160E|0.9|current
+Citrine|#777F2D|19.3|current
+Clay - Mid|#E7DDC7|72.8|current
+Clay - Pale|#EEE8D8|80.8|current
+Clay|#D4C59C|56.3|current
+Cobble|#BABBAF|49.1|current
+Confetti|#E9D0CF|66.9|current
+Cool Arbour|#B1AB9B|40.8|current
+Córdoba|#493B3C|4.9|current
+Dark Brunswick Green|#082F14|2.1|current
+Dark Lead Colour|#6D6A65|14.5|current
+Deep Space Blue|#003B59|3.8|current
+Delicate Blue|#DCEDF1|82.1|current
+Dock Blue|#2E3742|3.7|current
+Elysian Yellow|#A38E65|28.1|current
+Etruria|#627D85|19|current
+Ferdinand|#FBF1E7|89.2|current
+Fescue|#CCC7B9|57.2|current
+Flight Pink|#967A63|21.3|current
+Flint|#F9F7F2|93.1|current
+Floss|#D5A2AC|43|current
+French Grey - Dark|#B4B1A0|43.7|current
+French Grey - Mid|#D6D6CA|66.7|current
+French Grey - Pale|#E7E7DB|79.3|current
+French Grey|#C8C5B7|55.6|current
+Galette|#957246|18.9|current
+Ganache|#5C453A|6.8|current
+Garden|#739153|24.5|current
+Giallo|#EED266|65.2|current
+Goblin|#446562|11.4|current
+Green Stone - Light|#E1DBC6|70.7|current
+Green Stone - Pale|#EFEBDD|83|current
+Green Stone|#D2CEB8|61.3|current
+Green Verditer|#6AC59C|45.4|current
+Grey Stone|#8AA0AD|33.6|current
+Hammock - Dark|#CBB18E|46.1|current
+Hammock - Mid|#EBE2D0|76.6|current
+Hammock - Pale|#F5F0E3|87.3|current
+Hammock|#DBC8AC|59.3|current
+Harley Green|#425958|9|current
+Haye White|#F6FAEE|94.1|current
+Heat|#9F3C19|10.7|current
+Hellebore|#C8A5A3|41.8|current
+Hicks Blue|#415968|9.3|current
+Hillside|#797955|18.4|current
+Hollyhock|#F3EEE8|86|current
+Hopper|#5A6E48|13.8|current
+Indian Yellow|#EDE068|72.3|current
+Inox|#DBDBD8|70.7|current
+Invisible Green|#2E2B14|2.4|current
+Jack Black|#040E0F|0.4|current
+James|#8597A3|29.8|current
+Jewel Beetle|#566038|10.6|current
+Joanna|#EBEAE0|81.9|current
+Julies Dream|#F1E7DD|81.1|current
+Juniper Ash|#525969|10|current
+Kitchen Green|#C9CB9A|57.5|current
+Lamp Black|#2E2D2E|2.7|current
+Lead Colour|#969183|28.4|current
+Leather|#CC3852|16.3|current
+Light Beauvais|#F1E0CC|76.4|current
+Light Bronze Green|#5A4620|6.7|current
+Light Gold|#D8BB5D|50.9|current
+Light Peachblossom|#C6B2A7|46.6|current
+Linen Wash|#F4F3E7|89.1|current
+Livid|#6D7D78|19.3|current
+Loft White|#FDFDFA|98|current
+Lute|#CAB49C|47.6|current
+Madeleine|#D7BC87|52.2|current
+Mambo|#5371B8|17.1|current
+Marine Blue|#03414E|4.4|current
+Marle|#938168|22.9|current
+Masquerade - Light|#ECDBCA|72.8|current
+Masquerade - Mid|#E2CCB8|62.8|current
+Masquerade|#D2B6A0|49.7|current
+Mazarine|#235580|8.4|current
+Mid Azure Green|#063025|2.3|current
+Middle Buff|#AF732B|21.5|current
+Mischief|#AE385D|12.6|current
+Mister David|#E1C022|53.8|current
+Mochi|#BBA593|39.6|current
+Mushroom|#D3C3AE|55.9|current
+Nether Red|#92756F|20|current
+Normandy Grey|#A0A07D|34.1|current
+Oak Apple|#CDC185|52.8|current
+Obsidian Green|#132019|1.2|current
+Oilcloth|#535944|9.4|current
+Olive Colour|#42431F|5.3|current
+Orange Aurora|#E3634B|25.8|current
+Pale Lime|#C5C951|54.2|current
+Pale Lupin|#6C7892|18.7|current
+Pale Wedgwood|#B7CCDA|58.3|current
+Parlour|#E3D6C5|68.5|current
+Pea Green|#A9C093|48.2|current
+Pearl Colour - Dark|#BEC5B8|54.3|current
+Pearl Colour|#D4DACC|68.5|current
+Perpetual Blue|#829997|29.8|current
+Phthalo Green|#74C84C|45.5|current
+Pink Slip|#E8D0CB|66.6|current
+Pompeian Grey|#5A5F55|11|current
+Portland Stone - Dark|#A29C7C|32.9|current
+Portland Stone - Light|#E4E2D5|75.7|current
+Portland Stone - Pale|#E9E6D5|78.7|current
+Portland Stone|#C9C5A8|55.2|current
+Puck|#33523A|7|current
+Purple Brown|#271410|1|current
+Putti|#989988|31.2|current
+Rolling Fog - Dark|#B1A48A|37.7|current
+Rolling Fog - Light|#E0DACB|70.3|current
+Rolling Fog - Pale|#EEE8D7|80.8|current
+Rolling Fog|#C5BBA8|50.2|current
+Roman Plaster|#BFB08F|44.1|current
+Rome|#3F5D63|9.8|current
+Royal Navy|#294356|5.2|current
+Sage Green|#77815C|20.4|current
+Salix|#C2D2C0|61.4|current
+Scree|#595A57|10.1|current
+Scullery|#624B3B|7.9|current
+Serpentine|#989180|28.5|current
+Shallows|#F1F1EF|87.8|current
+Shirting|#F8F8F8|93.9|current
+Silent White - Deep|#EBE3C8|76.8|current
+Silent White - Mid|#F2ECD7|83.8|current
+Silent White - Pale|#FBFDF2|97.2|current
+Silent White|#F5F3E2|89|current
+Silt|#857E6C|21|current
+Sky Blue|#ADD4DE|61.2|current
+Slaked Lime - Dark|#CDCABC|58.9|current
+Slaked Lime - Deep|#D2C7AE|57.6|current
+Slaked Lime - Mid|#F4ECDF|84.6|current
+Slaked Lime|#F0F1EC|87.5|current
+Smalt|#29467B|6.3|current
+Stock|#F8F4E3|90.2|current
+Sunlight|#DFC774|57.8|current
+Tea with Florence|#5C7C7E|18.2|current
+Thai Sapphire|#12042A|0.4|current
+Theatre Red|#711324|4.1|current
+Tivoli|#5C8EA9|24.5|current
+Tracery II|#B7B79F|46.4|current
+Travertine - Light|#F0E4CA|78.3|current
+Travertine - Mid|#E6D7B8|68.9|current
+Travertine|#DFCEB2|63|current
+Trumpet|#F1F15C|82.4|current
+Tuscan Red|#874535|9.7|current
+Urbane Grey|#A1A19C|35.5|current
+Vulcan|#525653|9.1|current
+White Lead|#F9F8E3|92.8|current
+Whitening|#F4F2E5|88.4|current
+Windmill Lane|#8E9B8A|31|current
+Woad|#436382|11.7|current
+Wood Ash|#EEEAE1|82.5|current
+Yellow-Pink|#D0A946|42.2|current
