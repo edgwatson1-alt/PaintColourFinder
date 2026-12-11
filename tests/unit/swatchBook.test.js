@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import {
-  EMPTY_BOOK, normaliseBook, takeCard, returnCard, restoreCard, moveCard, moveCardTo,
+  EMPTY_BOOK, DEFAULT_PILES, normaliseBook, takeCard, returnCard, restoreCard, moveCard, moveCardTo,
   setCardPile, addPile, renamePile, deletePile, hasCard, cardsInPile,
 } from '../../src/domain/swatchBook/swatchBook.js'
 
@@ -15,7 +15,12 @@ describe('swatch book', () => {
   test('a stored book wins over old saved colours and drops broken entries', () => {
     const stored = { cards: [{ id: 'x', pile: 'p1' }, { id: 'y', pile: 'gone' }, null, { id: 'x' }], piles: [{ id: 'p1', name: 'Bedroom' }, { id: 2 }] }
     expect(normaliseBook(stored, ['a'])).toEqual({ cards: [{ id: 'x', pile: 'p1' }, { id: 'y', pile: null }], piles: [{ id: 'p1', name: 'Bedroom' }] })
-    expect(normaliseBook('nonsense')).toEqual(EMPTY_BOOK)
+  })
+
+  test('a new or empty book starts with Kitchen and Master bedroom piles', () => {
+    expect(normaliseBook('nonsense')).toEqual({ cards: [], piles: DEFAULT_PILES })
+    expect(normaliseBook(EMPTY_BOOK).piles.map(p => p.name)).toEqual(['Kitchen', 'Master bedroom'])
+    expect(normaliseBook({ cards: [{ id: 'a' }], piles: [] }).piles).toEqual([])
   })
 
   test('take, return and restore a card', () => {

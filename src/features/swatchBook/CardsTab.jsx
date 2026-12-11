@@ -39,7 +39,7 @@ function Toolbar({ selecting, chosenCount, cardTotal, onStartLayout, onFinishLay
       <div className={styles.actions}>
         <button className="pill" onClick={onStartLayout} disabled={cardTotal < 2}>Lay out a scheme from these cards</button>
         <form className={styles.newPile} onSubmit={submit}>
-          <input aria-label="New pile name" placeholder="New pile, e.g. Bedroom" value={newPile} onChange={e => setNewPile(e.target.value)} />
+          <input aria-label="New pile name" placeholder="New pile, e.g. living room" value={newPile} onChange={e => setNewPile(e.target.value)} />
           <button type="submit" className="pill" disabled={!newPile.trim()}>Add pile</button>
         </form>
       </div>

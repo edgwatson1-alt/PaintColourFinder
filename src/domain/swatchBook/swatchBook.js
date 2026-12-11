@@ -4,6 +4,9 @@
 
 export const EMPTY_BOOK = { cards: [], piles: [] }
 
+// A new or empty book starts with these piles, ready to fill.
+export const DEFAULT_PILES = [{ id: 'kitchen', name: 'Kitchen' }, { id: 'master-bedroom', name: 'Master bedroom' }]
+
 const newId = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`
 
 // Accepts whatever was stored (or nothing) and returns a valid book.
@@ -17,6 +20,7 @@ export function normaliseBook(stored, oldFavourites = []) {
   const add = (id, pile) => { if (typeof id === 'string' && !seen.has(id)) { seen.add(id); cards.push({ id, pile: pileIds.has(pile) ? pile : null }) } }
   if (valid) for (const c of stored.cards) add(c?.id, c?.pile)
   if (!valid) for (const id of Array.isArray(oldFavourites) ? oldFavourites : []) add(id, null)
+  if (!cards.length && !piles.length) return { cards, piles: DEFAULT_PILES }
   return { cards, piles }
 }
 
