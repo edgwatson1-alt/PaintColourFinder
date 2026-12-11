@@ -1162,12 +1162,9 @@ describe('other pages', () => {
     expect(heading('Page not found')).toBeInTheDocument()
   })
 
-  test('expert mode shows colour differences in the scheme table', async () => {
-    const { user } = renderApp({ hash: '#settings', mainId: 'farrow-ball-hague-blue' })
-    expect(screen.queryByText(/ΔE00/)).not.toBeInTheDocument()
-    await user.click(screen.getByLabelText('Expert mode'))
-    await user.click(within(progress()).getByRole('button', { name: /Scheme/ }))
-    expect(screen.getAllByText(/ΔE00/).length).toBeGreaterThan(0)
+  test('Settings has no expert mode', () => {
+    renderApp({ hash: '#settings' })
+    expect(screen.queryByLabelText('Expert mode')).toBeNull()
   })
 
   test('unknown address shows Page not found with a way back', async () => {

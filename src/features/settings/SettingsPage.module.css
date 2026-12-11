@@ -1,11 +1,3 @@
-.setting {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-}
-
-
 /* Each group of settings is a card. */
 .card {
   max-width: 560px;

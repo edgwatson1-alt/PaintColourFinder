@@ -7,11 +7,10 @@ import styles from './SchemeTile.module.css'
 
 const ARROW_STEPS = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }
 
-function WhyChosen({ role, paint, why, expert }) {
+function WhyChosen({ role, why }) {
   return (
     <InfoTip className={styles.why} id={`why-${role.key}`} label={`how ${role.bar.toLowerCase()} was chosen`} symbol="?">
       {why.method ? <><strong>{why.method}.</strong> {why.reason}</> : 'Chosen to suit your main colour.'}
-      {expert && paint.delta > 0 ? ` (${paint.delta.toFixed(1)} ΔE00 from its target)` : ''}
     </InfoTip>
   )
 }
@@ -42,7 +41,7 @@ function TileChoices({ name, locked, hasPaint, on, onClose }) {
 // Preview and Tune sit at the right; drag to reorder; the padlock shows (and toggles) whether reworks
 // leave it alone; remove it once unlocked.
 // on: { swap, tune, shade(dir), preview, startDrag, moveBy(delta), toggleLock, remove }
-export function SchemeTile({ role, paint, why, dragging, oldHex, expert, on }) {
+export function SchemeTile({ role, paint, why, dragging, oldHex, on }) {
   const [choosing, setChoosing] = useState(false)
   const ref = useRef(null)
   // A tap anywhere outside the tile closes its choices.
@@ -71,7 +70,7 @@ export function SchemeTile({ role, paint, why, dragging, oldHex, expert, on }) {
         <button className={styles.handle} aria-label={`Move ${name}`} title="Drag to move, or use the arrow keys"
           onPointerDown={e => { e.preventDefault(); on.startDrag() }}
           onKeyDown={e => { const d = ARROW_STEPS[e.key]; if (d) { e.preventDefault(); on.moveBy(d) } }}><DragIcon /></button>
-        <WhyChosen role={role} paint={paint} why={why} expert={expert} />
+        <WhyChosen role={role} why={why} />
         <LockButton role={role} locked={locked} onToggle={on.toggleLock} />
       </div>
       {canRemove(role, why) && <button className={styles.bin} onClick={on.remove} aria-label={`Remove ${name}`} title={`Remove ${name}`}><BinIcon /></button>}

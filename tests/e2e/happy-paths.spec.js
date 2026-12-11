@@ -85,8 +85,7 @@ test('colour wall, removed house page, about and settings pages', async ({ page 
 
   await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('button', { name: 'Settings' }).click()
   await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible()
-  await page.getByLabel('Expert mode').check()
-  await expect(page.getByLabel('Expert mode')).toBeChecked()
+  await expect(page.getByRole('heading', { name: "What's new?" })).toBeVisible()
 })
 
 test('inspector, compare tray, full screen and find similar', async ({ page }) => {

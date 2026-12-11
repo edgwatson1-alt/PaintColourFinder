@@ -1,6 +1,9 @@
 // The app's version history, newest first. Every change raises the version by 0.01
 // (1.99 is followed by 2.00). VERSION is shown in the footer; Settings lists the history under "What's new?".
 export const RELEASES = [
+  { version: '1.85', date: '11 Dec 2026', changes: [
+    'Settings no longer has an expert mode.',
+  ] },
   { version: '1.84', date: '11 Dec 2026', changes: [
     '"Take a card" is now "Take card".',
   ] },

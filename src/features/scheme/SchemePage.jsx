@@ -90,7 +90,7 @@ function SchemeActions({ title, scheme, roles, session, saver, onExplore }) {
 
 // The cards of a built scheme, with everything that works on them.
 // setOrder saves the user's order of the cards (role keys).
-function SchemeBoard({ scheme, session, update, roles, setOrder, savedSchemes, setSavedSchemes, tips, expert, isMobile, actions }) {
+function SchemeBoard({ scheme, session, update, roles, setOrder, savedSchemes, setSavedSchemes, tips, isMobile, actions }) {
   // Moves work on the order on show, so they feel natural.
   const keys = roles.map(r => r.key)
   const moveTo = (key, targetKey) => setOrder(moveKeyTo(keys, key, targetKey))
@@ -141,7 +141,7 @@ function SchemeBoard({ scheme, session, update, roles, setOrder, savedSchemes, s
     <SchemeStrip className={styles.strip} scheme={scheme} roles={roles} onPreview={actions.openInspector} />
     <div className={styles.bar} aria-label="60-30-10 scheme">
       {roles.map(r => <SchemeTile key={r.key} role={r} paint={scheme[r.key]} why={scheme.why[r.key] || {}} dragging={drag.dragging === r.key}
-        oldHex={changed[r.key]} expert={expert} on={handlers(r)} />)}
+        oldHex={changed[r.key]} on={handlers(r)} />)}
     </div>
     <RemovedRoles removed={session.removedRoles} onRestore={key => update(Session.restoreRole, key)} />
     {isMobile && <RoomPreview mainName={scheme.main.name} promptFor={(drench) => roomPreviewPrompt({
@@ -156,7 +156,7 @@ function SchemeBoard({ scheme, session, update, roles, setOrder, savedSchemes, s
 // Step 3: the scheme built around the colour you like.
 // brands: the brand choice (see state/useBrandChoice.js); suggestions and tuning use its browsed paints.
 // actions: openPicker, openInspector, openTuner, shadeOf(paint, dir, skip), notify, navigate, explore (step 4), viewSchemes (in the swatch book).
-export function SchemePage({ scheme, session, update, brands, savedSchemes, setSavedSchemes, tips, expert, isMobile, actions }) {
+export function SchemePage({ scheme, session, update, brands, savedSchemes, setSavedSchemes, tips, isMobile, actions }) {
   const { example } = session
   const [order, setOrder] = usePersistentState(KEYS.tileOrder, [])
   const roles = scheme ? visibleRoles(scheme, { removedRoles: session.removedRoles, roomType: session.roomType, tileOrder: order }) : []
@@ -174,7 +174,7 @@ export function SchemePage({ scheme, session, update, brands, savedSchemes, setS
       {example && <ExampleControls sameBrand={session.exampleSameBrand} setSameBrand={v => update(Session.answerRoom, { exampleSameBrand: v })} onAnother={anotherExample} />}
       {!scheme && <p>Choose a paint first. <button className="pill" onClick={() => actions.navigate('colour')}>Choose a colour</button></p>}
       {scheme && <SchemeBoard scheme={scheme} session={session} update={update} roles={roles} setOrder={setOrder}
-        savedSchemes={savedSchemes} setSavedSchemes={setSavedSchemes} tips={tips} expert={expert} isMobile={isMobile} actions={actions} />}
+        savedSchemes={savedSchemes} setSavedSchemes={setSavedSchemes} tips={tips} isMobile={isMobile} actions={actions} />}
     </section>
   )
 }

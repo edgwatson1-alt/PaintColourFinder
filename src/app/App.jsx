@@ -53,7 +53,6 @@ export default function App() {
   const installNudge = useInstallNudge()
   const shadeOf = useShadeSteps(brands.browsedPaints)
   const [compare, setCompare] = useState([]) // for this visit only; the swatch book is where colours are kept
-  const [expert, setExpert] = useState(false)
   const [primer, setPrimer] = useState(() => readText(KEYS.primer) !== 'done')
   const [showExplore, setShowExplore] = useState(false)
   const [bookTab, setBookTab] = useState('cards')
@@ -101,12 +100,12 @@ export default function App() {
     browse: () => <ColourPage standalone brands={brands} search={search} view={colourView} setView={setColourView} main={main} book={book} tips={tips} actions={pageActions} />,
     room: () => <RoomPage main={main} session={session} update={update} pickColour={pickColour} navigate={navigate} />,
     scheme: () => <SchemePage scheme={scheme} session={session} update={update} brands={brands}
-      savedSchemes={savedSchemes} setSavedSchemes={setSavedSchemes} tips={tips} expert={expert} isMobile={isMobile}
+      savedSchemes={savedSchemes} setSavedSchemes={setSavedSchemes} tips={tips} isMobile={isMobile}
       actions={{ openPicker, openInspector, openTuner, shadeOf, notify, navigate, explore, viewSchemes }} />,
     explore: () => <ExplorePage main={main} paints={brands.browsedPaints} example={session.example} book={book} actions={pageActions} />,
     wall: () => <WallPage search={search} onOpen={openInspector} navigate={navigate} />,
     about: () => <AboutPage />,
-    settings: () => <SettingsPage expert={expert} setExpert={setExpert} brands={brands} />,
+    settings: () => <SettingsPage brands={brands} />,
     saved: () => <SwatchBookPage tab={bookTab} setTab={setBookTab} book={book} saved={savedSchemes} setSaved={setSavedSchemes} activeSchemeId={activeSchemeId}
       compare={compare} notify={notify} tips={tips}
       actions={{ ...pageActions, stepShade, setFullScreen: overlays.setFullScreen, layOut, openSaved, buildScheme: () => navigate(main ? 'scheme' : 'colour') }} />,
