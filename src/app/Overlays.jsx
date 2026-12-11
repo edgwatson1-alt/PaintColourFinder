@@ -45,12 +45,36 @@ export function ThumbBar({ label, onClick }) {
   return <div className={styles.thumbBar} data-testid="thumb-bar"><button onClick={onClick}>{label}</button></div>
 }
 
-export function SiteFooter({ navigate }) {
+// The footer's four columns. Each link opens a section of the About page.
+const FOOTER_COLUMNS = [
+  { title: 'About', links: [['What a colour is', 'colour'], ['Light in a room', 'light'], ['Install as an app', 'install']] },
+  { title: 'Finishes', links: [['Paint finishes', 'finishes'], ['Limits of this tool', 'limits']] },
+  { title: 'Privacy', text: 'Your colours and schemes stay in this browser.', links: [['Privacy', 'privacy']] },
+  { title: 'Contact', text: 'Free and not linked to any paint brand.', links: [['Questions or feedback', 'contact']] },
+]
+
+function FooterColumn({ column, onAbout }) {
+  return (
+    <div>
+      <h2>{column.title}</h2>
+      {column.text && <p>{column.text}</p>}
+      <ul>
+        {column.links.map(([label, id]) => (
+          <li key={id}><button className="text-link" onClick={() => onAbout(id)}>{label}</button></li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+// onAbout(id) opens the About page at that section.
+export function SiteFooter({ onAbout }) {
   return (
     <footer className={styles.footer}>
-      <button onClick={() => navigate('about')}>About</button>
-      <span>Data notice: screen colours are indicative, once you find colours you like, get the real samples and try them in the room, to see how they react to the light. This website was developed using AI software development tools.</span>
-      <span>Version 1.8</span>
+      <nav className={styles.columns} aria-label="Footer">
+        {FOOTER_COLUMNS.map(column => <FooterColumn key={column.title} column={column} onAbout={onAbout} />)}
+      </nav>
+      <p className={styles.notice}>Screen colours are indicative. Once you find colours you like, get real samples and try them in the room to see how they react to the light. This website was developed using AI software development tools. Version 1.8</p>
     </footer>
   )
 }

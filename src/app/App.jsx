@@ -83,7 +83,9 @@ export default function App() {
   const viewSchemes = () => { setBookTab('schemes'); navigate('saved') }
   const layOut = (paints) => { update(Session.layOut, paints, LAYOUT_ROLES); navigate('scheme') }
   const openSaved = (saved) => { update(Session.openSaved, saved); navigate('scheme') }
-  const showInstallSteps = () => { navigate('about'); requestAnimationFrame(() => document.getElementById('install')?.scrollIntoView()) }
+  // Open the About page at one of its sections, e.g. 'install' or 'privacy'.
+  const showAbout = (id) => { navigate('about'); requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView?.()) }
+  const showInstallSteps = () => showAbout('install')
   const finishPrimer = () => { setPrimer(false); writeText(KEYS.primer, 'done') }
 
   const initialRoute = location.hash.slice(1)
@@ -132,7 +134,7 @@ export default function App() {
       <Toast toast={toast} onDismiss={dismiss} />
       <InstallPrompt nudge={installNudge} onHowTo={showInstallSteps} />
       {thumbBar && <ThumbBar label="Choose this colour" onClick={() => navigate('colour')} />}
-      <SiteFooter navigate={navigate} />
+      <SiteFooter onAbout={showAbout} />
     </div>
   )
 }

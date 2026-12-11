@@ -99,22 +99,28 @@
 /* The bar pinned to the bottom of the screen: phones only. */
 .thumbBar { display: none; }
 
+/* The footer: four columns of links, then the data notice. */
 .footer {
-  display: flex;
-  gap: 20px;
-  padding: 16px 20px;
-  border-top: 1px solid #bbb;
-  color: #555;
+  padding: 24px 20px 20px;
+  border-top: 1px solid var(--line);
+  color: var(--ink-soft);
   font-size: 13px;
 }
 
-.footer button {
-  border: 0;
-  background: none;
-  color: var(--ink);
-  text-decoration: underline;
-  font-weight: 600;
+.columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 16px 24px;
+  max-width: 1100px;
+  margin: 0 auto;
 }
+
+.columns h2 { margin: 0 0 6px; font-size: 15px; color: var(--ink); }
+.columns p { margin: 0 0 4px; }
+.columns ul { margin: 0; padding: 0; list-style: none; }
+.columns :global(.text-link) { min-height: 32px; padding: 0; font-size: 13px; font-weight: 500; text-align: left; }
+
+.notice { max-width: 1100px; margin: 18px auto 0; padding-top: 12px; border-top: 1px solid var(--line); }
 
 @media (max-width: 600px) {
   .tray { bottom: 56px; }
