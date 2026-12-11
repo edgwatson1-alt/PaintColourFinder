@@ -49,7 +49,7 @@ export function SiteFooter({ navigate }) {
   return (
     <footer className={styles.footer}>
       <button onClick={() => navigate('about')}>About</button>
-      <span>Data notice: screen colours are indicative. This website was developed using AI software development tools.</span>
+      <span>Data notice: screen colours are indicative, once you find colours you like, get the real samples and try them in the room, to see how they react to the light. This website was developed using AI software development tools.</span>
       <span>Version 1.8</span>
     </footer>
   )
