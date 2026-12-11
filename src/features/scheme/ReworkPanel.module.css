@@ -12,13 +12,12 @@
 }
 
 .panel button:hover { background: var(--highlight); }
-.panel button:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+.panel button:active { transform: translate(2px, 2px); }
 
 .rework {
   border-color: #262626;
   background: #dcdcdc;
   color: #262626;
-  box-shadow: 3px 3px 0 #262626;
 }
 
 .rework:hover { background: #cbcbcb; }
@@ -31,7 +30,7 @@
   flex: 1 1 100%;
   margin: 4px 0 0;
   padding: 12px 14px;
-  border: 2px solid var(--ink);
+  border: 1px solid var(--ink);
   border-radius: 12px;
   background: var(--card);
   color: var(--ink);

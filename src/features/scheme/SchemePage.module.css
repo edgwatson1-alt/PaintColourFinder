@@ -14,7 +14,7 @@
 }
 
 :is(.example, .actions, .removed) button:not(:global(.primary), [aria-pressed="true"]):hover { background: var(--highlight); }
-:is(.example, .actions, .removed) button:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+:is(.example, .actions, .removed) button:active { transform: translate(2px, 2px); }
 
 .example {
   display: flex;
@@ -24,7 +24,7 @@
   margin: 0 0 16px;
 }
 
-.example button { padding: 0 18px; box-shadow: 3px 3px 0 var(--ink); }
+.example button { padding: 0 18px; }
 .example button[aria-pressed="true"] { background: var(--ink); color: var(--card); }
 .brandMode { display: inline-flex; }
 
@@ -36,10 +36,9 @@
   gap: 28px;
   margin-bottom: 30px;
   padding: 18px 22px;
-  border: 2px solid var(--ink);
+  border: 1px solid var(--ink);
   border-radius: 22px;
   background: var(--card);
-  box-shadow: 5px 5px 0 var(--ink);
 }
 
 .lightText { flex: 1 1 280px; }
@@ -57,10 +56,9 @@
   gap: 14px;
   min-height: 300px;
   padding: 18px 18px 20px;
-  border: 2px solid var(--ink);
+  border: 1px solid var(--ink);
   border-radius: 26px;
   background: var(--well);
-  box-shadow: 5px 5px 0 var(--ink);
 }
 
 .removed {

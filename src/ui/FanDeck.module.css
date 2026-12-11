@@ -11,7 +11,7 @@
 .tools button {
   min-height: 40px;
   padding: 0 14px;
-  border: 2px solid var(--ink);
+  border: 1px solid var(--ink);
   border-radius: 999px;
   background: var(--card);
   color: var(--ink);
@@ -32,7 +32,7 @@
   overflow: auto;
 }
 
-.zoomed { max-height: 70vh; border: 2px solid var(--line); border-radius: 18px; }
+.zoomed { max-height: 70vh; border: 1px solid var(--line); border-radius: 18px; }
 
 .wheel { display: block; height: auto; touch-action: manipulation; }
 .ring { fill: var(--card); stroke: var(--ink); stroke-width: 2.5; }
@@ -54,10 +54,9 @@
 .panel {
   margin-top: 14px;
   padding: 14px;
-  border: 2px solid var(--ink);
+  border: 1px solid var(--ink);
   border-radius: 16px;
   background: var(--card);
-  box-shadow: 3px 3px 0 var(--ink);
 }
 
 .panel h3 { margin: 0 0 10px; font-size: 16px; }
@@ -92,9 +91,8 @@
 .paints i {
   display: block;
   height: 60px;
-  border: 2px solid var(--ink);
+  border: 1px solid var(--ink);
   border-radius: 8px;
-  box-shadow: 2px 2px 0 var(--ink);
 }
 
 .paints button:is(:hover, :focus-visible) i { outline: 3px solid var(--accent); outline-offset: 1px; }

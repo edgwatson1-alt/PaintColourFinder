@@ -6,7 +6,7 @@
   width: 34px;
   height: 34px;
   padding: 0;
-  border: 2px solid var(--ink);
+  border: 1px solid var(--ink);
   border-radius: 50%;
   background: var(--card);
   color: var(--ink);
@@ -24,10 +24,10 @@
   flex-direction: column;
   min-width: 210px;
   padding: 6px;
-  border: 2px solid var(--ink);
+  border: 1px solid var(--ink);
   border-radius: 12px;
   background: var(--card);
-  box-shadow: 4px 4px 0 var(--ink);
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.16);
 }
 
 .list button {

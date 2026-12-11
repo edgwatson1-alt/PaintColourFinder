@@ -25,7 +25,7 @@
 .more {
   margin: 0 0 12px;
   padding: 12px 14px;
-  border: 2px solid var(--ink);
+  border: 1px solid var(--ink);
   border-radius: 14px;
   background: var(--card);
 }

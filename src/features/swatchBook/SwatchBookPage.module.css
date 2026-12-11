@@ -2,10 +2,9 @@
 .tabs {
   display: inline-flex;
   margin: 4px 0 22px;
-  border: 2px solid var(--ink);
+  border: 1px solid var(--ink);
   border-radius: 999px;
   background: var(--card);
-  box-shadow: 3px 3px 0 var(--ink);
   overflow: hidden;
 }
 
@@ -19,7 +18,7 @@
   font-weight: 700;
 }
 
-.tabs button + button { border-left: 2px solid var(--ink); }
+.tabs button + button { border-left: 1px solid var(--ink); }
 .tabs [aria-selected="true"] { background: var(--ink); color: #fff; }
 
 .count {

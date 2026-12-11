@@ -21,7 +21,7 @@ Each is done one at a time, then committed and pushed. Ticked items are done, wi
    2. [x] **Plain British copy** (6.10). No "Got it", fewer exclamation marks, plain wording in tips, toasts and buttons.
    3. [x] **The bottom bar never covers content** (7.5). On the scheme page it hides the compass; add room underneath so nothing sits behind it.
    4. [x] **No pill badges** (6.4). "STEP 1", "SAVED IN THIS BROWSER" and the like become small grey labels.
-   5. [ ] **Hairline borders, no hard offset shadows** (6.1). 1px lines; drop the 3px solid shadows.
+   5. [x] **Hairline borders, no hard offset shadows** (6.1). 1px lines; drop the 3px solid shadows.
    6. [ ] **Rectangular buttons** (6.2). 2–4px corners; secondary actions as underlined text links.
    7. [ ] **A classic book serif for headings** (6.3). Sentence case, replacing Cooper Black.
    8. [ ] **No glyph icons; a wordmark logo** (6.9). Drop ⌕ ◔ ↻ ▲ from buttons; the logo becomes the name with a small drip mark.

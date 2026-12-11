@@ -20,7 +20,7 @@
   flex: 1 1 140px;
   min-height: 40px;
   padding: 0 10px;
-  border: 2px solid var(--ink);
+  border: 1px solid var(--ink);
   border-radius: 10px;
 }
 
@@ -33,7 +33,7 @@
   width: 34px;
   height: 34px;
   padding: 0;
-  border: 2px solid var(--ink);
+  border: 1px solid var(--ink);
   border-radius: 50%;
   background: var(--card);
   color: var(--ink);

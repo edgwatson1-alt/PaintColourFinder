@@ -24,7 +24,7 @@
 .top {
   flex: none;
   padding: 16px 16px 10px;
-  border-bottom: 2px solid var(--line);
+  border-bottom: 1px solid var(--line);
 }
 
 .head {

@@ -2,7 +2,7 @@
 .toggle {
   display: inline-flex;
   margin: 4px 0 14px;
-  border: 2px solid var(--ink);
+  border: 1px solid var(--ink);
   border-radius: 999px;
   background: var(--card);
   overflow: hidden;
@@ -18,5 +18,5 @@
   white-space: nowrap;
 }
 
-.toggle button + button { border-left: 2px solid var(--ink); }
+.toggle button + button { border-left: 1px solid var(--ink); }
 .toggle button[aria-pressed="true"] { background: var(--ink); color: #fff; }

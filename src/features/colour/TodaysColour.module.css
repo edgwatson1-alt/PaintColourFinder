@@ -5,10 +5,9 @@
   gap: 14px;
   margin: 6px 0 18px;
   padding: 12px 14px;
-  border: 2px solid var(--ink);
+  border: 1px solid var(--ink);
   border-radius: 16px;
   background: var(--card);
-  box-shadow: 4px 4px 0 var(--ink);
 }
 
 .chip {
@@ -16,10 +15,9 @@
   width: 64px;
   height: 80px;
   padding: 0;
-  border: 2px solid var(--ink);
+  border: 1px solid var(--ink);
   border-bottom: 14px solid #fff;
   border-radius: 6px;
-  box-shadow: 2px 2px 0 var(--ink);
   transform: rotate(-4deg);
 }
 

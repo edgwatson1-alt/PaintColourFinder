@@ -8,7 +8,7 @@
   align-items: center;
   gap: 14px;
   padding: 10px 14px;
-  border: 2px solid var(--ink);
+  border: 1px solid var(--ink);
   border-radius: 14px;
   background: var(--card);
 }
@@ -28,7 +28,7 @@
   gap: 12px;
   margin-bottom: 6px;
   padding: 6px 14px;
-  border: 2px solid #b0b0b0;
+  border: 1px solid #b0b0b0;
   border-radius: 12px;
   color: var(--ink-soft);
 }
@@ -49,10 +49,9 @@
 /* One question at a time. */
 .card {
   padding: 20px 22px;
-  border: 3px solid var(--ink);
+  border: 1px solid var(--ink);
   border-radius: 18px;
   background: var(--card);
-  box-shadow: 6px 6px 0 var(--ink);
 }
 
 .card h2 { margin: 6px 0 10px; font-size: 22px; }
@@ -77,7 +76,7 @@
 .keeping {
   margin-top: 12px;
   padding: 16px 18px 20px;
-  border: 2px solid #111;
+  border: 1px solid #111;
   border-radius: 16px;
   background: var(--card);
 }
@@ -92,7 +91,7 @@
 }
 
 .kept small { color: #555; }
-.kept :global(.bezel) { width: 22px; height: 28px; margin-right: 10px; border-width: 2px; vertical-align: -8px; box-shadow: 0 0 0 1.5px #111, 2px 3px 0 1px #111; }
+.kept :global(.bezel) { width: 22px; height: 28px; margin-right: 10px; border-width: 2px; vertical-align: -8px; box-shadow: 0 0 0 1px var(--ink); }
 
 .add { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 
@@ -115,6 +114,5 @@
 }
 
 @media (max-width: 600px) {
-  .card { box-shadow: 4px 4px 0 var(--ink); }
   .likedRow { flex-wrap: wrap; }
 }

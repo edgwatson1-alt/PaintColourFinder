@@ -3,16 +3,15 @@
   position: relative;
   display: flex;
   min-width: 0;
-  border: 2px solid var(--ink);
+  border: 1px solid var(--ink);
   border-radius: 12px;
-  box-shadow: 3px 4px 0 var(--ink);
   cursor: pointer;
   transition: transform 0.16s ease, box-shadow 0.16s ease;
   print-color-adjust: exact;
 }
 
-.tile.dragging { z-index: 3; opacity: 0.95; transform: rotate(-2deg) scale(1.03); box-shadow: 6px 10px 0 var(--ink); }
-.tile:is(:hover, :focus-within) { z-index: 30; transform: translateY(-4px); box-shadow: 4px 8px 0 var(--ink); }
+.tile.dragging { z-index: 3; opacity: 0.95; transform: rotate(-2deg) scale(1.03); box-shadow: 0 4px 14px rgb(0 0 0 / 0.16); }
+.tile:is(:hover, :focus-within) { z-index: 30; transform: translateY(-4px); box-shadow: 0 4px 14px rgb(0 0 0 / 0.16); }
 
 /* An open tooltip sits in front of the neighbouring cards. */
 .tile:has(.why:hover, [aria-expanded="true"], .why button:focus-visible) { z-index: 999; }
@@ -65,7 +64,7 @@
 
 .main span {
   padding-top: 10px;
-  border-top: 2px solid var(--ink);
+  border-top: 1px solid var(--ink);
   color: var(--ink-soft);
   font-size: 11px;
   font-weight: 700;
@@ -100,7 +99,7 @@
   margin: 0 0 10px 10px;
   max-width: calc(100% - 20px);
   padding: 3px 10px;
-  border: 2px solid var(--ink);
+  border: 1px solid var(--ink);
   border-radius: 999px;
   background: var(--card);
   color: var(--ink);
@@ -108,7 +107,6 @@
   font-style: normal;
   font-weight: 600;
   white-space: nowrap;
-  box-shadow: 2px 2px 0 var(--ink);
   transition: background-color 0.12s ease;
 }
 
@@ -131,10 +129,9 @@
 }
 
 .tune, .preview {
-  border: 2px solid var(--ink);
+  border: 1px solid var(--ink);
   background: var(--card);
   color: var(--ink);
-  box-shadow: 2px 2px 0 var(--ink);
 }
 
 /* Preview and Tune: stacked top-right, clear of the colour. */
@@ -152,7 +149,7 @@
 }
 
 .tune:is(:hover, :focus-visible), .preview:is(:hover, :focus-visible) { background: var(--highlight); }
-:is(.tune, .preview):active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--ink); }
+:is(.tune, .preview):active { transform: translate(1px, 1px); }
 
 .shades {
   position: absolute;
@@ -169,7 +166,7 @@
   width: 30px;
   height: 30px;
   padding: 0;
-  border: 2px solid var(--ink);
+  border: 1px solid var(--ink);
   border-radius: 50%;
   background: var(--card);
   color: var(--ink);
@@ -197,7 +194,7 @@
   width: 28px;
   height: 28px;
   padding: 0;
-  border: 2px solid var(--ink);
+  border: 1px solid var(--ink);
   border-radius: 50%;
   background: var(--card);
   color: var(--ink);
@@ -242,15 +239,15 @@
 
 /* Phones: one row per colour, the colour as a square on the left. */
 @media (max-width: 600px) {
-  .tile { height: 76px; min-height: 76px; box-shadow: 2px 2px 0 var(--ink); }
-  .tile:is(:hover, :focus-within) { transform: none; box-shadow: 2px 2px 0 var(--ink); }
+  .tile { height: 76px; min-height: 76px; }
+  .tile:is(:hover, :focus-within) { transform: none; box-shadow: 0 4px 14px rgb(0 0 0 / 0.16); }
 
   .main {
     position: absolute;
     inset: 0 0 0 64px;
     justify-content: center;
     padding: 4px 132px 4px 12px;
-    border-left: 2px solid var(--ink);
+    border-left: 1px solid var(--ink);
     border-radius: 0 10px 10px 0;
     background: var(--card);
   }
