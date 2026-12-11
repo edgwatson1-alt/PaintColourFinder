@@ -46,6 +46,6 @@ Each is done one at a time, then committed and pushed. Ticked items are done, wi
    7. [x] **The colour bar on desktop too.** Show the full colour strip below the Rework button, as on phones.
    8. [x] **Scheme tiles on desktop: buttons behind a menu.** The buttons on top of the colours look messy; put them all behind a menu button the user opens.
    9. [x] **Clicking the page closes the colour details sidebar** on desktop, giving the page full focus.
-   10. [ ] **Pages with the fan deck start at the fan.** Scroll so the fan is in view when the page opens.
+   10. [x] **Pages with the fan deck start at the fan.** Scroll so the fan is in view when the page opens.
    11. [ ] **Find similar scrolls into view.** Show as much of the similar colours as possible.
    12. [ ] **A better phone logo.** The same drip, with the words stacked neatly beside it.

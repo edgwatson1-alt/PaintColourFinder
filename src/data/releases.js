@@ -1,6 +1,9 @@
 // The app's version history, newest first. Every change raises the version by 0.01
 // (1.99 is followed by 2.00). VERSION is shown in the footer; Settings lists the history under "What's new?".
 export const RELEASES = [
+  { version: '1.90', date: '11 Dec 2026', changes: [
+    'Pages with the fan deck open scrolled to the fan.',
+  ] },
   { version: '1.89', date: '11 Dec 2026', changes: [
     'Clicking the page behind the colour details closes them.',
   ] },

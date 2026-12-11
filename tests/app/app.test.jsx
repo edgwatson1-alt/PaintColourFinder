@@ -1727,3 +1727,15 @@ describe('closing the colour details', () => {
     expect(screen.queryByRole('dialog', { name: 'Colour inspector' })).toBeNull()
   })
 })
+
+describe('the fan comes first', () => {
+  test('showing the fan deck scrolls the page to it', async () => {
+    const scrolled = []
+    Element.prototype.scrollIntoView = function () { scrolled.push(this) }
+    const { user } = renderApp()
+    await openMore(user)
+    await user.click(screen.getByRole('button', { name: 'Fan deck' }))
+    expect(scrolled.some(el => el.querySelector('[data-key]'))).toBe(true)
+    delete Element.prototype.scrollIntoView
+  })
+})

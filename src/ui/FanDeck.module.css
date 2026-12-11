@@ -1,4 +1,4 @@
-.deck { margin-top: 8px; }
+.deck { margin-top: 8px; scroll-margin-top: 12px; } /* a little space above when scrolled to */
 
 .tools {
   display: flex;

@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { buildFanDeck, cardHolding, describeCard, RINGS, SECTORS } from '../domain/colour/fanDeck.js'
 import { cx } from './cx.js'
 import styles from './FanDeck.module.css'
@@ -26,6 +26,9 @@ export function FanDeck({ paints, currentId, onChoose, excludeIds = [], chooseLa
   const [zoom, setZoom] = useState(1)
   const svgRef = useRef(null)
   const panelRef = useRef(null)
+  const deckRef = useRef(null)
+  // When the fan appears, the page scrolls to it, so it's the first thing you see.
+  useEffect(() => { deckRef.current?.scrollIntoView?.({ block: 'start' }) }, [])
   const active = all.find(c => c.key === activeKey) || null
   const focusKey = active?.key || mine?.key || all[0]?.key
 
@@ -77,7 +80,7 @@ export function FanDeck({ paints, currentId, onChoose, excludeIds = [], chooseLa
   if (!all.length) return <p className="empty-small">No colours match these filters.</p>
 
   return (
-    <div className={styles.deck}>
+    <div className={styles.deck} ref={deckRef}>
       <div className={styles.tools}>
         {mine && <button type="button" aria-label="Zoom to my colour" onClick={() => { setZoom(z => Math.max(z, 2)); select(mine, { focus: true, reveal: true }) }}>Zoom</button>}
         <span className={styles.zoom} role="group" aria-label="Zoom">
