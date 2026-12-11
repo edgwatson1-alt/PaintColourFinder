@@ -1396,3 +1396,35 @@ describe('fan deck', () => {
     expect(container.querySelector('.picker-body .picker-grid')).toBeInTheDocument()
   })
 })
+
+describe('settings and about', () => {
+  test('reset all data warns first, then clears everything saved', async () => {
+    localStorage.setItem('pc-swatchbook', JSON.stringify({ cards: [{ id: 'farrow-ball-hague-blue', pile: null }], piles: [] }))
+    localStorage.setItem('other-site-key', 'keep me')
+    const reload = vi.fn()
+    const original = window.location
+    const { user } = renderApp({ hash: '#settings', mainId: 'farrow-ball-hague-blue' })
+    try {
+      await user.click(screen.getByRole('button', { name: 'Reset all data' }))
+      expect(screen.getByRole('alert')).toHaveTextContent('all your saved colours will be lost')
+      expect(localStorage.getItem('pc-swatchbook')).not.toBeNull()
+      await user.click(screen.getByRole('button', { name: 'Cancel' }))
+      expect(screen.queryByRole('alert')).toBeNull()
+      await user.click(screen.getByRole('button', { name: 'Reset all data' }))
+      Object.defineProperty(window, 'location', { configurable: true, value: { hash: '#settings', reload } })
+      await user.click(screen.getByRole('button', { name: 'Yes, delete everything' }))
+      expect(localStorage.getItem('pc-swatchbook')).toBeNull()
+      expect(localStorage.getItem('pc-main')).toBeNull()
+      expect(localStorage.getItem('other-site-key')).toBe('keep me')
+      expect(reload).toHaveBeenCalled()
+    } finally {
+      Object.defineProperty(window, 'location', { configurable: true, value: original })
+    }
+  })
+
+  test('about page explains the site and gives a contact email', () => {
+    renderApp({ hash: '#about' })
+    expect(screen.getByText(/non-commercial website/)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'edgwatson1@gmail.com' })).toHaveAttribute('href', 'mailto:edgwatson1@gmail.com')
+  })
+})

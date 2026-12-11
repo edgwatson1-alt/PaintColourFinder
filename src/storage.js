@@ -22,3 +22,13 @@ export const writeJSON = (key, value) => writeText(key, JSON.stringify(value))
 export function removeKeys(keys) {
   for (const key of keys) { try { localStorage.removeItem(key) } catch { /* storage blocked: nothing to remove */ } }
 }
+
+// Deletes everything this app has saved in the browser (every key starting "pc-").
+export function removeAllAppData() {
+  try {
+    const keys = []
+    for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k?.startsWith('pc-')) keys.push(k) }
+    removeKeys(keys)
+    return true
+  } catch { return false }
+}

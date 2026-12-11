@@ -5,7 +5,7 @@ import { WOOD_COLOURS } from './data/woods'
 import { nearest, labelDelta, relatedColours } from './colour/engine'
 import { buildScheme, LIGHT } from './colour/scheme'
 import { shareSchemeToWhatsApp } from './share/schemeImage'
-import { readJSON, readText, removeKeys, writeJSON, writeText } from './storage'
+import { removeAllAppData, readJSON, readText, removeKeys, writeJSON, writeText } from './storage'
 import { useDialogFocus } from './useDialogFocus'
 import { roomPreviewPrompt, claudeUrl, chatGptUrl, sharePhotoWithPrompt } from './share/roomPreview'
 import { normaliseBook, hasCard, takeCard, returnCard, restoreCard, LAYOUT_ROLES } from './collection/swatchBook'
@@ -285,6 +285,12 @@ function App() {
   // The compare tray is for this visit only; the swatch book is where colours are kept.
   const [compare, setCompare] = useState([])
   const [expert, setExpert] = useState(false)
+  const [confirmReset, setConfirmReset] = useState(false)
+  const resetAllData = () => {
+    removeAllAppData()
+    window.location.hash = ''
+    try { window.location.reload() } catch { /* not available in tests */ }
+  }
   const [primer, setPrimer] = useState(() => readText('pc-primer') !== 'done')
   const [showExplore, setShowExplore] = useState(false)
   const [toast, setToast] = useState(null) // { message, undo? }
@@ -881,11 +887,19 @@ function App() {
 
 
         {route === 'about' && (
-          <section className="longform"><p className="eyebrow">Learn</p><h1>About colour</h1><h2>What a colour is</h2><p>Hue describes position around a colour wheel. Lightness describes how pale or dark a colour appears. Chroma describes how strong or muted it is. CIELAB expresses these ideas numerically for comparison.</p><h2>Light in a room</h2><p>North-facing windows receive more diffuse cool light. South-facing windows receive longer direct sun. East and west rooms change noticeably through the day.</p><h2>Limits of this tool</h2><p>Painted colours vary with pigment, sheen, substrate and the light in the room. Hex values, camera pixels and on-screen matches are indicators only. Compare physical samples side by side.</p><p><a href="https://en.wikipedia.org/wiki/CIELAB_color_space" target="_blank" rel="noreferrer">Read about CIELAB</a></p></section>
+          <section className="longform"><p className="eyebrow">Learn</p><h1>About colour</h1><h2>What a colour is</h2><p>Hue describes position around a colour wheel. Lightness describes how pale or dark a colour appears. Chroma describes how strong or muted it is. CIELAB expresses these ideas numerically for comparison.</p><h2>Light in a room</h2><p>North-facing windows receive more diffuse cool light. South-facing windows receive longer direct sun. East and west rooms change noticeably through the day.</p><h2>Limits of this tool</h2><p>Painted colours vary with pigment, sheen, substrate and the light in the room. Hex values, camera pixels and on-screen matches are indicators only. Compare physical samples side by side.</p><p><a href="https://en.wikipedia.org/wiki/CIELAB_color_space" target="_blank" rel="noreferrer">Read about CIELAB</a></p><h2>About this site</h2><p>This is a free, non-commercial website. It was built to test what AI software development tools can do. It isn't linked to, or paid by, any paint brand.</p><p>Questions or feedback? Email <a href="mailto:edgwatson1@gmail.com">edgwatson1@gmail.com</a>.</p></section>
         )}
 
         {route === 'settings' && (
-          <section><p className="eyebrow">Settings</p><h1>Settings</h1><label className="setting"><input type="checkbox" checked={expert} onChange={() => setExpert(v => !v)} /> Expert mode</label><fieldset className="surround"><legend>Swatch surround</legend>{['White', 'Mid-grey', 'Dark'].map(s => <label key={s}><input type="radio" name="surround" /> {s}</label>)}</fieldset>          </section>
+          <section><p className="eyebrow">Settings</p><h1>Settings</h1><label className="setting"><input type="checkbox" checked={expert} onChange={() => setExpert(v => !v)} /> Expert mode</label><fieldset className="surround"><legend>Swatch surround</legend>{['White', 'Mid-grey', 'Dark'].map(s => <label key={s}><input type="radio" name="surround" /> {s}</label>)}</fieldset>
+            <section className="reset-data" aria-labelledby="reset-heading"><h2 id="reset-heading">Reset all data</h2>
+              <p>Clear everything this site has saved in this browser and start again.</p>
+              {!confirmReset
+                ? <button className="danger" onClick={() => setConfirmReset(true)}>Reset all data</button>
+                : <div className="reset-warning" role="alert"><p><strong>Warning: all your saved colours will be lost.</strong> This deletes your swatch book, every scheme in your wallet, your chosen colour and your room answers. It can't be undone.</p>
+                  <div className="reset-actions"><button className="danger" onClick={resetAllData}>Yes, delete everything</button><button onClick={() => setConfirmReset(false)}>Cancel</button></div></div>}
+            </section>
+          </section>
         )}
 
         {route === 'saved' && (

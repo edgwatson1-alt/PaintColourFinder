@@ -4848,3 +4848,49 @@ footer button {
     margin-top: 10px;
   }
 }
+
+/* Settings: reset all data */
+.reset-data {
+  margin-top: 28px;
+  padding: 18px;
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+  background: var(--card);
+  max-width: 560px;
+}
+
+.reset-data h2 { margin: 0 0 6px; font-size: 20px; }
+.reset-data > p { margin: 0 0 12px; }
+
+.reset-data button {
+  min-height: 44px;
+  padding: 8px 18px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  box-shadow: 3px 3px 0 var(--ink);
+  cursor: pointer;
+}
+
+.reset-data button.danger {
+  background: var(--tomato);
+  color: #fff;
+}
+
+.reset-warning {
+  border: 2px solid var(--tomato);
+  border-radius: 10px;
+  background: #fdebe6;
+  padding: 12px 14px;
+}
+
+.reset-warning p { margin: 0 0 12px; }
+
+.reset-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
