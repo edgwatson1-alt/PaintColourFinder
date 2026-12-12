@@ -1,6 +1,9 @@
 // The app's version history, newest first. Every change raises the version by 0.01
 // (1.99 is followed by 2.00). VERSION is shown in the footer; Settings lists the history under "What's new?".
 export const RELEASES = [
+  { version: '1.96', date: '12 Dec 2026', changes: [
+    'Tidy-up: removed old files the app no longer uses. Nothing changes on screen.',
+  ] },
   { version: '1.95', date: '12 Dec 2026', changes: [
     'New brands: Mylands, Coat, Edward Bulmer and Zoffany. If you\'ve visited before, they\'re switched on for you.',
   ] },

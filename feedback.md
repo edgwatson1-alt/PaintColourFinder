@@ -16,7 +16,7 @@ Each is done one at a time, then committed and pushed. Ticked items are done, wi
 ## Carried over from earlier requests
 
 8. [x] **Colour data: Dulux, Crown, Johnstone's, Valspar.** Done: Crown checked against Crown's own site (1 colour added); Dulux and Johnstone's cross-checked; published LRVs added for every brand except Valspar (no second UK source found). See scripts/colour-data/README.md.
-9. [ ] **Agreed design suggestions (lists 6 and 7).** Except font size increases and renaming beyond item 3. One commit per suggestion, smallest first:
+9. [x] **Agreed design suggestions (lists 6 and 7).** Except font size increases and renaming beyond item 3. One commit per suggestion, smallest first:
    1. [x] **"Settings" next to the cog on phones** (7.8). Show the word, not just the icon.
    2. [x] **Plain British copy** (6.10). No "Got it", fewer exclamation marks, plain wording in tips, toasts and buttons.
    3. [x] **The bottom bar never covers content** (7.5). On the scheme page it hides the compass; add room underneath so nothing sits behind it.
@@ -32,7 +32,7 @@ Each is done one at a time, then committed and pushed. Ticked items are done, wi
    13. [x] **Scheme tiles: tap for a short choice** (7.3). Tapping a tile offers Change colour / Lighter or darker / Keep this one. Preview and Tune stay to the right of the colour, as asked earlier.
    14. [x] **One starting question** (7.1). "What colour are you thinking of?" with a big search box and colour-family tiles; today's colour, the fan deck, filters and sort go under "More options".
    15. [x] **One room question per screen, with an obvious Skip** (7.6).
-   16. [ ] **Room photographs** (6.8). For the welcome screen and scheme previews. Needs photos with the right licence: ask where they should come from before doing this.
+   16. [x] ~~**Room photographs** (6.8).~~ Dropped: no room photographs (12 Dec 2026).
 
 ## Later replies in the same email thread (11 Dec 2026, 17:45–18:56)
 
