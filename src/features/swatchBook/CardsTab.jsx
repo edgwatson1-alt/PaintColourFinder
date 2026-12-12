@@ -185,7 +185,7 @@ export function CardsTab({ book, setBook, paintsById, notify, onOpen, onFullScre
             place={pileAt(pile)} onMove={delta => setBook(b => movePile(b, pile.id, delta))}
             onRename={name => setBook(b => renamePile(b, pile.id, name))} onDelete={() => removePile(pile)} />
           {group.length === 0
-            ? <p className={cx('empty-small', styles.dropHere)}>{pile ? 'No cards here yet. Drag a card here, or use a card’s ⋯ menu.' : 'Drop here to take the card out of its pile.'}</p>
+            ? <p className={cx('empty-small', styles.dropHere)}>{pile ? "No cards here yet. Drag a card here, or use a card's ⋯ menu." : 'Drop here to take the card out of its pile.'}</p>
             : <ul className={styles.cards}>{group.map((card, i) => {
               const paint = paintsById.get(card.id)
               return <BookCard key={card.id} paint={paint} index={i} groupSize={group.length} selecting={selecting}

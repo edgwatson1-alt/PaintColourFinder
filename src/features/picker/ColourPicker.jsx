@@ -55,7 +55,7 @@ export function ColourPicker({ title, paints, extra, excludeIds = [], currentId,
             : <div className={styles.grid}>
               {list.slice(0, paged.limit).map(p => {
                 const used = excludeIds.includes(p.id)
-                return <PickerChoice key={p.id} paint={p} used={used} title={used ? 'Already used in this scheme' : `${p.name} — ${p.brandName}`} onChoose={choose} />
+                return <PickerChoice key={p.id} paint={p} used={used} title={used ? 'Already used in this scheme' : `${p.name}, ${p.brandName}`} onChoose={choose} />
               })}
               <ShowMore total={list.length} paged={paged} />
               {!list.length && <p className="empty-small">No colours match.</p>}

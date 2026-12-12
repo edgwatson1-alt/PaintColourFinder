@@ -12,7 +12,7 @@ export function Toast({ toast, onDismiss }) {
 }
 
 export function FullScreenColour({ paint, onClose }) {
-  return <div className={styles.fullscreen} data-testid="fullscreen" style={{ background: paint.hex }} onClick={onClose}><button>{paint.name} — {paint.brandName || paint.brand}</button></div>
+  return <div className={styles.fullscreen} data-testid="fullscreen" style={{ background: paint.hex }} onClick={onClose}><button>{paint.name}, {paint.brandName || paint.brand}</button></div>
 }
 
 // Shown once you've scrolled a long way down the colours.

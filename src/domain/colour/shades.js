@@ -1,5 +1,5 @@
 // Shade stepping: from a paint, find the next lighter or darker paint that still reads as
-// "the same colour, one shade along" — like moving one card up or down a paint-shop colour strip.
+// "the same colour, one shade along", like moving one card up or down a paint-shop colour strip.
 //
 // How it works, in CIELAB (L* = lightness, a*/b* = colour):
 //  1. Only paints that are lighter (or darker) by a visible amount are candidates: at least
