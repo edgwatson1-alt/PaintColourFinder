@@ -1055,7 +1055,7 @@ describe('explore tooltips', () => {
       const button = screen.getByRole('button', { name: `About ${name}` })
       const tip = document.getElementById(button.getAttribute('aria-describedby'))
       expect(tip).toHaveAttribute('role', 'tooltip')
-      expect(tip.textContent.length).toBeGreaterThan(120)
+      expect(tip.textContent.length).toBeGreaterThan(40)
       expect(button).toHaveAccessibleDescription(tip.textContent)
     }
   })

@@ -43,7 +43,7 @@ export function describeRework(scheme, roles, orientation) {
         // Otherwise the engine's own reason, without the method intro and light note it repeats.
         || (why(r.key).reason || '').replace(`${method.name}: ${method.note} `, '').replace(/ [A-Z][a-z-]*-facing: .*$/, ''),
     })) : [],
-    light: orientation ? { label: `${orientationName(orientation)}-facing room:`, note: LIGHT[orientation].note.split('. ').slice(-1)[0] } : null,
+    light: orientation ? { label: `${orientationName(orientation)}-facing room:`, note: LIGHT[orientation].note } : null,
     locked: roles.filter(r => why(r.key).locked).map(r => r.bar),
   }
 }

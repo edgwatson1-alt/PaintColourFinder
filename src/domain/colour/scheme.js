@@ -6,14 +6,14 @@ import { orientationName } from '../room.js'
 // How daylight from each direction changes paint, and how picks compensate.
 // warm: shift on b* (positive = yellower/warmer); light: shift on L*; chroma: multiplier.
 export const LIGHT = {
-  N: { warm: 5, light: 4, chroma: 1, note: 'North light is cool and indirect all day, so colours look greyer, bluer and darker. Picks lean warmer and a little lighter to compensate; cool greys can feel cold here.' },
-  NE: { warm: 4, light: 3, chroma: 1, note: 'North-east light is cool for most of the day with brief early sun. Picks lean warmer and slightly lighter.' },
-  E: { warm: 2, light: 2, chroma: 1, note: 'East light is bright and warm in the morning, then cooler and flatter. Picks lean slightly warm so the room stays welcoming in the afternoon.' },
-  SE: { warm: 1, light: 1, chroma: 1, note: 'South-east light is generous in the morning and softens by afternoon. Only a gentle warm nudge is needed.' },
-  S: { warm: -3, light: -1, chroma: 0.88, note: 'South light is strong and warm for much of the day, which intensifies colour. Picks are slightly cooler and softer so they do not turn overpowering.' },
-  SW: { warm: -2, light: 0, chroma: 0.9, note: 'South-west light builds to strong, warm afternoon sun. Picks are a touch cooler and softer.' },
-  W: { warm: -1, light: 1, chroma: 0.94, note: 'West light is cool in the morning and golden in the evening. Picks are balanced, slightly softened for the warm evening light.' },
-  NW: { warm: 3, light: 3, chroma: 1, note: 'North-west light is cool for much of the day with some late summer warmth. Picks lean warmer and a little lighter.' },
+  N: { warm: 5, light: 4, chroma: 1, note: 'Cool, even light all day makes colours look greyer, so warmer, lighter shades work best.' },
+  NE: { warm: 4, light: 3, chroma: 1, note: 'Mostly cool light with a little early sun, so warmer, lighter shades work best.' },
+  E: { warm: 2, light: 2, chroma: 1, note: 'Bright, warm light in the morning and cooler light later, so slightly warm shades work best.' },
+  SE: { warm: 1, light: 1, chroma: 1, note: 'Plenty of morning sun that softens by the afternoon, so most colours work well.' },
+  S: { warm: -3, light: -1, chroma: 0.88, note: 'Strong, warm sun for much of the day, so slightly cooler, softer shades stop colours looking too bold.' },
+  SW: { warm: -2, light: 0, chroma: 0.9, note: 'Strong, warm afternoon sun, so slightly cooler, softer shades work best.' },
+  W: { warm: -1, light: 1, chroma: 0.94, note: 'Cool in the morning and golden in the evening, so slightly softer shades work best.' },
+  NW: { warm: 3, light: 3, chroma: 1, note: 'Mostly cool light with some warm summer evenings, so warmer, lighter shades work best.' },
 }
 
 // The colour to look for so the paint looks right in this light.
@@ -173,7 +173,7 @@ function buildAround({ main, pool, kept = [], pins = {}, unlocked = {}, roomType
   const targets = method ? wheelTargets(main, method, anchors, pull) : standardTargets(main, anchors, pull)
 
   const light = LIGHT[orientation]
-  const lightNote = light ? ` ${orientationName(orientation)}-facing: ${light.note.split('. ').slice(-1)[0].replace(/\.$/, '')}.` : ''
+  const lightNote = light ? ` ${orientationName(orientation)}-facing: ${light.note}` : ''
   const neutrals = pool.filter(p => p.isNeutral)
   for (const key of PAINT_ROLES) {
     if (roles[key] || (key === 'cabinets' && !isKitchen)) continue
