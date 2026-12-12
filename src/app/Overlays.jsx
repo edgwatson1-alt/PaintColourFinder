@@ -67,5 +67,5 @@ export function SiteFooter({ onAbout }) {
 }
 
 export function NotFound({ navigate }) {
-  return <section><h1>Page not found</h1><p>The address does not match a page in this app.</p><button className="pill" onClick={() => navigate('colour')}>Find a colour</button></section>
+  return <section><h1>Page not found</h1><p>Sorry, we can't find that page.</p><button className="pill" onClick={() => navigate('colour')}>Find a colour</button></section>
 }
