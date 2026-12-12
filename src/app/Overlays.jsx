@@ -1,20 +1,6 @@
 import { useEffect, useState } from 'react'
-import { PAINTS_BY_ID } from '../domain/paints/catalogue.js'
 import { VERSION } from '../data/releases.js'
 import styles from './Overlays.module.css'
-
-// Up to four paints to compare, for this visit only.
-export function CompareTray({ ids, onOpen, onClear }) {
-  if (!ids.length) return null
-  return (
-    <aside className={styles.tray} aria-label="Compare tray" data-keeps-panel><div><strong>Compare tray</strong><span>{ids.length} of 4</span></div>
-      <div className={styles.trayPaints}>
-        {ids.map(id => PAINTS_BY_ID.get(id)).filter(Boolean).map(p => <button key={p.id} style={{ background: p.hex }} onClick={() => onOpen(p)}>{p.name}<small>{p.brandName}</small></button>)}
-      </div>
-      <button className="text-link" onClick={onClear}>Clear</button>
-    </aside>
-  )
-}
 
 export function Toast({ toast, onDismiss }) {
   return (

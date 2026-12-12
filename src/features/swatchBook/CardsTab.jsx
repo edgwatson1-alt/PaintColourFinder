@@ -84,7 +84,7 @@ function PileHead({ pile, title, headingId, count, place, onRename, onDelete, on
 }
 
 // One paint card. While choosing cards for a layout, it's a tick box showing its place in the order.
-function BookCard({ paint, index, groupSize, selecting, chosenAt, canChoose, dragging, dragHandlers, otherPiles, inCompare, on }) {
+function BookCard({ paint, index, groupSize, selecting, chosenAt, canChoose, dragging, dragHandlers, otherPiles, on }) {
   const chosen = chosenAt >= 0
   const menu = [
     { label: 'Show full screen', onSelect: on.fullScreen },
@@ -92,7 +92,6 @@ function BookCard({ paint, index, groupSize, selecting, chosenAt, canChoose, dra
     { label: 'Shade lighter', onSelect: () => on.shade(1) },
     { label: 'Shade darker', onSelect: () => on.shade(-1) },
     { label: 'Start a scheme', onSelect: on.startScheme },
-    { label: inCompare ? 'Remove from compare' : 'Compare', onSelect: on.compare },
     { label: 'Move up', disabled: index === 0, onSelect: () => on.move(-1) },
     { label: 'Move down', disabled: index === groupSize - 1, onSelect: () => on.move(1) },
     ...otherPiles.map(p => ({ label: `Move to ${p.name}`, onSelect: () => on.moveToPile(p.id) })),
@@ -119,7 +118,7 @@ function BookCard({ paint, index, groupSize, selecting, chosenAt, canChoose, dra
 }
 
 // The Cards tab of the swatch book: the paint cards the user has taken, in piles or loose.
-export function CardsTab({ book, setBook, paintsById, compare, notify, onOpen, onFullScreen, onStartScheme, onCompare, onLayOut, onTune, onShade, onBrowse, tip }) {
+export function CardsTab({ book, setBook, paintsById, notify, onOpen, onFullScreen, onStartScheme, onLayOut, onTune, onShade, onBrowse, tip }) {
   const [selecting, setSelecting] = useState(false)
   const [chosen, setChosen] = useState([]) // paint ids, in the order chosen
   const dropOnCard = useCallback((id, overId) => setBook(b => moveCardTo(b, id, overId)), [setBook])
@@ -169,7 +168,7 @@ export function CardsTab({ book, setBook, paintsById, compare, notify, onOpen, o
   const otherPilesFor = (card) => [...book.piles.filter(p => p.id !== card.pile).map(p => ({ id: p.id, name: p.name })), ...(card.pile ? [{ id: null, name: 'loose cards' }] : [])]
   const cardActions = (paint, card) => ({
     open: () => onOpen(paint), remove: () => removeCard(paint), choose: () => toggleChosen(card.id),
-    fullScreen: () => onFullScreen(paint), tune: () => onTune(paint), shade: (dir) => onShade(paint, dir), startScheme: () => onStartScheme(paint), compare: () => onCompare(paint),
+    fullScreen: () => onFullScreen(paint), tune: () => onTune(paint), shade: (dir) => onShade(paint, dir), startScheme: () => onStartScheme(paint),
     move: (delta) => setBook(b => moveCard(b, card.id, delta)), moveToPile: (pileId) => setBook(b => setCardPile(b, card.id, pileId)),
     startDrag: () => drag.startDrag(card.id),
   })
@@ -191,7 +190,7 @@ export function CardsTab({ book, setBook, paintsById, compare, notify, onOpen, o
               const paint = paintsById.get(card.id)
               return <BookCard key={card.id} paint={paint} index={i} groupSize={group.length} selecting={selecting}
                 chosenAt={chosen.indexOf(card.id)} canChoose={chosen.length < LAYOUT_ROLES.length} dragging={drag.dragging === card.id}
-                dragHandlers={drag.cardHandlers(card.id)} otherPiles={otherPilesFor(card)} inCompare={compare.includes(paint.id)} on={cardActions(paint, card)} />
+                dragHandlers={drag.cardHandlers(card.id)} otherPiles={otherPilesFor(card)} on={cardActions(paint, card)} />
             })}</ul>}
         </section>
       })}

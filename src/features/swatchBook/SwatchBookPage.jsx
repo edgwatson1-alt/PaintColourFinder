@@ -29,8 +29,8 @@ function Tabs({ tab, setTab, counts }) {
 }
 
 // The swatch book: paint cards you've taken, and schemes you've saved. Kept in this browser.
-// actions: openInspector, setFullScreen, choosePaint, toggleCompare, layOut, openTuner, stepShade, navigate, openSaved, buildScheme.
-export function SwatchBookPage({ tab, setTab, book, saved, setSaved, activeSchemeId, compare, notify, tips, actions }) {
+// actions: openInspector, setFullScreen, choosePaint, layOut, openTuner, stepShade, navigate, openSaved, buildScheme.
+export function SwatchBookPage({ tab, setTab, book, saved, setSaved, activeSchemeId, notify, tips, actions }) {
   return (
     <section>
       <p className="eyebrow">Saved in this browser</p><h1>Swatches</h1>
@@ -39,8 +39,8 @@ export function SwatchBookPage({ tab, setTab, book, saved, setSaved, activeSchem
         <SchemesTab schemes={saved} setSchemes={setSaved} activeId={activeSchemeId} notify={notify} onOpen={actions.openSaved} onBuild={actions.buildScheme} />
       </div>}
       {tab === 'cards' && <div role="tabpanel" id="panel-cards" aria-labelledby="tab-cards">
-        <CardsTab book={book.book} setBook={book.setBook} paintsById={PAINTS_BY_ID} compare={compare} notify={notify}
-          onOpen={actions.openInspector} onFullScreen={actions.setFullScreen} onStartScheme={actions.choosePaint} onCompare={actions.toggleCompare}
+        <CardsTab book={book.book} setBook={book.setBook} paintsById={PAINTS_BY_ID} notify={notify}
+          onOpen={actions.openInspector} onFullScreen={actions.setFullScreen} onStartScheme={actions.choosePaint}
           onLayOut={actions.layOut} onTune={actions.openTuner} onShade={actions.stepShade} onBrowse={() => actions.navigate('colour')}
           tip={tips.first(['layout']) && <LayoutTip onDone={() => tips.done('layout')} />} />
       </div>}

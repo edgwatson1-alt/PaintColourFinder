@@ -1111,31 +1111,11 @@ describe('inspector', () => {
   })
 })
 
-describe('compare tray', () => {
-  test('adds paints, caps at four, and clears', async () => {
-    const { user, container } = renderApp()
-    const cards = screen.getAllByRole('button', { name: /^Details for / }).slice(0, 5)
-    for (const card of cards) {
-      await user.click(card)
-      await user.click(screen.getByRole('button', { name: 'Compare' }))
-      await user.click(screen.getByRole('button', { name: 'Close' }))
-    }
-
-    const tray = container.querySelector('[aria-label="Compare tray"]')
-    expect(tray).toHaveTextContent('4 of 4')
-
-    await user.click(within(tray).getByRole('button', { name: 'Clear' }))
-    expect(container.querySelector('[aria-label="Compare tray"]')).not.toBeInTheDocument()
-  })
-
-  test('is for this visit only: nothing is remembered after a reload', async () => {
-    const { user, container, unmount } = renderApp()
+describe('no compare feature', () => {
+  test('the colour details offer no Compare button', async () => {
+    const { user } = renderApp()
     await user.click(screen.getAllByRole('button', { name: /^Details for / })[0])
-    await user.click(screen.getByRole('button', { name: 'Compare' }))
-    expect(container.querySelector('[aria-label="Compare tray"]')).toBeInTheDocument()
-    unmount()
-    const again = renderApp()
-    expect(again.container.querySelector('[aria-label="Compare tray"]')).toBeNull()
+    expect(screen.queryByRole('button', { name: /compare/i })).not.toBeInTheDocument()
   })
 })
 

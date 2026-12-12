@@ -68,7 +68,7 @@ function Heading({ standalone, onExample }) {
 // Step 1: find a colour you like, by searching or from the fan deck.
 // standalone: the Explore page, just the fan deck and search, without the wizard's heading,
 // today's colour or the way on to step 2.
-// actions: openInspector, toggleCompare, openTuner, choosePaint, startExample, navigate.
+// actions: openInspector, openTuner, choosePaint, startExample, navigate.
 export function ColourPage({ brands, search, view, setView, main, today, book, tips, actions, standalone = false }) {
   const [filtersOpen, setFiltersOpen] = useState(false)
   // Step 1 keeps today's colour, the fan deck, filters and sort under "More options" (open if the fan is on show).

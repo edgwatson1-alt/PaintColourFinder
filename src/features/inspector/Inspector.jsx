@@ -33,15 +33,15 @@ function SimilarPaints({ paint, onOpen }) {
   )
 }
 
-// Details of one paint, in a side panel (a sheet on phones). Tune, Compare and Take card are here,
+// Details of one paint, in a side panel (a sheet on phones). Tune and Take card are here,
 // not on the colour cards.
-export function Inspector({ paint, active, taken, compared, onClose, onOpen, onTune, onShade, onFullScreen, onUse, onTake, onCompare }) {
+export function Inspector({ paint, active, taken, onClose, onOpen, onTune, onShade, onFullScreen, onUse, onTake }) {
   const ref = useRef(null)
   const swatchRef = useRef(null)
   useDialogFocus(ref, active)
   // A click on the page behind closes the panel, so the page has your full attention again.
   // Not while a tuner, picker or full-screen colour is open over it (active is false then),
-  // nor for the toast and compare tray, which belong with it (marked data-keeps-panel).
+  // nor for the toast, which belongs with it (marked data-keeps-panel).
   useEffect(() => {
     if (!active) return
     const onDown = (e) => { if (!ref.current?.contains(e.target) && !e.target.closest?.('[data-keeps-panel]')) onClose() }
@@ -66,7 +66,6 @@ export function Inspector({ paint, active, taken, compared, onClose, onOpen, onT
       <div className={styles.actions}>
         <button className="primary" onClick={() => onUse(paint)}>Use in scheme</button>
         <button className={cx('pill', 'take-card')} aria-pressed={taken} aria-label={taken ? `Put back ${paint.name}` : `Take card of ${paint.name}`} onClick={() => onTake(paint, swatchRef.current)}>{taken ? 'Put back' : 'Take card'}</button>
-        <button className="pill" aria-pressed={compared} onClick={() => onCompare(paint)}>{compared ? 'Remove from compare' : 'Compare'}</button>
         <button className="pill" onClick={() => setSimilarFor(paint.id)}>Find similar</button>
         <button className="pill" onClick={() => navigator.clipboard?.writeText(paintLabel(paint))}>Copy name</button>
       </div>

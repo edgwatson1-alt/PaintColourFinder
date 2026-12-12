@@ -27,7 +27,7 @@ import { ColourTuner } from '../features/tuner/ColourTuner.jsx'
 import { SettingsPage } from '../features/settings/SettingsPage.jsx'
 import { SwatchBookPage } from '../features/swatchBook/SwatchBookPage.jsx'
 import { WallPage } from '../features/wall/WallPage.jsx'
-import { BackToTop, CompareTray, FullScreenColour, NotFound, SiteFooter, ThumbBar, Toast } from './Overlays.jsx'
+import { BackToTop, FullScreenColour, NotFound, SiteFooter, ThumbBar, Toast } from './Overlays.jsx'
 import { InstallPrompt } from './InstallPrompt.jsx'
 import { Primer } from './Primer.jsx'
 import { ProgressSteps } from './ProgressSteps.jsx'
@@ -52,7 +52,6 @@ export default function App() {
   const isMobile = useIsMobile()
   const installNudge = useInstallNudge()
   const shadeOf = useShadeSteps(brands.browsedPaints)
-  const [compare, setCompare] = useState([]) // for this visit only; the swatch book is where colours are kept
   const [primer, setPrimer] = useState(() => readText(KEYS.primer) !== 'done')
   const [showExplore, setShowExplore] = useState(false)
   const [bookTab, setBookTab] = useState('cards')
@@ -67,7 +66,6 @@ export default function App() {
   const openInspector = (paint) => overlays.setInspector(paint)
   const openPicker = (picker) => overlays.setPicker(picker)
   const pickColour = (title, onPick) => openPicker({ title, excludeIds: [], onPick })
-  const toggleCompare = (paint) => setCompare(old => old.includes(paint.id) ? old.filter(id => id !== paint.id) : [...old, paint.id].slice(-4))
   // The colour tuner: lighter, darker, warmer, cooler, softer, stronger. By default the tuned paint opens in the inspector.
   const openTuner = (paint, options = {}) => overlays.setTuner({ paint, onPick: openInspector, ...options })
   // One shade lighter (dir 1) or darker (dir -1) along a fixed strip, so back and forward repeat; opens its details.
@@ -92,7 +90,7 @@ export default function App() {
     return <Primer navigate={navigate} onStart={finishPrimer} onExample={startExample} />
   }
 
-  const pageActions = { openInspector, toggleCompare, openTuner, choosePaint, startExample, navigate }
+  const pageActions = { openInspector, openTuner, choosePaint, startExample, navigate }
   const activeSchemeId = savedSchemes.some(s => s.id === session.activeSchemeId) ? session.activeSchemeId : ''
 
   const pages = {
@@ -107,7 +105,7 @@ export default function App() {
     about: () => <AboutPage />,
     settings: () => <SettingsPage brands={brands} />,
     saved: () => <SwatchBookPage tab={bookTab} setTab={setBookTab} book={book} saved={savedSchemes} setSaved={setSavedSchemes} activeSchemeId={activeSchemeId}
-      compare={compare} notify={notify} tips={tips}
+      notify={notify} tips={tips}
       actions={{ ...pageActions, stepShade, setFullScreen: overlays.setFullScreen, layOut, openSaved, buildScheme: () => navigate(main ? 'scheme' : 'colour') }} />,
   }
   // Only the app's own pages: an address like #toString must not find an object method.
@@ -123,11 +121,9 @@ export default function App() {
       {route !== 'browse' && <ProgressSteps route={route} navigate={navigate} hasMain={!!main} showExplore={showExplore} />}
       <main className={layout.content}>{page ? page() : <NotFound navigate={navigate} />}</main>
 
-      <CompareTray ids={compare} onOpen={openInspector} onClear={() => setCompare([])} />
       {['colour', 'browse'].includes(route) && !inspector && <BackToTop />}
       {inspector && <Inspector paint={inspector} active={!picker && !tuner && !fullScreen} taken={book.has(inspector.id)} onClose={() => overlays.setInspector(null)}
-        onOpen={openInspector} onTune={openTuner} onShade={stepShade} onFullScreen={overlays.setFullScreen} onUse={choosePaint} onTake={book.toggleCard}
-        compared={compare.includes(inspector.id)} onCompare={toggleCompare} />}
+        onOpen={openInspector} onTune={openTuner} onShade={stepShade} onFullScreen={overlays.setFullScreen} onUse={choosePaint} onTake={book.toggleCard} />}
       {picker && <ColourPicker {...picker} paints={brands.shopPaints} onClose={() => overlays.setPicker(null)} view={colourView} setView={setColourView} />}
       {tuner && <ColourTuner {...tuner} paints={brands.browsedPaints} onClose={() => overlays.setTuner(null)} />}
       {fullScreen && <FullScreenColour paint={fullScreen} onClose={() => overlays.setFullScreen(null)} />}
