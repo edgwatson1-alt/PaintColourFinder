@@ -1,4 +1,5 @@
 // Shared helpers for the app tests: render the whole app at an address, and find common parts of the page.
+import { vi } from 'vitest'
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import App from '../../src/app/App.jsx'
@@ -34,4 +35,20 @@ export const mainWall = () => schemeBar().querySelector('[aria-label$="Change, s
 export async function changeTile(user, tile) {
   await user.click(tile)
   await user.click(screen.getByRole('button', { name: 'Change colour' }))
+}
+
+// Pretend the phone can share pictures: canvases draw nothing, and navigator.share is a mock.
+// Returns the mock; each call's first argument is { files, title, text }. Call stopSharing() after.
+export function mockSharing() {
+  const ctx = new Proxy({}, { get: (t, k) => (k in t ? t[k] : k === 'measureText' ? () => ({ width: 10 }) : () => {}), set: (t, k, v) => { t[k] = v; return true } })
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(ctx)
+  vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation(cb => cb(new Blob(['png'], { type: 'image/png' })))
+  const share = vi.fn().mockResolvedValue()
+  Object.assign(navigator, { canShare: () => true, share })
+  return share
+}
+
+export function stopSharing() {
+  delete navigator.canShare
+  delete navigator.share
 }

@@ -2,7 +2,7 @@
 import { describe, test, expect, vi } from 'vitest'
 import { screen, within } from '@testing-library/react'
 import { PAINTS } from '../../src/data/paints.js'
-import { renderApp, progress, goStep, toKeeping, openMore, changeTile } from './helpers.jsx'
+import { renderApp, progress, goStep, toKeeping, openMore, changeTile, mockSharing, stopSharing } from './helpers.jsx'
 
 describe('scheme sections are all different', () => {
   const sectionsFor = (container) => [...container.querySelectorAll('[data-role]')]
@@ -370,11 +370,7 @@ describe('scheme tile menu', () => {
 
 describe('share on WhatsApp', () => {
   test('button is on the scheme page and shares a PNG of the visible sections', async () => {
-    const ctx = new Proxy({}, { get: (t, k) => (k in t ? t[k] : k === 'measureText' ? () => ({ width: 10 }) : () => {}), set: (t, k, v) => { t[k] = v; return true } })
-    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(ctx)
-    vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation(cb => cb(new Blob(['png'], { type: 'image/png' })))
-    const share = vi.fn().mockResolvedValue()
-    Object.assign(navigator, { canShare: () => true, share })
+    const share = mockSharing()
 
     const { user } = renderApp({ hash: '#scheme', mainId: 'farrow-ball-hague-blue' })
     await user.click(screen.getAllByRole('button', { name: 'Remove windows' })[0])
@@ -385,8 +381,7 @@ describe('share on WhatsApp', () => {
     expect(files[0].type).toBe('image/png')
     expect(files[0].name).toBe('paint-scheme.png')
     expect(title).toBe('My paint scheme')
-    delete navigator.canShare
-    delete navigator.share
+    stopSharing()
   })
 
   test('the scheme ends with a one-sentence summary, then Save and Share', () => {

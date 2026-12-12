@@ -107,3 +107,26 @@ describe('moving piles', () => {
     expect(movePile(book, 'c', 1)).toBe(book)
   })
 })
+
+describe('sharing from Swatches', async () => {
+  const { pileToShare, savedSchemeToShare, MAX_SHARED_COLOURS } = await import('../../src/domain/swatchBook/sharing.js')
+  const paint = (i) => ({ name: `Colour ${i}`, brandName: 'Farrow & Ball', code: `No. ${i}`, hex: '#123456' })
+
+  test('a pile shares every card, with its brand and number', () => {
+    const shared = pileToShare('Living room', [paint(1), paint(2)])
+    expect(shared.title).toBe('Living room')
+    expect(shared.subtitle).toBe('2 colours')
+    expect(shared.rows[0]).toEqual({ role: 'Farrow & Ball', name: 'Colour 1', detail: 'No. 1', hex: '#123456' })
+  })
+
+  test('a big pile shares its first cards and says so', () => {
+    const shared = pileToShare('Hall', Array.from({ length: 20 }, (_, i) => paint(i)))
+    expect(shared.rows).toHaveLength(MAX_SHARED_COLOURS)
+    expect(shared.subtitle).toBe(`The first ${MAX_SHARED_COLOURS} of 20 colours`)
+  })
+
+  test('a saved scheme shares each colour with its place in the room', () => {
+    const shared = savedSchemeToShare({ name: 'Kitchen', roomType: 'Kitchen', sections: [{ role: 'Walls 60%', name: 'Sap Green', hex: '#7c8b6a' }] })
+    expect(shared).toEqual({ title: 'Kitchen', subtitle: 'Kitchen · 1 colour', rows: [{ role: 'Walls 60%', name: 'Sap Green', detail: '', hex: '#7c8b6a' }] })
+  })
+})

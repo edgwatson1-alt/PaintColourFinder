@@ -46,6 +46,7 @@
 }
 
 .pileHead small { color: var(--ink-soft); font-size: 13px; font-weight: 400; }
+.sharePile { min-height: 32px; padding: 0; font-size: 13px; white-space: nowrap; }
 
 /* Move a pile up or down: two small square buttons after the name. */
 .pileOrder { display: flex; gap: 4px; margin-left: auto; }

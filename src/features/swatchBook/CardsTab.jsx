@@ -2,6 +2,9 @@ import { useCallback, useState } from 'react'
 import { CardMenu } from '../../ui/CardMenu.jsx'
 import { ChevronIcon, DragIcon } from '../../ui/icons.jsx'
 import { addPile, cardsInPile, deletePile, moveCard, moveCardTo, movePile, renamePile, returnCard, restoreCard, setCardPile, LAYOUT_ROLES } from '../../domain/swatchBook/swatchBook.js'
+import { pileToShare } from '../../domain/swatchBook/sharing.js'
+import { shareColourToWhatsApp } from '../../share/colourCard.js'
+import { shareSchemeToWhatsApp } from '../../share/schemeImage.js'
 import { usePressToDrag } from './usePressToDrag.js'
 import { cx } from '../../ui/cx.js'
 import shared from './book.module.css'
@@ -57,9 +60,9 @@ function PileOrder({ pile, canUp, canDown, onMove }) {
   )
 }
 
-// A pile's name (or "Loose cards"), with Rename, Delete and up/down for real piles.
-// place: { canUp, canDown } for real piles.
-function PileHead({ pile, title, headingId, count, place, onRename, onDelete, onMove }) {
+// A pile's name (or "Loose cards"), with Share on WhatsApp once it has cards, and Rename, Delete
+// and up/down for real piles. place: { canUp, canDown } for real piles.
+function PileHead({ pile, title, headingId, count, place, onRename, onDelete, onMove, onShare }) {
   const [renaming, setRenaming] = useState(null) // the name being typed
   if (pile && renaming !== null) return (
     <div className={styles.pileHead}>
@@ -72,6 +75,7 @@ function PileHead({ pile, title, headingId, count, place, onRename, onDelete, on
   return (
     <div className={styles.pileHead}>
       <h3 id={headingId}>{pile && <span className={styles.paperclip} aria-hidden="true" />}{title} <small>{cardCount(count)}</small></h3>
+      {count > 0 && <button className={cx('text-link', styles.sharePile)} onClick={onShare} aria-label={`Share ${title} on WhatsApp`}>Share on WhatsApp</button>}
       {pile && <PileOrder pile={pile} canUp={place.canUp} canDown={place.canDown} onMove={onMove} />}
       {pile && <CardMenu label={`Pile options for ${pile.name}`} items={[
         { label: 'Rename pile', onSelect: () => setRenaming(pile.name) },
@@ -87,6 +91,7 @@ function PileHead({ pile, title, headingId, count, place, onRename, onDelete, on
 function BookCard({ paint, index, groupSize, selecting, chosenAt, canChoose, dragging, dragHandlers, otherPiles, on }) {
   const chosen = chosenAt >= 0
   const menu = [
+    { label: 'Share on WhatsApp', onSelect: on.share },
     { label: 'Show full screen', onSelect: on.fullScreen },
     { label: 'Tune colour', onSelect: on.tune },
     { label: 'Shade lighter', onSelect: () => on.shade(1) },
@@ -167,7 +172,7 @@ export function CardsTab({ book, setBook, paintsById, notify, onOpen, onFullScre
   // Where a card can move to: the other piles, and loose cards if it's in a pile.
   const otherPilesFor = (card) => [...book.piles.filter(p => p.id !== card.pile).map(p => ({ id: p.id, name: p.name })), ...(card.pile ? [{ id: null, name: 'loose cards' }] : [])]
   const cardActions = (paint, card) => ({
-    open: () => onOpen(paint), remove: () => removeCard(paint), choose: () => toggleChosen(card.id),
+    open: () => onOpen(paint), remove: () => removeCard(paint), choose: () => toggleChosen(card.id), share: () => shareColourToWhatsApp(paint),
     fullScreen: () => onFullScreen(paint), tune: () => onTune(paint), shade: (dir) => onShade(paint, dir), startScheme: () => onStartScheme(paint),
     move: (delta) => setBook(b => moveCard(b, card.id, delta)), moveToPile: (pileId) => setBook(b => setCardPile(b, card.id, pileId)),
     startDrag: () => drag.startDrag(card.id),
@@ -180,10 +185,12 @@ export function CardsTab({ book, setBook, paintsById, notify, onOpen, onFullScre
         onStartLayout={() => setSelecting(true)} onFinishLayout={finishLayout} onCancelLayout={stopChoosing} onAddPile={addNewPile} />
       {groups.map(({ pile, cards: group }) => {
         const headingId = `pile-${pile?.id || 'loose'}`
+        const title = pile ? pile.name : book.piles.length ? 'Loose cards' : 'Your cards'
         return <section key={pile?.id || 'loose'} className={cx(styles.pile, drag.dragging && styles.dropTarget)} aria-labelledby={headingId} data-pile={pile?.id || ''}>
-          <PileHead pile={pile} title={pile ? pile.name : book.piles.length ? 'Loose cards' : 'Your cards'} headingId={headingId} count={group.length}
+          <PileHead pile={pile} title={title} headingId={headingId} count={group.length}
             place={pileAt(pile)} onMove={delta => setBook(b => movePile(b, pile.id, delta))}
-            onRename={name => setBook(b => renamePile(b, pile.id, name))} onDelete={() => removePile(pile)} />
+            onRename={name => setBook(b => renamePile(b, pile.id, name))} onDelete={() => removePile(pile)}
+            onShare={() => shareSchemeToWhatsApp(pileToShare(title, group.map(c => paintsById.get(c.id))))} />
           {group.length === 0
             ? <p className={cx('empty-small', styles.dropHere)}>{pile ? "No cards here yet. Drag a card here, or use a card's ⋯ menu." : 'Drop here to take the card out of its pile.'}</p>
             : <ul className={styles.cards}>{group.map((card, i) => {

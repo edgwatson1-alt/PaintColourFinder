@@ -1,6 +1,7 @@
 // Shares one colour's technical card: the values as text, with a square PNG of the colour.
 import { technicalText } from '../domain/colour/technical.js'
 import { SITE_URL } from './schemeImage.js'
+import { canvasToPng, shareToWhatsApp } from './whatsApp.js'
 
 const SIZE = 1080
 
@@ -30,7 +31,7 @@ const fileName = (paint) => `${paint.name.toLowerCase().replace(/[^a-z0-9]+/g, '
 export async function shareColourCard(paint, { doc = document, nav = navigator } = {}) {
   const text = technicalText(paint, SITE_URL)
   const canvas = drawColourSquare(doc.createElement('canvas'), paint)
-  const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'))
+  const blob = await canvasToPng(canvas)
   const file = blob && typeof File !== 'undefined' ? new File([blob], fileName(paint), { type: 'image/png' }) : null
   if (file && nav.canShare?.({ files: [file], text })) {
     try {
@@ -50,4 +51,12 @@ export async function shareColourCard(paint, { doc = document, nav = navigator }
     setTimeout(() => URL.revokeObjectURL(url), 10000)
   }
   return 'copied'
+}
+
+// Shares one colour to WhatsApp: the square picture, with its name, brand and number as the message.
+export async function shareColourToWhatsApp(paint, deps = {}) {
+  const canvas = drawColourSquare((deps.doc || document).createElement('canvas'), paint)
+  const brand = [paint.brandName || paint.brand, paint.code].filter(Boolean).join(' ')
+  const title = `${paint.name}${brand ? `, ${brand}` : ''}`
+  return shareToWhatsApp({ blob: await canvasToPng(canvas), fileName: fileName(paint), title, text: `${title}\n${SITE_URL}` }, deps)
 }

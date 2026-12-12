@@ -2,7 +2,7 @@
 import { describe, test, expect } from 'vitest'
 import { render, screen, within } from '@testing-library/react'
 import App from '../../src/app/App.jsx'
-import { HAGUE, renderApp, heading, changeTile } from './helpers.jsx'
+import { HAGUE, renderApp, heading, changeTile, mockSharing, stopSharing } from './helpers.jsx'
 
 describe('wallet (saved schemes)', () => {
   const cards = () => screen.queryAllByRole('listitem').filter(li => li.hasAttribute('data-scheme'))
@@ -128,6 +128,19 @@ describe('wallet (saved schemes)', () => {
     expect(JSON.parse(localStorage.getItem('pc-saved'))).toHaveLength(1)
     await user.click(within(screen.getByRole('status', { name: 'Message' })).getByRole('button', { name: 'Undo' }))
     expect(names()).toEqual(['My room – Hague Blue', 'My room – Hague Blue copy'])
+  })
+
+  test('a saved scheme shares on WhatsApp without opening it', async () => {
+    const share = mockSharing()
+    const { user } = renderApp({ hash: '#scheme', mainId: 'farrow-ball-hague-blue' })
+    await user.click(screen.getByRole('button', { name: 'Save scheme' }))
+    await goWallet(user)
+    await user.click(screen.getByRole('button', { name: 'Share My room – Hague Blue on WhatsApp' }))
+    expect(share).toHaveBeenCalledTimes(1)
+    expect(share.mock.calls[0][0]).toMatchObject({ title: 'My room – Hague Blue' })
+    expect(share.mock.calls[0][0].files[0].name).toBe('paint-scheme.png')
+    expect(heading('Swatches')).toBeInTheDocument()
+    stopSharing()
   })
 
   test('Settings no longer has a saved schemes section', () => {
@@ -262,5 +275,30 @@ describe('swatch book', () => {
     const dialog = screen.getByRole('dialog', { name: 'Colour inspector' })
     await user.click(within(dialog).getByRole('button', { name: 'Take card of Hague Blue' }))
     expect(within(dialog).getByRole('button', { name: 'Put back Hague Blue' })).toHaveAttribute('aria-pressed', 'true')
+  })
+
+  test('a pile and each card can be shared on WhatsApp', async () => {
+    const share = mockSharing()
+    localStorage.setItem('pc-favourites', JSON.stringify(['farrow-ball-hague-blue', 'farrow-ball-pigeon']))
+    const { user } = renderApp({ hash: '#saved' })
+    await user.click(screen.getByRole('tab', { name: /^Cards/ }))
+    await user.click(screen.getByRole('button', { name: 'Share Your cards on WhatsApp' }))
+    expect(share.mock.calls[0][0]).toMatchObject({ title: 'Your cards' })
+
+    await menu(user, 'Hague Blue', 'Share on WhatsApp')
+    expect(share.mock.calls[1][0].title).toMatch(/^Hague Blue, Farrow & Ball/)
+    expect(share.mock.calls[1][0].files[0].name).toBe('hague-blue.png')
+    stopSharing()
+  })
+
+  test('the colour details have Share on WhatsApp', async () => {
+    const share = mockSharing()
+    localStorage.setItem('pc-favourites', JSON.stringify(['farrow-ball-hague-blue']))
+    const { user } = renderApp({ hash: '#saved' })
+    await user.click(screen.getByRole('tab', { name: /^Cards/ }))
+    await user.click(screen.getByRole('button', { name: 'Details for Hague Blue, Farrow & Ball' }))
+    await user.click(within(screen.getByRole('dialog', { name: 'Colour inspector' })).getByRole('button', { name: 'Share on WhatsApp' }))
+    expect(share.mock.calls[0][0].files[0].name).toBe('hague-blue.png')
+    stopSharing()
   })
 })

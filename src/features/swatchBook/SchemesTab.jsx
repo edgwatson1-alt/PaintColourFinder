@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { copyOf, insertAfter, moveItem, renameScheme, restoreScheme } from '../../domain/scheme/savedSchemes.js'
+import { savedSchemeToShare } from '../../domain/swatchBook/sharing.js'
+import { shareSchemeToWhatsApp } from '../../share/schemeImage.js'
 import { CardMenu } from '../../ui/CardMenu.jsx'
 import { cx } from '../../ui/cx.js'
 import shared from './book.module.css'
@@ -47,7 +49,7 @@ function SchemeStrip({ sections }) {
 const isOwnControl = (target) => !!target.closest('button, input, form, [role="menu"]')
 
 // One saved scheme: its colours in a strip, its name, and what you can do with it.
-// on: { open, rename(name), duplicate, move(delta), remove }
+// on: { open, share, rename(name), duplicate, move(delta), remove }
 function SavedSchemeCard({ scheme, index, total, active, on }) {
   const [renaming, setRenaming] = useState(false)
   const sections = scheme.sections || []
@@ -64,6 +66,7 @@ function SavedSchemeCard({ scheme, index, total, active, on }) {
         <p className={styles.colours}>{sections.map(x => x.name).join(', ')}</p>
       </div>
       <div className={styles.tools}>
+        <button className={cx('text-link', styles.share)} onClick={on.share} aria-label={`Share ${scheme.name} on WhatsApp`}>Share on WhatsApp</button>
         <CardMenu label={`Options for ${scheme.name}`} items={[
           { label: 'Rename', onSelect: () => setRenaming(true) },
           { label: 'Duplicate', onSelect: on.duplicate },
@@ -92,6 +95,7 @@ export function SchemesTab({ schemes, setSchemes, activeId, notify, onOpen, onBu
   }
   const actions = (s, i) => ({
     open: () => onOpen(s),
+    share: () => shareSchemeToWhatsApp(savedSchemeToShare(s)),
     rename: (name) => setSchemes(old => renameScheme(old, s.id, name)),
     duplicate: () => duplicate(s),
     move: (delta) => setSchemes(old => moveItem(old, i, i + delta)),

@@ -3,6 +3,9 @@
 // Write changes as a visitor would notice them. A version with nothing to notice has no changes,
 // and What's new leaves it out.
 export const RELEASES = [
+  { version: '2.15', changes: [
+    'Share on WhatsApp for each pile of cards, each saved scheme and each colour.',
+  ] },
   { version: '2.14', changes: [
     'Saved schemes show all their colours side by side, so you can see the whole scheme at a glance.',
     'Tap anywhere on a saved scheme to open it.',

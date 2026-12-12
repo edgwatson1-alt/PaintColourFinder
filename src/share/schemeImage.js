@@ -1,4 +1,5 @@
 // Draws a scheme as a portrait, phone-friendly PNG and shares it.
+import { canvasToPng, shareToWhatsApp } from './whatsApp.js'
 
 const W = 1080
 const H = 1350
@@ -88,29 +89,8 @@ export function schemeText({ title, rows }) {
   return [title, ...rows.map(r => `• ${r.role}: ${r.name}${r.detail ? ` (${r.detail})` : ''}`)].join('\n')
 }
 
-export async function shareSchemeToWhatsApp(scheme, { doc = document, nav = navigator, win = window } = {}) {
-  const canvas = drawSchemeImage(doc.createElement('canvas'), scheme)
-  const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'))
-  const text = schemeText(scheme)
-
-  if (blob && typeof File !== 'undefined') {
-    const file = new File([blob], 'paint-scheme.png', { type: 'image/png' })
-    if (nav.canShare?.({ files: [file] })) {
-      try {
-        await nav.share({ files: [file], title: scheme.title, text: scheme.title })
-        return 'shared'
-      } catch (err) {
-        if (err?.name === 'AbortError') return 'cancelled'
-      }
-    }
-    // Fallback: save the image so it can be attached, then open WhatsApp with the text.
-    const url = URL.createObjectURL(blob)
-    const a = doc.createElement('a')
-    a.href = url
-    a.download = 'paint-scheme.png'
-    a.click()
-    setTimeout(() => URL.revokeObjectURL(url), 10000)
-  }
-  win.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener')
-  return 'fallback'
+export async function shareSchemeToWhatsApp(scheme, deps = {}) {
+  const canvas = drawSchemeImage((deps.doc || document).createElement('canvas'), scheme)
+  const blob = await canvasToPng(canvas)
+  return shareToWhatsApp({ blob, fileName: 'paint-scheme.png', title: scheme.title, text: schemeText(scheme) }, deps)
 }

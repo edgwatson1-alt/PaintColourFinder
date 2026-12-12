@@ -3,6 +3,7 @@ import { labelDelta, nearest } from '../../domain/colour/engine.js'
 import { CATALOGUE, lightLevel, paintLabel } from '../../domain/paints/catalogue.js'
 import { TuneIcon } from '../../ui/icons.jsx'
 import { ShadeSteps } from '../../ui/ShadeSteps.jsx'
+import { shareColourToWhatsApp } from '../../share/colourCard.js'
 import { TechnicalInfo } from './TechnicalInfo.jsx'
 import { useDialogFocus } from '../../ui/useDialogFocus.js'
 import { cx } from '../../ui/cx.js'
@@ -66,6 +67,7 @@ export function Inspector({ paint, active, taken, onClose, onOpen, onTune, onSha
       <div className={styles.actions}>
         <button className="primary" onClick={() => onUse(paint)}>Use in scheme</button>
         <button className={cx('pill', 'take-card')} aria-pressed={taken} aria-label={taken ? `Put back ${paint.name}` : `Take card of ${paint.name}`} onClick={() => onTake(paint, swatchRef.current)}>{taken ? 'Put back' : 'Take card'}</button>
+        <button className="pill" onClick={() => shareColourToWhatsApp(paint)}>Share on WhatsApp</button>
         <button className="pill" onClick={() => setSimilarFor(paint.id)}>Find similar</button>
         <button className="pill" onClick={() => navigator.clipboard?.writeText(paintLabel(paint))}>Copy name</button>
       </div>
