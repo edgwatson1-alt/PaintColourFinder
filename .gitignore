@@ -23,9 +23,7 @@ dist-ssr
 *.sln
 *.sw?
 
-# Private review notes
+# Private notes
 code-review-findings.md
+feedback.md
 
-# Test output
-playwright-report
-test-results
