@@ -227,10 +227,10 @@ test('Lick: full range of 109 colours from lick.com, each once, with a valid hex
   for (const [name, hex] of Object.entries(known)) assert.equal(lick.find(p => p.name === name).hex, hex, name)
 })
 
-test('Farrow & Ball: full range of 302 colours including the Archive', () => {
+test('Farrow & Ball: full range of 303 colours including the Archive', () => {
   const fb = PAINTS.filter(p => p.brand === 'farrow-ball')
-  assert.equal(fb.length, 302)
-  assert.equal(new Set(fb.map(p => p.name)).size, 302)
+  assert.equal(fb.length, 303)
+  assert.equal(new Set(fb.map(p => p.name)).size, 303)
   const byName = Object.fromEntries(fb.map(p => [p.name, p]))
   const known = {
     'Hague Blue': ['No. 30', '#3F4D57'],

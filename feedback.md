@@ -49,3 +49,9 @@ Each is done one at a time, then committed and pushed. Ticked items are done, wi
    10. [x] **Pages with the fan deck start at the fan.** Scroll so the fan is in view when the page opens.
    11. [x] **Find similar scrolls into view.** Show as much of the similar colours as possible.
    12. [x] **A better phone logo.** The same drip, with the words stacked neatly beside it.
+
+## Later replies in the same email thread (12 Dec 2026)
+
+11. [ ] **More replies to the feedback email.** One commit each:
+   1. [x] **Farrow & Ball paints "have gone".** Every Farrow & Ball name in every past commit is still in the data (all 302 load, and the live site has them), so nothing had been deleted; the likely cause is Farrow & Ball being unticked under Settings → Your brands, or a brand filter. Searched other sources for more names: swatcher.ie, allpaintcolours.co.uk, colors.watch and Splat. Added the one new name found (Scotch Blue).
+   2. [ ] **Remove the compare feature.**

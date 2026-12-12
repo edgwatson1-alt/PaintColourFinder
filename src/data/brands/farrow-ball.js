@@ -1,10 +1,12 @@
-// Farrow & Ball: full range including the Archive, 302 colours.
+// Farrow & Ball: full range including the Archive, 303 colours.
 // Names: farrow-ball.com product sitemap (authoritative), cross-checked against allpaintcolours.co.uk and e-paint.co.uk.
 // Hex: allpaintcolours.co.uk (matches the swatch CSS on farrow-ball.com), else e-paint.co.uk. The two agree within dE00 5 everywhere both exist.
 // Numbers: e-paint.co.uk, else the farrow-ball.com page title. Some new colours have no number.
 // Retrieved 2026-12-10. Regenerate with scripts/colour-data (see README) rather than hand-edit.
 // Cross-checked 2026-12-11 against swatcher.ie (scripts/colour-data/merge-brand.mjs):
 //   hex agreed by two sources wins; published LRV (7th column) where a source gives one.
+// Added 2026-12-12: Scotch Blue (archive colour listed on colors.watch; its number clashes with Titmouse Blue, so none is given).
+//   Every name ever in git history is still here; other sources (swatcher.ie, allpaintcolours.co.uk, Splat) had no further names.
 export const FARROW_BALL_ROWS = `
 farrow-ball|Acid Drop|No. 9908|#C1C365|yellow|warm yellow|51.4
 farrow-ball|All White|No. 2005|#F6F6F2|yellow|true neutral|92.9
@@ -238,6 +240,7 @@ farrow-ball|Sardine||#90A3A6|neutral|green grey|35.3
 farrow-ball|Savage Ground|No. 213|#D5C5A9|neutral|warm yellow|57.4
 farrow-ball|Saxon Green|No. 80|#97A781|green|green grey|35.9
 farrow-ball|Scallop|No. 311|#D9C8BA|neutral|warm yellow|59.8
+farrow-ball|Scotch Blue||#41404C|neutral|cool blue
 farrow-ball|School House White|No. 291|#E3DED0|white|warm white
 farrow-ball|Selvedge|No. 306|#7C8E96|neutral|green grey|26.5
 farrow-ball|Serge|No. 9919|#414B67|blue|cool blue|7
