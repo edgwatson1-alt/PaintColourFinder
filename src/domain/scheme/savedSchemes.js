@@ -21,9 +21,6 @@ export function moveItem(list, from, to) {
   return next
 }
 
-export const moveSchemeOnto = (schemes, id, targetId) =>
-  moveItem(schemes, schemes.findIndex(s => s.id === id), schemes.findIndex(s => s.id === targetId))
-
 // Rename a scheme. A blank name changes nothing.
 export const renameScheme = (schemes, id, name) =>
   name.trim() ? schemes.map(s => s.id === id ? { ...s, name: name.trim() } : s) : schemes

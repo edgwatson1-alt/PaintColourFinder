@@ -253,10 +253,9 @@ describe('saved schemes list', () => {
     expect(Saved.uniqueSchemeName('Hall', list)).toBe('Hall 2')
     expect(Saved.uniqueSchemeName('Study', list)).toBe('Study')
   })
-  test('moving, and moving onto another scheme', () => {
+  test('moving', () => {
     expect(ids(Saved.moveItem(list, 0, 2))).toEqual(['b', 'c', 'a'])
     expect(Saved.moveItem(list, 0, -1)).toBe(list)
-    expect(ids(Saved.moveSchemeOnto(list, 'c', 'a'))).toEqual(['c', 'a', 'b'])
   })
   test('renaming ignores blank names', () => {
     expect(Saved.renameScheme(list, 'a', '  Den ')[0].name).toBe('Den')

@@ -36,7 +36,8 @@ describe('wallet (saved schemes)', () => {
     expect(names()).toEqual(['Living room – Hague Blue'])
     expect(cards()[0]).toHaveTextContent('Living room')
     expect(within(cards()[0]).getByRole('button', { name: /^Open Living room – Hague Blue: Walls 60% Hague Blue/ })).toBeInTheDocument()
-    expect(cards()[0].querySelectorAll('.stack i')).toHaveLength(5)
+    expect(cards()[0].querySelectorAll('.strip i')).toHaveLength(7)
+    expect(within(cards()[0]).queryByRole('button', { name: /^Move / })).toBeNull()
   })
 
   test('once saved, the scheme page offers Update saved scheme and Save as new', async () => {
@@ -103,7 +104,7 @@ describe('wallet (saved schemes)', () => {
 
     await user.click(screen.getByRole('button', { name: 'Add windows back' }))
     await goWallet(user)
-    await user.click(screen.getByRole('button', { name: /^Open My room – Hague Blue/ }))
+    await user.click(within(cards()[0]).getByText(/Walnut/)) // anywhere on the card opens it
     expect(heading('Your scheme')).toBeInTheDocument()
     expect([...container.querySelectorAll('[data-role] button > strong')].map(s => s.textContent)).toEqual(savedNames)
     expect(savedNames).toContain('Walnut')
@@ -119,8 +120,7 @@ describe('wallet (saved schemes)', () => {
 
     await menu(user, 'My room – Hague Blue copy', 'Move up')
     expect(names()).toEqual(['My room – Hague Blue copy', 'My room – Hague Blue'])
-    screen.getByRole('button', { name: 'Move My room – Hague Blue copy' }).focus()
-    await user.keyboard('{ArrowDown}')
+    await menu(user, 'My room – Hague Blue copy', 'Move down')
     expect(names()).toEqual(['My room – Hague Blue', 'My room – Hague Blue copy'])
 
     await menu(user, 'My room – Hague Blue', 'Delete')
