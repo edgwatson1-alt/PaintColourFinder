@@ -1271,24 +1271,6 @@ describe('scheme compass', () => {
 describe('scheme tiles', () => {
   const roles = (container) => [...container.querySelectorAll('[data-role]')].map(t => t.dataset.role)
 
-  test('each colour has a ? tooltip naming the method that chose it', () => {
-    renderApp({ hash: '#scheme', mainId: 'farrow-ball-hague-blue' })
-    const main = screen.getByRole('button', { name: 'About how walls 60% was chosen' })
-    expect(main).toHaveTextContent('?')
-    expect(main).toHaveAccessibleDescription(/Your colour/)
-    for (const r of ['other walls 30%', 'accent 10%', 'woodwork', 'floor', 'fabrics', 'windows']) {
-      const tip = screen.getByRole('button', { name: `About how ${r} was chosen` })
-      expect(tip.getAttribute('aria-describedby')).toBeTruthy()
-      expect(document.getElementById(tip.getAttribute('aria-describedby')).textContent.length).toBeGreaterThan(10)
-    }
-  })
-
-  test('after a rework the tooltip names the method', async () => {
-    const { user } = renderApp({ hash: '#scheme', mainId: 'farrow-ball-hague-blue' })
-    await user.click(screen.getByRole('button', { name: 'Rework unlocked colours' }))
-    expect(screen.getByRole('button', { name: 'About how accent 10% was chosen' })).toHaveAccessibleDescription(/Monochromatic/)
-  })
-
   test('arrow keys move a tile and the order is saved', async () => {
     const { user, container } = renderApp({ hash: '#scheme', mainId: 'farrow-ball-hague-blue' })
     expect(roles(container).slice(0, 2)).toEqual(['main', 'secondary'])

@@ -14,7 +14,7 @@
 .tile:is(:hover, :focus-within) { z-index: 30; transform: translateY(-4px); box-shadow: 0 4px 14px rgb(0 0 0 / 0.16); }
 
 /* An open tooltip sits in front of the neighbouring cards. */
-.tile:has(.why:hover, [aria-expanded="true"], .why button:focus-visible) { z-index: 999; }
+.tile:has([aria-expanded="true"]) { z-index: 999; }
 
 /* A swapped colour: the old card slides off, the new one drops in. */
 .justDropped { animation: drop 0.45s cubic-bezier(0.3, 1.4, 0.5, 1); }
@@ -161,7 +161,7 @@
 
 .choices button:is(:hover, :focus-visible) { background: var(--highlight); }
 
-/* Drag, why and lock: little round buttons along the foot. */
+/* Drag and lock: little round buttons along the foot. */
 .tools {
   position: absolute;
   left: 10px;
@@ -189,19 +189,6 @@
 .handle { cursor: grab; touch-action: none; }
 .handle:active { cursor: grabbing; }
 .lock[aria-pressed="true"] { background: var(--accent); color: #fff; }
-.why button { font: italic 700 15px/1 Georgia, serif; }
-
-.why [role="tooltip"] {
-  top: auto;
-  bottom: calc(100% + 10px);
-  left: 0;
-  transform: none;
-  border-radius: 4px;
-  background: var(--ink);
-}
-
-/* The last cards' tooltips open leftwards so they stay on screen. */
-.tile:nth-last-child(-n+2) .why [role="tooltip"] { left: auto; right: 0; }
 
 /* The bin hangs top-left, once a colour is unlocked. */
 .bin {
@@ -280,8 +267,6 @@
   .tools { z-index: 2; top: 6px; bottom: auto; left: auto; right: 8px; }
   .tile:has(> .bin) .tools { right: 42px; }
   .tools button { width: 32px; height: 32px; }
-
-  .why [role="tooltip"] { left: auto; right: 0; width: min(280px, 80vw); }
 
   .bin { z-index: 2; top: 6px; left: auto; right: 8px; width: 32px; height: 32px; }
 

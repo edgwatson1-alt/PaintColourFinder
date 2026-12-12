@@ -1,19 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { canRemove } from '../../domain/scheme/roles.js'
 import { BinIcon, DragIcon, LockIcon, MenuIcon, TuneIcon } from '../../ui/icons.jsx'
-import { InfoTip } from '../../ui/InfoTip.jsx'
 import { cx } from '../../ui/cx.js'
 import styles from './SchemeTile.module.css'
 
 const ARROW_STEPS = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }
-
-function WhyChosen({ role, why }) {
-  return (
-    <InfoTip className={styles.why} id={`why-${role.key}`} label={`how ${role.bar.toLowerCase()} was chosen`} symbol="?">
-      {why.method ? <><strong>{why.method}.</strong> {why.reason}</> : 'Chosen to suit your main colour.'}
-    </InfoTip>
-  )
-}
 
 function LockButton({ role, locked, onToggle }) {
   return (
@@ -79,7 +70,6 @@ export function SchemeTile({ role, paint, why, dragging, oldHex, on }) {
         <button className={styles.handle} aria-label={`Move ${name}`} title="Drag to move, or use the arrow keys"
           onPointerDown={e => { e.preventDefault(); on.startDrag() }}
           onKeyDown={e => { const d = ARROW_STEPS[e.key]; if (d) { e.preventDefault(); on.moveBy(d) } }}><DragIcon /></button>
-        <WhyChosen role={role} why={why} />
         <LockButton role={role} locked={locked} onToggle={on.toggleLock} />
       </div>
       {canRemove(role, why) && <button className={styles.bin} onClick={on.remove} aria-label={`Remove ${name}`} title={`Remove ${name}`}><BinIcon /></button>}
