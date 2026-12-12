@@ -62,4 +62,4 @@ Each is done one at a time, then committed and pushed. Ticked items are done, wi
 12. [ ] **More replies to the feedback email.** One commit each:
    1. [x] **Examples start with Tetradic.** "See an example" and "Get another example" always open on the Tetradic colour-wheel method; Rework then carries on round the wheel.
    2. [x] **Remove every "developed using AI software development tools" line.** It appears in several places; take them all out.
-   3. [ ] **Review what makes it seem like an AI tool.** Code and spec review, written to a findings .md with a simple Y / N column for each finding; the file goes in .gitignore.
+   3. [x] **Review what makes it seem like an AI tool.** Code and spec review, written to a findings .md with a simple Y / N column for each finding; the file goes in .gitignore. Done: `code-review-findings.md`, 19 findings waiting for Y / N.
