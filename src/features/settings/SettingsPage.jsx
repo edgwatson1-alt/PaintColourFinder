@@ -27,6 +27,31 @@ function YourBrands({ brands }) {
   )
 }
 
+// A warning triangle, for the reset warning.
+function WarningIcon() {
+  return (
+    <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M12 2 1 21h22L12 2Z" fill="#fff" />
+      <path d="M12 9v5" stroke="#b3261e" strokeWidth="2.5" strokeLinecap="round" />
+      <circle cx="12" cy="17.5" r="1.4" fill="#b3261e" />
+    </svg>
+  )
+}
+
+// The second step of a reset: a red warning the user has to confirm.
+function ResetWarning({ onCancel }) {
+  return (
+    <div className={styles.warning} role="alert">
+      <p className={styles.warningTitle}><WarningIcon /> Warning: all your saved colours will be lost.</p>
+      <p>This deletes every card and scheme in Swatches, your chosen colour and your room answers. It can't be undone.</p>
+      <div className={styles.actions}>
+        <button className={styles.deleteAll} onClick={resetAllData}>Yes, delete everything</button>
+        <button className={styles.cancel} onClick={onCancel}>Cancel</button>
+      </div>
+    </div>
+  )
+}
+
 function ResetData() {
   const [confirming, setConfirming] = useState(false)
   return (
@@ -34,9 +59,7 @@ function ResetData() {
       <p>Clear everything this site has saved in this browser and start again.</p>
       {!confirming
         ? <button className={cx('pill', styles.danger)} onClick={() => setConfirming(true)}>Reset all data</button>
-        : <div className={styles.warning} role="alert">
-          <p><strong>Warning: all your saved colours will be lost.</strong> This deletes every card and scheme in Swatches, your chosen colour and your room answers. It can't be undone.</p>
-          <div className={styles.actions}><button className={cx('pill', styles.danger)} onClick={resetAllData}>Yes, delete everything</button><button className="text-link" onClick={() => setConfirming(false)}>Cancel</button></div></div>}
+        : <ResetWarning onCancel={() => setConfirming(false)} />}
     </section>
   )
 }
