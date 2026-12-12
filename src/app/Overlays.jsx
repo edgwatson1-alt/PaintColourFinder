@@ -32,12 +32,11 @@ export function ThumbBar({ label, onClick }) {
   return <div className={styles.thumbBar} data-testid="thumb-bar"><button onClick={onClick}>{label}</button></div>
 }
 
-// The footer's four columns. Each link opens a section of the About page.
+// The footer's three columns. Each link opens a section of the About page.
 const FOOTER_COLUMNS = [
   { title: 'About', links: [['What a colour is', 'colour'], ['Light in a room', 'light'], ['Install as an app', 'install']] },
   { title: 'Finishes', links: [['Paint finishes', 'finishes'], ['Limits of this tool', 'limits']] },
   { title: 'Privacy', text: 'Your colours and schemes stay in this browser.', links: [['Privacy', 'privacy']] },
-  { title: 'Contact', text: 'Free and not linked to any paint brand.', links: [['Questions or feedback', 'contact']] },
 ]
 
 function FooterColumn({ column, onAbout }) {

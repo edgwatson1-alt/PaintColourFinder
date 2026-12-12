@@ -3,6 +3,9 @@
 // Write changes as a visitor would notice them. A version with nothing to notice has no changes,
 // and What's new leaves it out.
 export const RELEASES = [
+  { version: '2.10', changes: [
+    'A simpler footer.',
+  ] },
   { version: '2.09', changes: [] },
   { version: '2.08', changes: [
     'Shorter, simpler explanations of colour mixes, light and paint finishes.',

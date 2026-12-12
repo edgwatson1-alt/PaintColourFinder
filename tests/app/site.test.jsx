@@ -190,11 +190,11 @@ describe('addresses', () => {
 })
 
 describe('footer', () => {
-  test('four columns, and Privacy opens the About page', async () => {
+  test('three columns, and Privacy opens the About page', async () => {
     const { user } = renderApp({ hash: '#colour' })
     const footer = screen.getByRole('navigation', { name: 'Footer' })
     const titles = within(footer).getAllByRole('heading').map(h => h.textContent)
-    expect(titles).toEqual(['About', 'Finishes', 'Privacy', 'Contact'])
+    expect(titles).toEqual(['About', 'Finishes', 'Privacy'])
 
     await user.click(within(footer).getByRole('button', { name: 'Privacy' }))
     expect(heading('About')).toBeInTheDocument()
