@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { RELEASES } from '../../data/releases.js'
+import { NOTABLE_RELEASES } from '../../data/releases.js'
 import { removeAllAppData } from '../../data/storage.js'
 import { cx } from '../../ui/cx.js'
 import chips from '../../ui/chips.module.css'
@@ -41,14 +41,14 @@ function ResetData() {
   )
 }
 
-// Every version, newest first, in a box that scrolls.
+// The versions with visible changes, newest first, in a box that scrolls.
 function WhatsNew() {
   return (
     <section className={styles.card} aria-labelledby="whats-new-heading"><h2 id="whats-new-heading">What's new?</h2>
       <div className={styles.releases} tabIndex={0} role="region" aria-label="Version history">
-        {RELEASES.map(r => (
+        {NOTABLE_RELEASES.map(r => (
           <div key={r.version}>
-            <h3>Version {r.version} <small>{r.date}</small></h3>
+            <h3>Version {r.version}</h3>
             <ul>{r.changes.map(c => <li key={c}>{c}</li>)}</ul>
           </div>
         ))}
