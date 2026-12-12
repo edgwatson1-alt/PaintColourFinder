@@ -120,7 +120,7 @@ function standardTargets(main, anchors, pull) {
   const [, a, b] = main.lab
   const some = anchors.length > 0
   return {
-    secondary: { lab: pull([mL - 8, a, b], some ? 0.2 : 0), method: 'Monochromatic', reason: 'Same hue as your main colour, one step darker, for the other walls.' },
+    secondary: { lab: pull([mL - 8, a, b], some ? 0.2 : 0), method: 'Darker shade', reason: 'A slightly darker shade of your main colour, for the other walls.' },
     accent: { lab: main.lab, method: 'Closest neighbour', reason: 'The nearest different paint to your main colour, for a quiet accent.' },
     trim: { lab: null, method: 'Lightest neutral', reason: 'The lightest neutral in the selected brands, for woodwork and ceilings.', neutral: true },
     textile: { lab: pull([mL, a * 0.55, b * 0.55], some ? 0.35 : 0), method: 'Softened main', reason: 'A softer, less saturated version of your main colour for fabrics.' },

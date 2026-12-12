@@ -166,7 +166,7 @@ test('relatedColours gives each relationship its own targets', () => {
   assert.ok(new Set(result.map(r => r.paints.map(p => p.id).join())).size >= 4, 'sections should differ')
   // Complementary picks should sit far round the hue wheel from the main paint.
   const mainHue = labToLch(main.lab)[2]
-  const comp = result.find(r => r.name === 'Complementary').paints[0]
+  const comp = result.find(r => r.key === 'complementary').paints[0]
   const diff = Math.abs(((labToLch(comp.lab)[2] - mainHue + 540) % 360) - 180) // hue distance, 0-180
   assert.ok(diff > 90, `complementary hue should be far round the wheel: ${labToLch(comp.lab)[2]} vs main ${mainHue}`)
 })

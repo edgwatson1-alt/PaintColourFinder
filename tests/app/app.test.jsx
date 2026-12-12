@@ -187,7 +187,7 @@ describe('full journey', () => {
 
     await user.click(screen.getAllByRole('button', { name: 'Explore more colours' })[0])
     expect(heading('Explore more colours')).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'Monochromatic' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Shades of your colour' })).toBeInTheDocument()
     expect(location.hash).toBe('#explore')
   })
 
@@ -916,19 +916,20 @@ describe('room type and kitchen cabinets', () => {
 describe('rework around what you are keeping', () => {
   const paintNames = (container) => [...container.querySelectorAll('[data-role] button > strong')].map(s => s.textContent)
 
-  test('each rework uses the next colour-wheel method, and undo restores the scheme', async () => {
+  test('each rework tries the next mix of colours, and undo restores the scheme', async () => {
     const { user, container } = renderApp({ hash: '#scheme', mainId: 'farrow-ball-hague-blue' })
     const before = paintNames(container)
+    const reworkNote = () => screen.getAllByRole('note').find(n => /Based on Hague Blue/.test(n.textContent))
     const seen = []
     for (let i = 0; i < 3; i++) {
-      await user.click(screen.getByRole('button', { name: i ? `Try the next method (${i + 1} of 6)` : 'Rework unlocked colours' }))
-      seen.push(screen.getAllByRole('note').find(n => /Method \d of 6/.test(n.textContent)).querySelector('strong').textContent)
+      await user.click(screen.getByRole('button', { name: i ? 'Try another mix' : 'Rework unlocked colours' }))
+      seen.push(reworkNote().querySelector('strong').textContent)
       expect(paintNames(container)[0]).toBe('Hague Blue')
     }
-    expect(seen).toEqual(['Method 1 of 6: Monochromatic.', 'Method 2 of 6: Analogous.', 'Method 3 of 6: Complementary.'])
-    const note = screen.getAllByRole('note').find(n => /Method 3 of 6/.test(n.textContent))
+    expect(seen).toEqual(['Shades of your colour.', 'Neighbouring colours.', 'Opposite colours.'])
+    const note = reworkNote()
     expect(note).toHaveTextContent(/Other walls 30%:/)
-    expect(note).toHaveTextContent(/Locked, so unchanged|Nothing is locked/)
+    expect(note).toHaveTextContent(/Kept as they are|Nothing is locked/)
     await user.click(screen.getByRole('button', { name: 'Undo rework' }))
     expect(paintNames(container)).toEqual(before)
   })
@@ -938,7 +939,7 @@ describe('rework around what you are keeping', () => {
     const before = paintNames(container)
     await user.click(screen.getByRole('button', { name: 'Lock other walls 30%' }))
     expect(screen.getByRole('button', { name: 'Unlock other walls 30%' })).toHaveAttribute('aria-pressed', 'true')
-    for (let i = 0; i < 3; i++) await user.click(screen.getByRole('button', { name: /Rework unlocked colours|Try the next method/ }))
+    for (let i = 0; i < 3; i++) await user.click(screen.getByRole('button', { name: /Rework unlocked colours|Try another mix/ }))
     const after = paintNames(container)
     expect(after[1]).toBe(before[1])
     expect(after.slice(2, 4)).not.toEqual(before.slice(2, 4))
@@ -1031,7 +1032,7 @@ describe('rework around what you are keeping', () => {
     expect(after[2]).not.toBe(before[2])           // accent now echoes the terracotta sofa
     expect(after.slice(1, 4)).not.toEqual(before.slice(1, 4))
     expect(new Set([...container.querySelectorAll('[data-role]')].map(t => t.style.background)).size).toBe(7)
-    expect(screen.getAllByRole('note').find(n => /Method \d of 6/.test(n.textContent))).toHaveTextContent('Sofa (Terracotta Dream (Dulux))')
+    expect(screen.getAllByRole('note').find(n => /Based on/.test(n.textContent))).toHaveTextContent('Sofa (Terracotta Dream (Dulux))')
 
     await user.click(screen.getByRole('button', { name: 'Undo rework' }))
     expect(paintNames(container)).toEqual(before)
@@ -1050,7 +1051,7 @@ describe('rework around what you are keeping', () => {
 describe('explore tooltips', () => {
   test('each relationship title has an info tooltip explaining it', () => {
     renderApp({ hash: '#explore', mainId: 'farrow-ball-hague-blue' })
-    for (const name of ['Monochromatic', 'Analogous', 'Complementary', 'Split-complementary', 'Triadic', 'Tetradic']) {
+    for (const name of ['Shades of your colour', 'Neighbouring colours', 'Opposite colours', 'Softer opposites', 'Three-way mix', 'Bold mix']) {
       const button = screen.getByRole('button', { name: `About ${name}` })
       const tip = document.getElementById(button.getAttribute('aria-describedby'))
       expect(tip).toHaveAttribute('role', 'tooltip')
@@ -1061,7 +1062,7 @@ describe('explore tooltips', () => {
 
   test('tapping toggles the tooltip open', async () => {
     const { user } = renderApp({ hash: '#explore', mainId: 'farrow-ball-hague-blue' })
-    const button = screen.getByRole('button', { name: 'About Complementary' })
+    const button = screen.getByRole('button', { name: 'About Opposite colours' })
     await user.click(button)
     expect(button).toHaveAttribute('aria-expanded', 'true')
     await user.click(button)

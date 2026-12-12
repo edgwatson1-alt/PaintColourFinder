@@ -128,13 +128,13 @@ describe('scheme session', () => {
     expect(s).toMatchObject({ mainId: paint.id, example: false, activeSchemeId: '' })
   })
 
-  test('examples start on the Tetradic method, and another example goes back to it', () => {
-    const method = (s) => RELATIONSHIPS[(Session.activeReworkStep(s) - 1) % RELATIONSHIPS.length].name
+  test('examples start on the tetradic method, and another example goes back to it', () => {
+    const method = (s) => RELATIONSHIPS[(Session.activeReworkStep(s) - 1) % RELATIONSHIPS.length].key
     const first = Session.startExample(start)
-    expect(method(first)).toBe('Tetradic')
+    expect(method(first)).toBe('tetradic')
     const reworked = Session.rework(first)
-    expect(method(reworked)).toBe('Monochromatic')
-    expect(method(Session.anotherExample(reworked, paint, 'S'))).toBe('Tetradic')
+    expect(method(reworked)).toBe('monochromatic')
+    expect(method(Session.anotherExample(reworked, paint, 'S'))).toBe('tetradic')
   })
 
   test('swaps only apply to the main colour they were made on', () => {
@@ -206,15 +206,16 @@ describe('scheme session', () => {
 
 describe('rework explanations', () => {
   test('wheel steps in words', () => {
-    expect(wheelStep({ dh: 30 }, 'X')).toBe('30° clockwise round the colour wheel from X')
-    expect(wheelStep({ dh: -30, dL: 12 }, 'X')).toBe('30° anticlockwise round the colour wheel from X, lighter')
-    expect(wheelStep({ dh: 180 }, 'X')).toBe('the opposite hue to X')
-    expect(wheelStep({ dh: 0, dL: -12 }, 'X')).toBe('the same hue as X, darker')
+    expect(wheelStep({ dh: 30 }, 'X')).toBe('a neighbour of X')
+    expect(wheelStep({ dh: -30, dL: 12 }, 'X')).toBe('a neighbour of X, a little lighter')
+    expect(wheelStep({ dh: 120 }, 'X')).toBe('a contrast to X')
+    expect(wheelStep({ dh: 180 }, 'X')).toBe('the opposite of X')
+    expect(wheelStep({ dh: 0, dL: -12 }, 'X')).toBe('a darker shade of X')
   })
 
   test('how each role was chosen', () => {
-    const analogous = RELATIONSHIPS.find(r => r.name === 'Analogous')
-    expect(reworkHow('secondary', analogous, 'X')).toBe('Closest paint to 30° anticlockwise round the colour wheel from X.')
+    const analogous = RELATIONSHIPS.find(r => r.key === 'analogous')
+    expect(reworkHow('secondary', analogous, 'X')).toBe('A neighbour of X.')
     expect(reworkHow('main', analogous, 'X')).toBe('')
   })
 
@@ -223,9 +224,7 @@ describe('rework explanations', () => {
     const scheme = { ...built.roles, why: built.why, method: built.method, anchors: built.anchors }
     const roles = SCHEME_ROLES.filter(r => ['main', 'secondary', 'accent', 'floor'].includes(r.key))
     const about = describeRework(scheme, roles, 'N')
-    expect(about.method.name).toBe('Analogous')
-    expect(about.methodNumber).toBe(2)
-    expect(about.nextMethodNumber).toBe(3)
+    expect(about.method.key).toBe('analogous')
     expect(about.changes.map(c => c.key)).toEqual(['secondary', 'accent'])
     expect(about.locked).toEqual(['Walls 60%'])
     expect(about.light.label).toBe('North-facing room:')

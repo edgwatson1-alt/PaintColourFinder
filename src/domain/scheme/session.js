@@ -94,8 +94,8 @@ export function layOut(s, paints, layoutRoles) {
 
 // --- Examples ---
 
-// Examples always start with the Tetradic colour-wheel method; Rework then carries on round the wheel.
-export const EXAMPLE_REWORK_STEP = RELATIONSHIPS.findIndex(r => r.name === 'Tetradic') + 1
+// Examples always start with the tetradic colour-wheel method ("Bold mix"); Rework then carries on round the wheel.
+export const EXAMPLE_REWORK_STEP = RELATIONSHIPS.findIndex(r => r.key === 'tetradic') + 1
 const tetradic = (mainId) => ({ reworkFor: mainId, reworkStep: EXAMPLE_REWORK_STEP })
 
 export const startExample = (s) => ({
@@ -103,7 +103,7 @@ export const startExample = (s) => ({
   activeSchemeId: '', example: true, exampleSameBrand: true, mainId: EXAMPLE_MAIN_ID, orientation: 'N',
 })
 
-// Another example: a new main colour (if there is one to pick) and a new window direction, back on Tetradic.
+// Another example: a new main colour (if there is one to pick) and a new window direction, back on tetradic.
 export const anotherExample = (s, paint, orientation) => {
   const mainId = paint ? paint.id : s.mainId
   return { ...s, ...tetradic(mainId), example: true, mainId, orientation }

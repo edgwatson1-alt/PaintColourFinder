@@ -15,8 +15,8 @@ export function ExplorePage({ main, paints, example, book, actions }) {
       <p className="eyebrow">Step 4</p><h1>Explore more colours</h1>
       <h2>Colour wheel</h2>
       <div className={styles.relationships}>{relatedColours(paints, main).map(rel =>
-        <section className={styles.section} key={rel.name}>
-          <div className={styles.head}><h3>{rel.name}</h3><InfoTip id={`tip-${rel.name.toLowerCase()}`} label={rel.name}>{rel.detail}</InfoTip></div>
+        <section className={styles.section} key={rel.key}>
+          <div className={styles.head}><h3>{rel.name}</h3><InfoTip id={`tip-${rel.key}`} label={rel.name}>{rel.detail}</InfoTip></div>
           <p>{rel.note}</p>
           <div className={styles.strip}>{rel.paints.map(p =>
             <Swatch key={p.id} paint={p} size="small" taken={book.has(p.id)} onOpen={actions.openInspector} />)}
