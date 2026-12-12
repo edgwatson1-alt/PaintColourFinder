@@ -1,6 +1,9 @@
 // The app's version history, newest first. Every change raises the version by 0.01
 // (1.99 is followed by 2.00). VERSION is shown in the footer; Settings lists the history under "What's new?".
 export const RELEASES = [
+  { version: '2.00', date: '12 Dec 2026', changes: [
+    'Small fixes behind the scenes.',
+  ] },
   { version: '1.99', date: '12 Dec 2026', changes: [
     'Behind the scenes: a review of the site\'s wording and code, ready for decisions.',
   ] },
