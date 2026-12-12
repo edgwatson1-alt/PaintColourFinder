@@ -4,7 +4,7 @@ Choose a paint colour you like, answer three questions about the room, and get a
 from UK paint ranges (Dulux, Crown, Johnstone's, Valspar, Farrow & Ball, Little Greene, Lick).
 Live at https://edwardwatson.com/PaintColourFinder/.
 
-A free, non-commercial site, built to explore working with AI software development tools.
+A free, non-commercial site.
 
 ## Running it
 

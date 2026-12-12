@@ -80,9 +80,7 @@ export function drawSchemeImage(canvas, { title, subtitle, rows }) {
 
   ctx.fillStyle = '#555555'
   ctx.font = `400 26px ${font}`
-  ctx.fillText(fitText(ctx, `${SITE_URL} · screen colours are indicative`, W - 120), 60, H - 80)
-  ctx.font = `400 22px ${font}`
-  ctx.fillText(fitText(ctx, 'This website was developed using AI software development tools.', W - 120), 60, H - 44)
+  ctx.fillText(fitText(ctx, `${SITE_URL} · screen colours are indicative`, W - 120), 60, H - 60)
   return canvas
 }
 

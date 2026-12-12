@@ -1,6 +1,9 @@
 // The app's version history, newest first. Every change raises the version by 0.01
 // (1.99 is followed by 2.00). VERSION is shown in the footer; Settings lists the history under "What's new?".
 export const RELEASES = [
+  { version: '1.98', date: '12 Dec 2026', changes: [
+    'Removed the note about AI development tools from the footer, About page and shared scheme image.',
+  ] },
   { version: '1.97', date: '12 Dec 2026', changes: [
     'Examples always start with the Tetradic colour-wheel method. Rework then tries the others in turn.',
   ] },

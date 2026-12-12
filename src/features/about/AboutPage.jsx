@@ -34,7 +34,7 @@ export function AboutPage() {
       <h2 id="privacy">Privacy</h2>
       <p>There are no accounts, adverts or tracking. Your colours, swatches and schemes are saved only in this browser, on this device. Settings has a button that deletes all of it.</p>
       <h2 id="contact">About this site</h2>
-      <p>This is a free, non-commercial website. It was built to test what AI software development tools can do. It isn't linked to, or paid by, any paint brand.</p>
+      <p>This is a free, non-commercial website. It isn't linked to, or paid by, any paint brand.</p>
       <p>Questions or feedback? Email <a href="mailto:edgwatson1@gmail.com">edgwatson1@gmail.com</a>.</p>
     </section>
   )
