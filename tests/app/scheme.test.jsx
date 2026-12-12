@@ -165,7 +165,7 @@ describe('rework around what you are keeping', () => {
       seen.push(reworkNote().querySelector('strong').textContent)
       expect(paintNames(container)[0]).toBe('Hague Blue')
     }
-    expect(seen).toEqual(['Shades of your colour.', 'Neighbouring colours.', 'Opposite colours.'])
+    expect(seen).toEqual(['Bold mix.', 'Shades of your colour.', 'Neighbouring colours.'])
     const note = reworkNote()
     expect(note).toHaveTextContent(/Other walls 30%:/)
     expect(note).toHaveTextContent(/Kept as they are|Nothing is locked/)

@@ -128,6 +128,10 @@ describe('scheme session', () => {
     expect(s).toMatchObject({ mainId: paint.id, example: false, activeSchemeId: '' })
   })
 
+  test('reworks start with the Bold mix (tetradic)', () => {
+    expect(RELATIONSHIPS[0].key).toBe('tetradic')
+  })
+
   test('examples start on the tetradic method, and another example goes back to it', () => {
     const method = (s) => RELATIONSHIPS[(Session.activeReworkStep(s) - 1) % RELATIONSHIPS.length].key
     const first = Session.startExample(start)
@@ -220,7 +224,7 @@ describe('rework explanations', () => {
   })
 
   test('describes a reworked scheme: method, changed and locked roles, and the light', () => {
-    const built = buildScheme({ main: hague, pool: farrow, reworkStep: 2, orientation: 'N' })
+    const built = buildScheme({ main: hague, pool: farrow, reworkStep: 3, orientation: 'N' })
     const scheme = { ...built.roles, why: built.why, method: built.method, anchors: built.anchors }
     const roles = SCHEME_ROLES.filter(r => ['main', 'secondary', 'accent', 'floor'].includes(r.key))
     const about = describeRework(scheme, roles, 'N')

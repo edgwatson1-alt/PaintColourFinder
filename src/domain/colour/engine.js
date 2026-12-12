@@ -77,15 +77,15 @@ export function labelDelta(d) {
 }
 
 // Colour-wheel relationships in CIELCh. key is the colour-theory name (used in code); name and note
-// are what visitors see. Each entry gives target colours
+// are what visitors see. The Bold mix comes first: it's where a rework starts. Each entry gives target colours
 // relative to the main paint: hue offsets in degrees and lightness offsets.
 export const RELATIONSHIPS = [
+  { key: 'tetradic', name: 'Bold mix', note: 'Two pairs of opposite colours, for a rich, lively room.', detail: 'Four colours in two opposite pairs. The richest mix: let one colour lead and keep the others small. Works best with muted or deep colours.', targets: [{ dh: 90 }, { dh: 180 }, { dh: 270 }] },
   { key: 'monochromatic', name: 'Shades of your colour', note: 'Your colour, lighter and darker.', detail: 'One colour in lighter and darker shades. Calm and easy to live with, and good for painting the walls, woodwork and ceiling all in one colour.', targets: [{ dh: 0, dL: 12 }, { dh: 0, dL: -12 }, { dh: 0, dL: 24 }] },
   { key: 'analogous', name: 'Neighbouring colours', note: 'Colours that sit next to yours on the colour wheel.', detail: 'Colours that sit side by side, like blue, blue-green and green. Relaxed and natural, so they suit living rooms and bedrooms.', targets: [{ dh: -30 }, { dh: 30 }, { dh: 60 }] },
   { key: 'complementary', name: 'Opposite colours', note: 'The colour across the wheel from yours, for contrast.', detail: 'Colours opposite each other, like blue and orange. Use one on the walls and save the other for small touches, like a door or cushions.', targets: [{ dh: 180 }, { dh: 180, dL: 12 }, { dh: 180, dL: -12 }] },
   { key: 'split-complementary', name: 'Softer opposites', note: 'The colours either side of your opposite, for a gentler contrast.', detail: 'Like opposite colours, but gentler, so the room feels lively without clashing.', targets: [{ dh: 150 }, { dh: 210 }, { dh: 180, dL: 15 }] },
   { key: 'triadic', name: 'Three-way mix', note: 'Three colours spread evenly round the wheel.', detail: 'Three colours spaced out round the wheel. Cheerful, so it suits kitchens and playrooms. Let one colour lead.', targets: [{ dh: 120 }, { dh: 240 }, { dh: 120, dL: 15 }] },
-  { key: 'tetradic', name: 'Bold mix', note: 'Two pairs of opposite colours, for a rich, lively room.', detail: 'Four colours in two opposite pairs. The richest mix: let one colour lead and keep the others small. Works best with muted or deep colours.', targets: [{ dh: 90 }, { dh: 180 }, { dh: 270 }] },
 ]
 
 // The colour a relationship target points at from a main colour (in LCh): turned dh degrees round the
