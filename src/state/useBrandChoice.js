@@ -1,14 +1,26 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo } from 'react'
 import { BRANDS } from '../data/paints.js'
 import { KEYS } from '../data/storage.js'
 import { ALL_BRAND_IDS, CATALOGUE, inBrands } from '../domain/paints/catalogue.js'
-import { browsedBrandIds, chosenBrandIds, shopBrandIds, toggleId } from '../domain/paints/brands.js'
+import { browsedBrandIds, chosenBrandIds, filterWithNewBrands, shopBrandIds, toggleId, withNewBrands } from '../domain/paints/brands.js'
 import { usePersistentState } from './usePersistentState.js'
+
+// The brands on the site before it remembered which brands a visitor had seen (version 1.95).
+const FIRST_BRAND_IDS = ['dulux', 'crown', 'johnstones', 'valspar', 'farrow-ball', 'little-greene', 'lick']
 
 // Which brands are shown: "Your brands" from Settings, and the brand filters that choose within them.
 export function useBrandChoice() {
   const [myBrands, setMyBrands] = usePersistentState(KEYS.myBrands, ALL_BRAND_IDS)
   const [filter, setFilter] = usePersistentState(KEYS.brandFilter, ALL_BRAND_IDS)
+  const [seen, setSeen] = usePersistentState(KEYS.seenBrands, FIRST_BRAND_IDS)
+
+  // Switch on brands added since the last visit (see withNewBrands).
+  useEffect(() => {
+    if (ALL_BRAND_IDS.every(id => seen.includes(id))) return
+    setMyBrands(old => withNewBrands(old, seen, ALL_BRAND_IDS))
+    setFilter(old => filterWithNewBrands(old, seen, ALL_BRAND_IDS))
+    setSeen(ALL_BRAND_IDS)
+  }, [seen, setMyBrands, setFilter, setSeen])
 
   // Lists are rebuilt from string keys, so they keep the same identity between renders and memos hold.
   const shopKey = shopBrandIds(ALL_BRAND_IDS, myBrands).join('|')

@@ -1,0 +1,143 @@
+Acanthus Leaf No.12|#EAEAE1
+Alderman No.60|#D0C9BC
+Amber Grey No.156|#938B7D
+Archway House No.106|#8F8F8F
+Artichoke BH.13|#93907C
+Artillery Ground No.164|#57544F
+Arts Club No.281|#924646
+Beata White BH.01|#E5E2DB
+Beaufort Gardens No.212|#C2CECA
+Beauvais No.195|#BEC1AF
+Bedford Square No.229|#9ABAC9
+Beehive Place No.140|#E4C685
+Belgravia No.6|#E0E0D9
+Birdcage Walk No.117|#968C84
+Blackout No.41|#494A4D
+Blomster JB.01|#AA564C
+Bloomsbury No.267|#AD8F8F
+Blueprint No.50|#40475A
+Boathouse No.33|#7B9AB5
+Boiled Dill BH.22|#CCC290
+Bond Street No.219|#475057
+Bone BH.04|#F3EEDC
+Bridge Blue No.222|#9DB8BD
+Brompton Road No.205|#5C6758
+Burlington Arcade No.216|#668486
+Butter BH.21|#F2E4C1
+Caca d'Oie BH.15|#6A6544
+Cadogan Stone No.59|#DCD5C9
+Cavendish Cream No.120|#E9DCBB
+Chalk BH.02|#D9D0C3
+Chalk Farm No.53|#E2DDD2
+Chambers Gate No.85|#BFBCB4
+Charterhouse No.4|#EEEEE7
+Chester Square No.199|#B6B394
+Chiswick No.100|#CCCEC6
+Cigar BH.20|#805740
+Circle Line No.45|#F6BE54
+Clerkenwell No.21|#E1D6CA
+Colosseum No.66|#D5CEC2
+Cooper's Earth JB.05|#AA958E
+Copper Green No.36|#C6D4CA
+Coral Orange No.277|#CE7458
+Cornhill No.128|#DFCB98
+Cornice No.65|#CEC8BF
+Cotton Street No.3|#ECECE8
+Covent Garden Floral No.270|#B06F72
+Crace No.16|#AFABAA
+Cragside JB.10|#4B4B43
+Crayfish Party BH.19|#9F5039
+Damp Leaf BH.14|#5A745E
+Downing Street No.10|#3D3D3C
+Drury Lane No.115|#858789
+Duke's House No.44|#463D46
+Dulwich Red|#8D4944
+Early Lavender No.260|#D4CED3
+Eaton Square No.232|#658D9B
+Egerton Place No.297|#B3978A
+Egyptian Grey No.154|#AEA391
+Elgin No.20|#DFDFDC
+Empire Grey No.171|#AAA095
+Empire Violet No.80|#4C4652
+Enamel Blue No.78|#67A7C1
+Equinox JB.08|#686B74
+FTT-001 - Rich Gold|#B79D5D
+FTT-002 - Pale Gold|#B4A46A
+FTT-003 - Pale Bronze|#AF865E
+FTT-004 - Silver|#B6BAB8
+FTT-005 - French Rose|#E99FA0
+FTT-006 - Shocking Pink|#C45D79
+FTT-007 - Magenta|#945A79
+FTT-008 - Mid Chrome|#F6AF3A
+FTT-009 - Bright Red|#C75352
+FTT-010 - Vermillion|#D36748
+FTT-011 - CSO Green|#4F9565
+FTT-012 - Deep Green|#397F6F
+FTT-013 - Dark Green|#445C5B
+FTT-014 - Iron Grey|#676A69
+FTT-015 - Raw Umber|#605D59
+FTT-016 - Wedgwood|#7CABD2
+FTT-017 - Midnight|#007B9F
+FTT-018 - Ultramarine Blue|#0026FF
+FTT-019 - Ultra Violet|#70679D
+FTT-020 - Fluorite Violet|#695779
+Fitzrovia No.26|#E2DAD3
+Flanders Grey No.110|#CDC7B5
+Floral Street No.147|#F2E5B7
+Floris No.27|#EDDADF
+Forest BH.16|#39533F
+Freegrove Mustard|#B78E52
+French Green No.187|#C6CB9B
+Frieze No.84|#D6D3CE
+Gentleman's Pink No.221|#F3D6C9
+Glass BH.09|#CAD8D1
+Golden Square No.131|#F1C476
+Grail JB.02|#BEC0C2
+Gravel Lane No.169|#C1B9B0
+Grays Inn No.167|#C5BDB0
+Greenstone No.190|#AFAE96
+Greenwich Time No.8|#E6EAEB
+Grey Ochre No.152|#C1BFB7
+Grosvenor Square No.109|#CFCCC0
+Grouse No.75|#C8BCB1
+Haar JB.09|#746A6E
+Hawksmoor No.112|#B9C6C9
+Haymarket No.47|#DBB55D
+Henna BH.18|#915345
+Holbein Chamber No.7|#F0ECE8
+Holland Park No.5|#EDE9E2
+Honest John No.58|#DED5C8
+Hoxton Grey No.72|#D3C6B8
+Huguenot No.49|#703E43
+Hurlingham No.181|#D1D3B5
+Indian Lake No.288|#AA5650
+Ionic No.87|#B5AEA4
+Islington No.23|#CACDCD
+John's Pantry BH.24|#C69252
+Kensington Rose No.22|#F2E6DD
+Lamb's Ear BH.06|#C6C8B9
+Lambeth Walk No.210|#BBCBD6
+Lavender Garden No.30|#B0A7AE
+Leadenhall No.118|#737575
+Lemon Salts No.43|#ECE7D2
+Limehouse No.31|#ECE7D8
+Limestone No.55|#D9D5CF
+Lock Keeper No.18|#79716E
+Lolly Pop No.275|#E27D60
+London Brick BH.07|#A8947B
+London Brown No.287|#534845
+London Plane No.200|#BBAD8A
+Long Acre No.102|#909FA1
+Lots Road No.24|#F4EBD9
+Ludgate Circus No.89|#C4C1BB
+Mad About The Bathroom|#515854
+Marble Arch No.82|#E1D5CD
+Maritime No.236|#5D6F7B
+Market Green No.38|#404E51
+Maugham White No.2|#ECEBE6
+Mayfair Dark No.218|#586677
+Messel No.39|#646052
+Mews Blue No.98|#CDD3D2
+Mid Wedgwood No.113|#B1B6BA
+Millbank No.254|#938377
+Mint Street No.95|#CFD0C4

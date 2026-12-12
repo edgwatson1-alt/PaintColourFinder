@@ -71,6 +71,24 @@ node scripts/colour-data/build-lg.mjs <dir with card-*.html> apc-lg.html ep-lg.h
 
 Last run: 370 colours. 323 are on two or three sources; 47 Archive colours are only on the Brewers card. 3 hex disagreements were settled by e-paint.
 
+## Mylands, Coat, Edward Bulmer and Zoffany (`build-apc-brand.mjs`)
+
+Added 2026-12-12 as the four best-known UK brands the site was missing. Each is built from one saved allpaintcolours.co.uk listing (`/<brand>/`, all colours on one page, grouped into colour bands):
+
+1. allpaintcolours.co.uk for names, hex and colour band. It shows `#F5F5F0` for colours it has no swatch for; those take the second source's hex, or are left out.
+2. interioramore.com/colours/mylands and /colours/coat (`interioramore-<brand>.txt`, via `extract-interioramore.mjs page.html "<Brand>"`) for numbers (`No. 12`, `BH.13`), punctuation and a second hex value. Names only on Interior Amore are left out.
+
+Interior Amore and Swatcher don't list Edward Bulmer or Zoffany, and Brewers refuses automated requests, so those two are single-source for now. Graham & Brown and GoodHome aren't on any of these sites.
+
+```sh
+node scripts/colour-data/build-apc-brand.mjs mylands mylands apc-mylands.html file:///<repo>/src/domain/colour/engine.js src/data/brands/mylands.js MYLANDS_ROWS "Mylands" scripts/colour-data/interioramore-mylands.txt interioramore.com
+node scripts/colour-data/build-apc-brand.mjs coat coat apc-coat.html file:///<repo>/src/domain/colour/engine.js src/data/brands/coat.js COAT_ROWS "Coat" scripts/colour-data/interioramore-coat.txt interioramore.com
+node scripts/colour-data/build-apc-brand.mjs edward-bulmer edward-bulmer apc-edward-bulmer.html file:///<repo>/src/domain/colour/engine.js src/data/brands/edward-bulmer.js EDWARD_BULMER_ROWS "Edward Bulmer"
+node scripts/colour-data/build-apc-brand.mjs zoffany zoffany apc-zoffany.html file:///<repo>/src/domain/colour/engine.js src/data/brands/zoffany.js ZOFFANY_ROWS "Zoffany"
+```
+
+Last run: Mylands 210 (122 also on Interior Amore; Morning Blue, Pure White and St Martins left out, no swatch anywhere), Coat 164 (162 on both; Mr. Clifton differs by dE00 5.6 and keeps allpaintcolours' value), Edward Bulmer 149, Zoffany 156.
+
 ## Cross-checking every brand (`merge-brand.mjs`)
 
 A second pass that works for any brand file. It reads snapshots ("Name|#HEX[|LRV|status]" per line) and:

@@ -2,7 +2,7 @@ import { describe, test, expect, vi } from 'vitest'
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import App from '../../src/app/App.jsx'
-import { PAINTS } from '../../src/data/paints.js'
+import { BRANDS, PAINTS } from '../../src/data/paints.js'
 
 
 const HAGUE = 'Details for Hague Blue, Farrow & Ball'
@@ -1487,7 +1487,7 @@ describe('fan deck', () => {
   test('brand filters apply to the fan deck, right above it', async () => {
     const { user } = renderApp()
     await toFan(user)
-    for (const b of ['Dulux', 'Crown', "Johnstone's", 'Valspar', 'Little Greene', 'Lick']) await user.click(screen.getByRole('checkbox', { name: b }))
+    for (const b of BRANDS.filter(b => b.id !== 'farrow-ball')) await user.click(screen.getByRole('checkbox', { name: b.name }))
     const fb = PAINTS.filter(p => p.brand === 'farrow-ball').length
     expect(screen.getByText(`${fb} colours`)).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'All brands' }))
@@ -1558,6 +1558,17 @@ describe('settings and about', () => {
 })
 
 describe('your brands (settings)', () => {
+  test('a returning visitor gets brands added since their last visit', () => {
+    const before = ['dulux', 'crown', 'johnstones', 'valspar', 'farrow-ball', 'little-greene', 'lick']
+    localStorage.setItem('pc-my-brands', JSON.stringify(before.filter(id => id !== 'dulux')))
+    localStorage.setItem('pc-brands', JSON.stringify(before))
+    renderApp({ hash: '#settings' })
+    const yours = within(screen.getByRole('group', { name: 'Your brands' }))
+    for (const name of ['Mylands', 'Coat', 'Edward Bulmer', 'Zoffany']) expect(yours.getByRole('checkbox', { name })).toBeChecked()
+    expect(yours.getByRole('checkbox', { name: 'Dulux' })).not.toBeChecked()
+    expect(JSON.parse(localStorage.getItem('pc-brands'))).toContain('zoffany')
+  })
+
   test('unticked brands disappear from the filters and the colour list', async () => {
     const { user, unmount } = renderApp({ hash: '#settings' })
     const yours = within(screen.getByRole('group', { name: 'Your brands' }))
@@ -1576,6 +1587,7 @@ describe('your brands (settings)', () => {
 
   test('the last brand cannot be unticked, and Show all brands brings them back', async () => {
     localStorage.setItem('pc-my-brands', JSON.stringify(['lick']))
+    localStorage.setItem('pc-seen-brands', JSON.stringify(BRANDS.map(b => b.id)))
     const { user } = renderApp({ hash: '#settings' })
     const yours = within(screen.getByRole('group', { name: 'Your brands' }))
     expect(yours.getByRole('checkbox', { name: 'Lick' })).toBeDisabled()

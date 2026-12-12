@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest'
 import { CATALOGUE, PAINTS_BY_ID, lightLevel } from '../../src/domain/paints/catalogue.js'
 import { matchesQuery, searchPaints, filterPicker, FAMILY_ORDER } from '../../src/domain/paints/search.js'
-import { browsedBrandIds, chosenBrandIds, shopBrandIds, toggleId } from '../../src/domain/paints/brands.js'
+import { browsedBrandIds, chosenBrandIds, filterWithNewBrands, shopBrandIds, toggleId, withNewBrands } from '../../src/domain/paints/brands.js'
 import { canRemove, moveKeyTo, neighbourKey, SCHEME_ROLES, usedPaintIds, visibleRoles } from '../../src/domain/scheme/roles.js'
 import * as Session from '../../src/domain/scheme/session.js'
 import { describeRework, reworkHow, wheelStep } from '../../src/domain/scheme/rework.js'
@@ -68,6 +68,13 @@ describe('brands', () => {
   test('toggle', () => {
     expect(toggleId(['a'], 'b')).toEqual(['a', 'b'])
     expect(toggleId(['a', 'b'], 'a')).toEqual(['b'])
+  })
+  test('brands added since the last visit are switched on', () => {
+    expect(withNewBrands(['b'], ['a', 'b'], all)).toEqual(['b', 'c'])
+    expect(withNewBrands(['b'], all, all)).toEqual(['b'])
+    // A brand filter narrowed to some brands stays as it is.
+    expect(filterWithNewBrands(['b'], ['a', 'b'], all)).toEqual(['b'])
+    expect(filterWithNewBrands(['a', 'b'], ['a', 'b'], all)).toEqual(all)
   })
 })
 

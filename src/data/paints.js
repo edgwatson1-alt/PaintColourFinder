@@ -7,6 +7,10 @@ import { DULUX_ROWS } from './brands/dulux.js'
 import { CROWN_ROWS } from './brands/crown.js'
 import { JOHNSTONES_ROWS } from './brands/johnstones.js'
 import { VALSPAR_ROWS } from './brands/valspar.js'
+import { MYLANDS_ROWS } from './brands/mylands.js'
+import { COAT_ROWS } from './brands/coat.js'
+import { EDWARD_BULMER_ROWS } from './brands/edward-bulmer.js'
+import { ZOFFANY_ROWS } from './brands/zoffany.js'
 
 export const BRANDS = [
   { id: 'dulux', name: 'Dulux', group: 'mainstream' },
@@ -16,11 +20,16 @@ export const BRANDS = [
   { id: 'farrow-ball', name: 'Farrow & Ball', group: 'specialist' },
   { id: 'little-greene', name: 'Little Greene', group: 'specialist' },
   { id: 'lick', name: 'Lick', group: 'specialist' },
+  { id: 'mylands', name: 'Mylands', group: 'specialist' },
+  { id: 'coat', name: 'Coat', group: 'specialist' },
+  { id: 'edward-bulmer', name: 'Edward Bulmer', group: 'specialist' },
+  { id: 'zoffany', name: 'Zoffany', group: 'specialist' },
 ]
 
 // Brands with sourced, cross-referenced ranges live in ./brands/*.js
 // (same row format, optional 7th column = published LRV).
-const ALL_ROWS = [DULUX_ROWS, CROWN_ROWS, JOHNSTONES_ROWS, VALSPAR_ROWS, LICK_ROWS, FARROW_BALL_ROWS, LITTLE_GREENE_ROWS].map(r => r.trim()).join('\n')
+const ALL_ROWS = [DULUX_ROWS, CROWN_ROWS, JOHNSTONES_ROWS, VALSPAR_ROWS, LICK_ROWS, FARROW_BALL_ROWS, LITTLE_GREENE_ROWS,
+  MYLANDS_ROWS, COAT_ROWS, EDWARD_BULMER_ROWS, ZOFFANY_ROWS].map(r => r.trim()).join('\n')
 
 const usedIds = new Set()
 const slug = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')

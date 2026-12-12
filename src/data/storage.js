@@ -37,7 +37,7 @@ export function removeAllAppData() {
 export const KEYS = {
   main: 'pc-main', orientation: 'pc-orientation', roomType: 'pc-roomtype', keeping: 'pc-keeping', kept: 'pc-kept',
   removedRoles: 'pc-removed', activeScheme: 'pc-active-scheme', tileOrder: 'pc-order',
-  brandFilter: 'pc-brands', myBrands: 'pc-my-brands',
+  brandFilter: 'pc-brands', myBrands: 'pc-my-brands', seenBrands: 'pc-seen-brands',
   swatchBook: 'pc-swatchbook', savedSchemes: 'pc-saved',
   colourView: 'pc-view', primer: 'pc-primer', installAsked: 'pc-install-asked', tip: (id) => `pc-tip-${id}`,
 }
