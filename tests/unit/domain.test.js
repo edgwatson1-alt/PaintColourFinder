@@ -128,6 +128,15 @@ describe('scheme session', () => {
     expect(s).toMatchObject({ mainId: paint.id, example: false, activeSchemeId: '' })
   })
 
+  test('examples start on the Tetradic method, and another example goes back to it', () => {
+    const method = (s) => RELATIONSHIPS[(Session.activeReworkStep(s) - 1) % RELATIONSHIPS.length].name
+    const first = Session.startExample(start)
+    expect(method(first)).toBe('Tetradic')
+    const reworked = Session.rework(first)
+    expect(method(reworked)).toBe('Monochromatic')
+    expect(method(Session.anotherExample(reworked, paint, 'S'))).toBe('Tetradic')
+  })
+
   test('swaps only apply to the main colour they were made on', () => {
     const s = Session.pinRole(start, 'accent', paint)
     expect(Session.pinnedColours(s)).toEqual({ accent: paint })

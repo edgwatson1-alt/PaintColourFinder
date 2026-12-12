@@ -2,6 +2,8 @@
 // (swaps, locks, reworks, removed cards). Each function takes the session and returns a new one,
 // so the rules can be read and tested without React.
 
+import { RELATIONSHIPS } from '../colour/engine.js'
+
 // User swaps for scheme roles. They only apply to the main colour they were made on (mainId).
 // unlocked: roles that start locked (main, kept items) but that the user has unlocked.
 export const EMPTY_SWAPS = { mainId: '', unlocked: {}, secondary: null, accent: null, trim: null, floor: null, textile: null, window: null, cabinets: null }
@@ -92,10 +94,20 @@ export function layOut(s, paints, layoutRoles) {
 
 // --- Examples ---
 
-export const startExample = (s) => ({ ...s, activeSchemeId: '', example: true, exampleSameBrand: true, mainId: EXAMPLE_MAIN_ID, orientation: 'N' })
+// Examples always start with the Tetradic colour-wheel method; Rework then carries on round the wheel.
+export const EXAMPLE_REWORK_STEP = RELATIONSHIPS.findIndex(r => r.name === 'Tetradic') + 1
+const tetradic = (mainId) => ({ reworkFor: mainId, reworkStep: EXAMPLE_REWORK_STEP })
 
-// Another example: a new main colour (if there is one to pick) and a new window direction.
-export const anotherExample = (s, paint, orientation) => ({ ...s, example: true, mainId: paint ? paint.id : s.mainId, orientation })
+export const startExample = (s) => ({
+  ...s, ...tetradic(EXAMPLE_MAIN_ID),
+  activeSchemeId: '', example: true, exampleSameBrand: true, mainId: EXAMPLE_MAIN_ID, orientation: 'N',
+})
+
+// Another example: a new main colour (if there is one to pick) and a new window direction, back on Tetradic.
+export const anotherExample = (s, paint, orientation) => {
+  const mainId = paint ? paint.id : s.mainId
+  return { ...s, ...tetradic(mainId), example: true, mainId, orientation }
+}
 
 // --- Saved schemes ---
 

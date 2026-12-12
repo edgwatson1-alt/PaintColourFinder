@@ -56,3 +56,10 @@ Each is done one at a time, then committed and pushed. Ticked items are done, wi
    1. [x] **Farrow & Ball paints "have gone".** Every Farrow & Ball name in every past commit is still in the data (all 302 load, and the live site has them), so nothing had been deleted; the likely cause is Farrow & Ball being unticked under Settings → Your brands, or a brand filter. Searched other sources for more names: swatcher.ie, allpaintcolours.co.uk, colors.watch and Splat. Added the one new name found (Scotch Blue).
    2. [x] **Remove the compare feature.** The Compare button in colour details and the swatch book card menu, and the compare tray, are gone.
    3. [x] **Add the top 4 UK brands that are missing.** Added Mylands, Coat, Edward Bulmer and Zoffany (679 colours), from allpaintcolours.co.uk, cross-checked against Interior Amore for Mylands and Coat. Returning visitors get new brands switched on automatically.
+
+## Later replies in the same email thread (12 Dec 2026, 08:56–09:01)
+
+12. [ ] **More replies to the feedback email.** One commit each:
+   1. [x] **Examples start with Tetradic.** "See an example" and "Get another example" always open on the Tetradic colour-wheel method; Rework then carries on round the wheel.
+   2. [ ] **Remove every "developed using AI software development tools" line.** It appears in several places; take them all out.
+   3. [ ] **Review what makes it seem like an AI tool.** Code and spec review, written to a findings .md with a simple Y / N column for each finding; the file goes in .gitignore.
